@@ -275,38 +275,104 @@ class ResponseTest extends TestCase
     }
     public function libxmlModes() { return [[false], [true]]; }
     /** @dataProvider libxmlModes */
-    public function testXPathArgumentWarningRestoresCallerLibxmlState($internal)
+    public function testXPathArgumentTypeErrorRestoresCallerLibxmlState($internal)
     {
         $this->page();
         libxml_use_internal_errors($internal);
         $response = new response($this->config(), ['use_dom']);
-        set_error_handler(function ($level, $message, $file, $line) {
-            throw new \ErrorException($message, 0, $level, $file, $line);
-        });
-        try {
-            try { $response->simplexpath([]); $this->fail('Expected XPath argument warning'); }
-            catch (\ErrorException $error) {
-                $this->assertSame(E_WARNING, $error->getSeverity());
-                $this->assertStringContainsString('SimpleXMLElement::xpath() expects parameter 1 to be string', $error->getMessage());
-                $this->assertSame($internal, libxml_use_internal_errors());
-            }
-        } finally { restore_error_handler(); }
+        try { $response->simplexpath([]); $this->fail('Expected XPath argument TypeError'); }
+        catch (\TypeError $error) {
+            $this->assertStringContainsString('SimpleXMLElement::xpath(): Argument #1 ($expression) must be of type string, array given', $error->getMessage());
+            $this->assertSame($internal, libxml_use_internal_errors());
+        }
     }
     public function testHtmlParserWarningReachesCallerAndLeavesReportingEnabled()
     {
         libxml_use_internal_errors(false);
         $this->page('<html><body><widget>text</widget></body></html>');
+        $cookies = $this->cookieFiles();
         set_error_handler(function ($level, $message, $file, $line) {
             throw new \ErrorException($message, 0, $level, $file, $line);
         });
         try {
-            try { new response($this->config(), ['use_dom']); $this->fail('Expected HTML parser warning'); }
+            try { new response($this->config(), ['use_dom', 'accept_cookies', 'save_cookies']); $this->fail('Expected HTML parser warning'); }
             catch (\ErrorException $error) {
                 $this->assertSame(E_WARNING, $error->getSeverity());
                 $this->assertStringContainsString('DOMDocument::loadHTML(): Tag widget invalid', $error->getMessage());
+                $this->assertSame($cookies, $this->cookieFiles());
                 $this->assertFalse(libxml_use_internal_errors());
             }
         } finally { restore_error_handler(); }
+    }
+    /**
+     * Review finding (MOD-370): the other failure tests use an unreachable host, where
+     * libcurl never writes a jar. Here the server sets a cookie, so the jar would be
+     * written when the handle is released unless the failure path disables it first.
+     */
+    public function testFailureAfterTheServerSetsACookieLeavesNoTemporaryJar()
+    {
+        libxml_use_internal_errors(false);
+        $this->page('<html><body><widget>text</widget></body></html>', ['headers'=>['Set-Cookie'=>'flat_session=abc123; Path=/']]);
+        $cookies = $this->cookieFiles();
+        $kept = null;
+        set_error_handler(function ($level, $message, $file, $line) {
+            throw new \ErrorException($message, 0, $level, $file, $line);
+        });
+        try {
+            try { new response($this->config(), ['use_dom', 'accept_cookies', 'save_cookies']); $this->fail('Expected HTML parser warning'); }
+            catch (\ErrorException $error) {
+                $kept = $error;
+                $this->assertStringContainsString('DOMDocument::loadHTML(): Tag widget invalid', $error->getMessage());
+                $this->assertSame($cookies, $this->cookieFiles(), 'no jar while the failure is still referenced');
+            }
+        } finally { restore_error_handler(); }
+        unset($error, $kept);
+        gc_collect_cycles();
+        $this->assertSame($cookies, $this->cookieFiles(), 'no jar recreated after the failure is released');
+    }
+    public function testNonStringFlagsDoNotCreateFilesOrEnableDom()
+    {
+        $this->page();
+        $before = $this->cookieFiles();
+        $response = new response($this->config(), [0, true, false, null]);
+        $this->assertSame(self::PAGE, $response->get_response_data());
+        $this->assertSame($before, $this->cookieFiles());
+        $dom = new \ReflectionProperty(response::class, '_dom');
+        $dom->setAccessible(true);
+        $this->assertNull($dom->getValue($response));
+    }
+    public function testFailedConstructionRemovesItsOwnFilesWhileTheExceptionIsAlive()
+    {
+        $cookies = $this->cookieFiles();
+        $saved = glob(sys_get_temp_dir().'/flat-curl-*');
+        $errors = [];
+        foreach ([['accept_cookies'], ['accept_cookies', 'save_cookies', 'save']] as $flags) {
+            try {
+                new response('http://127.0.0.1:1/page', $flags);
+                $this->fail('Expected transfer error');
+            } catch (\flat\core\curl\exception\curlexec_error $error) {
+                $errors[] = $error;
+                $this->assertSame(7, $error->get_curl_errno());
+                $this->assertSame($cookies, $this->cookieFiles());
+                $this->assertSame($saved, glob(sys_get_temp_dir().'/flat-curl-*'));
+            }
+        }
+        unset($error, $errors);
+        gc_collect_cycles();
+        $this->assertSame($cookies, $this->cookieFiles());
+    }
+    public function testFailedConstructionPreservesCallerCookieFile()
+    {
+        $path = tempnam(sys_get_temp_dir(), 'flat-cookie-');
+        file_put_contents($path, 'caller cookies');
+        try {
+            try {
+                new response('http://127.0.0.1:1/page', ['accept_cookies'], $path);
+                $this->fail('Expected transfer error');
+            } catch (\flat\core\curl\exception\curlexec_error $error) {
+                $this->assertSame('caller cookies', file_get_contents($path));
+            }
+        } finally { unlink($path); }
     }
     public function testAServerThatIsNotListeningIsAConnectError()
     {

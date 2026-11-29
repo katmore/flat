@@ -2,7 +2,7 @@
 /**
  * class definition 
  *
- * PHP version >=7.1
+ * PHP version >=8.0
  * 
  * Copyright (c) 2012-2017 Doug Bird. 
  *    All Rights Reserved. 
@@ -33,6 +33,6 @@
 namespace flat\db\driver\rabbitmq\exception;
 class connect_error extends \flat\db\driver\rabbitmq\exception {
    public function __construct(\Exception $e) {
-      parent::__construct("connection error ".$e->getCode()." (".get_class($e)."): ".$e->getMessage());
+      parent::__construct("connection error ".$e->getCode()." (".$e::class."): ".$e->getMessage());
    }
 }

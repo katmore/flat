@@ -2,7 +2,7 @@
 /**
  * class definition 
  *
- * PHP version >=7.1
+ * PHP version >=8.0
  * 
  * Copyright (c) 2012-2017 Doug Bird. 
  *    All Rights Reserved. 
@@ -229,7 +229,7 @@ abstract class alert
       while(count($chan->callbacks)) {
          try {
             $chan->wait(null,false,$timeout);
-         } catch (\PhpAmqpLib\Exception\AMQPTimeoutException $e) {
+         } catch (\PhpAmqpLib\Exception\AMQPTimeoutException) {
             /*
              * freshen expiration
              */

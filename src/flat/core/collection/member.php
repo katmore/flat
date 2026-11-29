@@ -3,7 +3,7 @@
  * class definition
  *
  *
- * PHP version >=7.1
+ * PHP version >=8.0
  *
  * Copyright (c) 2012-2017 Doug Bird. 
  *    All Rights Reserved. 
@@ -39,11 +39,8 @@
  */
 namespace flat\core\collection;
 class member extends \flat\core\mappable {
-   private $data;
    public function get_data() {
       return $this->data;
    }
-   public function __construct($data) {
-      $this->data = $data;
-   }
+   public function __construct(private $data) {}
 } 

@@ -32,7 +32,7 @@ class CodingRulesTest extends TestCase
             if (!is_array($tokens[$i])) continue;
             if ($tokens[$i][0] === T_NAMESPACE) {
                 $namespace = ''; $j = $i + 1;
-                while ($j < $count && is_array($tokens[$j]) && in_array($tokens[$j][0], [T_WHITESPACE, T_STRING, T_NS_SEPARATOR], true)) {
+                while ($j < $count && is_array($tokens[$j]) && in_array($tokens[$j][0], [T_WHITESPACE, T_STRING, T_NS_SEPARATOR, T_NAME_QUALIFIED], true)) {
                     if ($tokens[$j][0] !== T_WHITESPACE) $namespace .= $tokens[$j][1];
                     $j++;
                 }
@@ -48,13 +48,50 @@ class CodingRulesTest extends TestCase
         return $names;
     }
 
+    public function testEverySourceFileParsesOnThisPhpRuntime()
+    {
+        foreach (self::phpFiles('src') as $file) {
+            try {
+                $tokens = token_get_all(file_get_contents(dirname(__DIR__, 2).'/'.$file), TOKEN_PARSE);
+            } catch (\ParseError $error) {
+                $this->fail($file.': '.$error->getMessage());
+            }
+            $this->assertNotEmpty($tokens, $file);
+        }
+    }
+
+    private static function hasClassAlias($source)
+    {
+        foreach (token_get_all($source) as $token) {
+            if (!is_array($token) || !in_array($token[0], [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_NAME_RELATIVE], true)) continue;
+            $parts = explode('\\', $token[1]);
+            if (strtolower(end($parts)) === 'class_alias') return true;
+        }
+        return false;
+    }
+
+    /** @dataProvider aliasSyntax */
+    public function testAliasGuardHandlesPhp80NameTokens($source, $expected)
+    {
+        $this->assertSame($expected, self::hasClassAlias($source));
+    }
+    public function aliasSyntax()
+    {
+        return [
+            ['<?php class_alias("A", "B");', true],
+            ['<?php \\class_alias("A", "B");', true],
+            ['<?php custom\\class_alias("A", "B");', true],
+            ['<?php namespace\\class_alias("A", "B");', true],
+            ['<?php // class_alias("A", "B");', false],
+            ['<?php $text = "class_alias";', false],
+        ];
+    }
+
     public function testClassAliasIsNeverUsed()
     {
         $found = [];
         foreach (array_merge(self::phpFiles('src'), self::phpFiles('tests'), self::phpFiles('bin'), self::phpFiles('docker')) as $file) {
-            foreach (token_get_all(file_get_contents(dirname(__DIR__, 2).'/'.$file)) as $token) {
-                if (is_array($token) && $token[0] === T_STRING && strtolower($token[1]) === 'class_alias') { $found[] = $file; break; }
-            }
+            if (self::hasClassAlias(file_get_contents(dirname(__DIR__, 2).'/'.$file))) $found[] = $file;
         }
         $this->assertSame([], $found, 'class_alias is forbidden (AGENTS.md)');
     }

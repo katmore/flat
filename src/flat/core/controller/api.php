@@ -2,7 +2,7 @@
 /**
  * class definition for \flat\core\controller\api
 *
-* PHP version >=7.0
+* PHP version >=8.0
 *
 * Copyright (c) 2012-2016 Doug Bird.
 *    All Rights Reserved.
@@ -274,7 +274,7 @@ abstract class api implements  \flat\core\input\consumer, \flat\core\controller 
             }
             if (!$response instanceof \flat\api\response) {
                throw new api\exception\bad_response(
-                     get_class($this),
+                     $this::class,
                      $invoked_method
                      );
             }

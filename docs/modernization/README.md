@@ -19,14 +19,16 @@ The major version follows semantic versioning. It stays at 1 while the public AP
 
 ### Branches during and after the project
 - **`master`:** the latest completed phase. Only the maintainer changes it, and only that way: an agent may change it only on the maintainer's explicit one-time instruction (prime directive 1 in `AGENTS.md`).
-- **`php-7.N`:** the work branch of one phase. When the phase is complete the maintainer merges it to `master` and tags the release; the branch is kept permanently as the record of the phase. Agents commit and push to the current phase branch only.
+- **`php-X.Y`:** the work branch of one phase. When the phase is complete the maintainer merges it to `master` and tags the release; the branch is kept permanently as the record of the phase. Agents commit and push to the current phase branch only.
 - **Tags and Releases:** `v1.<PHP major><PHP minor>.0`, plus patch releases (`v1.72.1`). Consumers pin these, not branches.
 - When the maintainer declares the whole project complete, the phase branches may be deleted: each finished phase's Release tag is the permanent record, so make sure every phase has its Release first. Only the maintainer decides this.
 
 ### Progress
  * php-7.2: complete (2026-11-20), released as `v1.72.0`, `v1.72.1` and `v1.72.2`, and merged to `master`; the `php-7.2` branch is kept permanently. Status: [php-7.2/README.md](php-7.2/README.md); changes: [CHANGELOG.md](php-7.2/CHANGELOG.md)
  * php-7.3: complete, released as `v1.73.0`, `v1.73.1` and `v1.73.2`, and merged to `master`; the `php-7.3` branch is kept permanently. Status: [php-7.3/README.md](php-7.3/README.md); changes: [CHANGELOG.md](php-7.3/CHANGELOG.md)
- * php-7.4: in progress. Status: [php-7.4/README.md](php-7.4/README.md); changes: [CHANGELOG.md](php-7.4/CHANGELOG.md)
+ * php-7.4: complete, released as `v1.74.0` and `v1.74.1`, and merged to `master`; the `php-7.4` branch is kept permanently. Status: [php-7.4/README.md](php-7.4/README.md); changes: [CHANGELOG.md](php-7.4/CHANGELOG.md)
+
+ * php-8.0: in progress. Status: [php-8.0/README.md](php-8.0/README.md).
 
 ### Rules for every phase
  * Advance one PHP minor version at a time and skip none: 7.2, 7.3, 7.4, 8.0, 8.1, and onward.
@@ -76,3 +78,8 @@ phase release or an owner reminder.
   closed phases contain only `.gitkeep`; the current phase has no completed
   reports or old handoffs mixed into its remaining work. README files describe
   current status; completed-session chronology belongs in history or the change log.
+
+## PHP 8.0 work
+
+The owner authorized the PHP 8.0 phase on 2026-11-27. Current status and work:
+[php-8.0/README.md](php-8.0/README.md).

@@ -2,7 +2,7 @@
 /**
  * class definition 
  *
- * PHP version >=7.1
+ * PHP version >=8.0
  * 
  * Copyright (c) 2012-2017 Doug Bird. 
  *    All Rights Reserved. 
@@ -38,6 +38,6 @@ class upload_failure extends \flat\cloud\aws\exception {
    private $_ex;
    public function __construct($exception) {
       $this->_ex = $exception;
-      parent::__construct("upload failure: ".get_class($exception));
+      parent::__construct("upload failure: ".$exception::class);
    }
 }

@@ -2,7 +2,7 @@
 /**
  * class definition 
  *
- * PHP version >=7.1
+ * PHP version >=8.0
  * 
  * Copyright (c) 2012-2017 Doug Bird. 
  *    All Rights Reserved. 
@@ -36,7 +36,7 @@ class value {
       if(
           ( !is_array( $item ) ) &&
           ( ( !is_object( $item ) && settype( $item, 'string' ) !== false ) ||
-          ( is_object( $item ) && method_exists( $item, '__toString' ) ) )
+          ( $item instanceof \Stringable ) )
       )
       {
           return true;

@@ -2,7 +2,7 @@
 /**
  * \flat\core\xml\dom class 
  *
- * PHP version >=7.1
+ * PHP version >=8.0
  * 
  * Copyright (c) 2012-2017 Doug Bird. 
  *    All Rights Reserved. 
@@ -175,7 +175,7 @@ implements
           return $node;
        } else          
        if (is_string($input)) {
-          if (substr($input,0,5)=="<?xml") {
+          if (str_starts_with($input, "<?xml")) {
              return self::_xml_to_DOMNode($input,$option);
           } else
           if (is_file($input) && is_readable($input)) {
@@ -201,7 +201,7 @@ implements
           if ($node = self::_html_to_DOMNode($input)) {
              return $node;
           }
-       } catch (dom\exception\invalid_input $e) {
+       } catch (dom\exception\invalid_input) {
           //ok...
        }
        throw new dom\exception\invalid_input(
@@ -330,7 +330,7 @@ implements
     */
    public function html(array $flags=NULL) {
       $orig = true;
-      if (in_array('no_attributes',$flags)) {
+      if (in_array('no_attributes',$flags,true)) {
          /**
             The RegExp broken down:
             

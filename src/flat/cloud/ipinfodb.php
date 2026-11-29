@@ -2,7 +2,7 @@
 /**
  * class definition 
  *
- * PHP version >=7.1
+ * PHP version >=8.0
  * 
  * Copyright (c) 2012-2017 Doug Bird. 
  *    All Rights Reserved. 
@@ -172,7 +172,7 @@ abstract class ipinfodb {
                $this->_iplookup($ip_addr);
             }
          }
-      } catch (\flat\db\driver\mongo\record\not_found $e) {
+      } catch (\flat\db\driver\mongo\record\not_found) {
          $this->_iplookup($ip_addr);
       }
    }

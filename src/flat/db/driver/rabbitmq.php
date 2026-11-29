@@ -2,7 +2,7 @@
 /**
  * class definition 
  *
- * PHP version >=7.1
+ * PHP version >=8.0
  * 
  * Copyright (c) 2012-2017 Doug Bird. 
  *    All Rights Reserved. 
@@ -256,7 +256,7 @@ class rabbitmq extends \flat\db implements
       foreach ($param as $k=>&$v) {
          try {
             $v = \flat\core\config::get($configns."/$k");
-         } catch (\flat\core\config\exception\key_not_found $e) {
+         } catch (\flat\core\config\exception\key_not_found) {
             
          }
       }

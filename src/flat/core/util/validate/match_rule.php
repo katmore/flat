@@ -1,13 +1,13 @@
 <?php
 /**
  * File:
- *    match.php
+ *    match_rule.php
  * 
  * Purpose:
  *    parent class for match validation
  *
  *
- * PHP version >=7.1
+ * PHP version >=8.0
  *
  * Copyright (c) 2012-2017 Doug Bird. 
  *    All Rights Reserved. 
@@ -42,6 +42,6 @@
  * 
  */
 namespace flat\core\util\validate;
-abstract class match {
+abstract class match_rule {
 
 }
