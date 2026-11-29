@@ -381,3 +381,17 @@ Historical per-run totals are preserved. The owner still declares completion,
 chooses the release version for the public rename, and handles publication and
 master. Consumer/runtime/live-payment checks and previously deferred work stay
 in the current handoff; no consumer deployment or live-payment result is claimed.
+
+## MOD-372 — Validate Authorize.Net against its real sandbox (2026-11-29)
+
+Owner-provided sandbox credentials were loaded privately from outside the
+repository. Authentication passed first (3 tests), followed by the complete
+real-sandbox suite (13 tests, including authentication), with no errors,
+failures or skips. Real approval/decline responses, profiles, payment methods
+and subscriptions were exercised; cleanup completed without reported errors.
+TLS verification and E_ALL stayed enabled. No credential is stored in Git.
+
+Completed evidence is archived in history/SANDBOX-VALIDATION.md. Current status,
+consumer-check notes and the handoff now distinguish this verified external
+sandbox run from the ordinary local mock and retain the pending private
+consumer/sample-app checks. No source, test, dependency or PHP setting changed.

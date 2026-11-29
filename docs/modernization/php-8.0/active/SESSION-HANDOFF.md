@@ -8,6 +8,8 @@ All findings KD-130 to KD-133 are resolved with the approved Q64–Q66 decisions
 consumers must configure the four advisory exceptions in their root manifest;
 see [consumer impact](CONSUMER-IMPACT.md#mod-367-php-80-composer-resolution-q64).
 The packages remain vulnerable until PHP 8.1 permits patched dependencies.
+The real Authorize.Net sandbox suite is now verified:
+[13 passing tests](../history/SANDBOX-VALIDATION.md).
 
 ## Project follow-ups
 
@@ -17,8 +19,9 @@ The packages remain vulnerable until PHP 8.1 permits patched dependencies.
   the [archived exit review](../../php-7.4/history/EXIT-REVIEW.md) remains.
 - Public sample-app HTTP integration follows its PHP 8 runtime update. This
   phase's consumer review is a static API-impact scan, not that runtime test.
-- The private consumer scan and live Authorize.Net approval/decline checks need
-  the owner's environment. The ordinary suite uses the documented local mock.
+- The private consumer scan still needs the owner's environment. Real
+  Authorize.Net sandbox approval/decline checks pass; the ordinary suite
+  continues to use the documented local mock.
 - Triage the eight older [PHP 7.3 mutation survivors](../../php-7.3/history/MUTATION-PROBE.md).
   The new CLI sample's assertion gap is closed in [its record](../history/MUTATION-CHECK.md).
 - Optional cosmetic cleanup: untouched source headers still name PHP 7.x;

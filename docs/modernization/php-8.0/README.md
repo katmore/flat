@@ -9,6 +9,8 @@ completion and publishes releases. Work branch: php-8.0.
 - All 602 framework API entries load. API changes are the approved match
   base-class rename and reserved-word table expansion. Syntax modernization
   leaves public signatures unchanged.
+- Real Authorize.Net sandbox suite: all 13 tests pass
+  ([validation record](history/SANDBOX-VALIDATION.md)).
 - No open adversarial-review defects ([defect index](active/KNOWN-DEFECTS.md)).
   PHP 8.0 consumers must apply the four approved Composer advisory exceptions
   described in [consumer impact](active/CONSUMER-IMPACT.md#mod-367-php-80-composer-resolution-q64).
@@ -39,5 +41,5 @@ tmp=$(mktemp) && docker/bin/test inventory docs/modernization/php-8.0/active/KNO
 [API comparison](notes/API-COMPARISON.md), [modernizations](notes/MODERNIZATIONS.md),
 [dependency alerts](notes/DEPENDENCY-ALERTS.md), [consumer check](notes/CONSUMER-CHECK.md).
 
-Completed reviews and checks are preserved in history. Private consumer, live
-payment and sample-app runtime integration follow-ups remain in the handoff.
+Completed reviews and checks are preserved in history. Private consumer and
+sample-app runtime integration follow-ups remain in the handoff.
