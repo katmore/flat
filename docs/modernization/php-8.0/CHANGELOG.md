@@ -395,3 +395,27 @@ Completed evidence is archived in history/SANDBOX-VALIDATION.md. Current status,
 consumer-check notes and the handoff now distinguish this verified external
 sandbox run from the ordinary local mock and retain the pending private
 consumer/sample-app checks. No source, test, dependency or PHP setting changed.
+
+## MOD-373 — Validate the public sample app on PHP 8.0 (2026-11-29)
+
+Flat-webapp php-8.0 at bfe4f5e uses PHP 8.0.30 in both Docker runtimes and locks
+published flat v1.80.0. It imports the reviewed PHP 7.4 baseline, retains app/web
+source, fixes Apache's renamed PHP logging module and updates compatible app
+and test-tool dependencies individually. All 67 tests and the strict Apache log
+gate pass after each update and with the final toolchain. All 55 app/test PHP
+files parse; normal development-server startup and HTTP smoke checks pass.
+Fresh resolutions reproduce both locks exactly. The app audit has only the
+four approved advisories and the tools audit is clean. Strict Composer
+validation passes with the current GPL SPDX identifier.
+
+Completed evidence: history/WEBAPP-VALIDATION.md. Current consumer notes and
+handoff now mark the public app runtime/integration follow-up complete, while
+retaining private-consumer checks and owner app merge/release decisions. The
+owner-requested flat-webapp php-7.4 merge is complete (master bcb91ec to
+2f68391); its older flat v1.74.1 patch-lock follow-up is still outstanding.
+Framework master and the published v1.80.0 tag are unchanged by this work.
+
+Apache is additionally upgraded to the newest obtainable Debian 11 package,
+2.4.62-1~deb11u1, with another complete passing app suite. The indexed 2.4.67
+packages return 404 from both official security mirrors; newer pool artifacts
+target Debian 12/13. This availability/platform boundary is recorded explicitly.

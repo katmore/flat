@@ -11,14 +11,16 @@ The packages remain vulnerable until PHP 8.1 permits patched dependencies.
 The real Authorize.Net sandbox suite is now verified:
 [13 passing tests](../history/SANDBOX-VALIDATION.md).
 
+Public sample-app PHP 8.0 integration is verified:
+[67 passing app tests](../history/WEBAPP-VALIDATION.md).
+
 ## Project follow-ups
 
-- The owner declares the phase complete, chooses the release version in light
-  of the approved public base-class rename, and handles releases and master.
-- v1.74.1 is published and inherited. The sample-app release-lock follow-up from
-  the [archived exit review](../../php-7.4/history/EXIT-REVIEW.md) remains.
-- Public sample-app HTTP integration follows its PHP 8 runtime update. This
-  phase's consumer review is a static API-impact scan, not that runtime test.
+- Framework v1.80.0 is tagged and merged to master. The owner handles the
+  sample app's php-8.0 merge/release and any phase-completion declaration.
+- Flat-webapp's php-7.4 housekeeping merge is complete. Its 7.4 lock still
+  selects flat v1.74.0; the patch-lock follow-up in the
+  [archived exit review](../../php-7.4/history/EXIT-REVIEW.md) remains.
 - The private consumer scan still needs the owner's environment. Real
   Authorize.Net sandbox approval/decline checks pass; the ordinary suite
   continues to use the documented local mock.

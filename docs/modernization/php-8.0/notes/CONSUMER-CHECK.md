@@ -1,13 +1,16 @@
 # Public consumer check
 
 The static scan covered 41 PHP-like files in flat-webapp's app and web folders
-against this phase's impact ledger. Seven hits concern event callbacks; those
-retain their positional contract. No use of the renamed empty match base class
-was found. Composer constraints need a separate manifest review when the sample
-app moves to this phase.
+against this phase's impact ledger. Seven event-callback hits retain their
+positional contract. No use of the renamed empty match base class was found.
 
-This is a static check. Sample-app HTTP integration requires its PHP 8 runtime
-update; private-consumer checks require the owner's environment.
-Those follow-ups are retained in the current handoff. Real Authorize.Net sandbox
-API checks now pass ([validation record](../history/SANDBOX-VALIDATION.md)). The framework's ordinary
-suite exercises local HTTP/payment mocks, MongoDB, RabbitMQ, S3 and SSH itself.
+The sample app now runs PHP 8.0.30 against released flat v1.80.0, with both
+Composer locks checked by fresh resolution. All 67 app tests pass through real
+Apache HTTP requests and the strict server-log gate. The normal development
+server also passes its smoke check. Application/web source is unchanged from
+the reviewed PHP 7.4 baseline. Full evidence:
+[public app validation](../history/WEBAPP-VALIDATION.md).
+
+The private-consumer scan still needs the owner's environment. Real
+Authorize.Net sandbox API checks also pass:
+[sandbox validation](../history/SANDBOX-VALIDATION.md).

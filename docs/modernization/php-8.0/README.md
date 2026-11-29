@@ -1,6 +1,6 @@
 # PHP 8.0 phase
 
-## Status: implementation under review
+## Status: v1.80.0 tagged; public app verified
 
 Requires PHP 8.0 or later; tested on pinned PHP 8.0.30. The owner declares phase
 completion and publishes releases. Work branch: php-8.0.
@@ -11,6 +11,8 @@ completion and publishes releases. Work branch: php-8.0.
   leaves public signatures unchanged.
 - Real Authorize.Net sandbox suite: all 13 tests pass
   ([validation record](history/SANDBOX-VALIDATION.md)).
+- Public sample-app PHP 8.0 integration: all 67 app tests and the server-log
+  check pass ([validation record](history/WEBAPP-VALIDATION.md)).
 - No open adversarial-review defects ([defect index](active/KNOWN-DEFECTS.md)).
   PHP 8.0 consumers must apply the four approved Composer advisory exceptions
   described in [consumer impact](active/CONSUMER-IMPACT.md#mod-367-php-80-composer-resolution-q64).
@@ -41,5 +43,5 @@ tmp=$(mktemp) && docker/bin/test inventory docs/modernization/php-8.0/active/KNO
 [API comparison](notes/API-COMPARISON.md), [modernizations](notes/MODERNIZATIONS.md),
 [dependency alerts](notes/DEPENDENCY-ALERTS.md), [consumer check](notes/CONSUMER-CHECK.md).
 
-Completed reviews and checks are preserved in history. Private consumer and
-sample-app runtime integration follow-ups remain in the handoff.
+Completed reviews and checks are preserved in history. The private-consumer
+scan and owner release/merge follow-ups remain in the handoff.
