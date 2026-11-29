@@ -47,7 +47,7 @@ fixture mirror. Fresh checkouts need no private paths or prebuilt images.
 
 ## Result
 
-Full suite: 1,728 tests, no errors/failures/skips; 100% of the configured loaded-code
+Full suite: 1,729 tests, no errors/failures/skips; 100% of the configured loaded-code
 coverage: 332 classes, 1,105 methods and 8,874 lines. All 602 framework API entries
 load, all source/test PHP files pass syntax checks, and all 45 minifier programs
 preserve their JavaScript results. Lock audits: four inherited runtime advisories;

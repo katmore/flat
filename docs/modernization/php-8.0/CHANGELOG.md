@@ -364,3 +364,20 @@ sets a cookie and HTML parsing then fails, while the failure is held and after
 it is released. The test fails when the failure-path cleanup is removed. The
 failure path's cookie-jar reset proved unobservable. Details:
 history/REVIEW-VERIFICATION.md.
+
+## MOD-371 — Confirm PHP 8.0 phase readiness (2026-11-28)
+
+Pulled a055755 and reviewed MOD-370's independent verification and regression
+test. The full PHP 8.0.30 Docker suite passes 1,729 tests with no errors,
+failures or skips and 100% configured loaded-code coverage (332 classes,
+1,105 methods, 8,874 lines). All 45 JavaScript minifier programs retain their
+results. Fresh default consumer resolution is blocked as expected; with only
+the four approved exceptions consumer and runtime resolution pass, and all
+four advisories remain visible in audits. The tools audit is clean.
+
+No implementation blocker was found. Current README/environment test totals
+now include MOD-370's new regression, and the handoff links its verification.
+Historical per-run totals are preserved. The owner still declares completion,
+chooses the release version for the public rename, and handles publication and
+master. Consumer/runtime/live-payment checks and previously deferred work stay
+in the current handoff; no consumer deployment or live-payment result is claimed.
