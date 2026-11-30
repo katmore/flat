@@ -124,3 +124,12 @@ MOD-389 upgrades the optional holiday integration's test dependency from
 2.7.0 to 2.9.0, the newest release resolved for PHP 8.1. The test manifest
 starts at ^2.9; the framework does not add a new mandatory holiday package.
 Other runtime packages are unchanged in this step.
+
+## Retained payment SDK dependency graph
+
+MOD-390 retains Authorize.Net 1.9.9 and refreshes its eligible serialization
+dependencies: Doctrine Instantiator 2.0.0, Lexer 3.0.3, phpdoc-parser 2.5.1
+and Symfony YAML 6.4.51. The old doctrine/deprecations package is removed.
+JMS Serializer 3.32.9, Metadata 2.9.0 and annotations 2.0.2 are already the
+newest eligible versions. The YAML vulnerable-version conflicts remain.
+This also aligns the shared Instantiator API before the PHPUnit 10 upgrade.

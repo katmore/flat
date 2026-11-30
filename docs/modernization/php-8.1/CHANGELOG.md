@@ -291,3 +291,20 @@ The complete suite passes 1,772 tests and 8,539 assertions without errors,
 failures or skips. PHP/Clover/text coverage reports finish; configured
 coverage remains 100% (332 classes, 1,108 methods, 8,906 lines). This run
 also verifies the separately committed XML metadata fix across the full suite.
+
+## MOD-390 — Refresh retained SDK serialization dependencies (2026-11-29)
+
+Keep Authorize.Net 1.9.9 while Q72 remains unanswered, and upgrade its
+PHP 8.1-compatible dependency graph: Doctrine Instantiator 2.0.0, Lexer
+3.0.3, phpdoc-parser 2.5.1 and Symfony YAML 6.4.51. Remove the no-longer
+required doctrine/deprecations package. No wrapper or SDK API is removed.
+YAML's vulnerable-version conflicts and required annotations remain.
+
+The rebuilt image passes all 1,772 tests and 8,523 assertions without
+errors/failures/skips. All coverage reports finish and configured coverage
+remains 100% (332 classes, 1,108 methods, 8,906 lines). The committed lock
+reports no security advisories; annotations abandonment remains visible.
+
+A strict offline probe using the refreshed graph also loads all six SDK
+sensitive-field configuration tags, exercising its annotation-based JSON
+metadata instead of relying only on wrapper test doubles.
