@@ -41,3 +41,55 @@ with the runtime transition; the existing Authorize.Net and asset exceptions
 remain scoped as recorded in AGENTS.md. The repository's optional
 FLAT_TEST_CA_FILE build-secret input supports intercepted HTTPS without changing
 TLS verification or embedding a workspace certificate in an image.
+
+## Refreshed native MongoDB driver
+
+MOD-384 builds 1.21.15, the newest stable 1.x driver compatible with the
+adapter. The build verifies its version; the root manifest and test platform
+require that minimum. The adapter's own library/driver constraints cap both
+at ^1, so selecting 2.x would require replacing its legacy Mongo API.
+
+Pinned source archives (SHA-256):
+- PHP driver cd2404cc5870a072fc67c2aa6c7f1b34ce0e41c0:
+  79583ea624b5cda2bc4e40c8b8f975438cb80fb579d6e55c066b0192490eb752
+- Its C-driver submodule 0fe08e46860d53d4c9d3027157bfe58d82677348:
+  9668c33354fbdfcfd7eb836d42c345d50c3f717cb2dc30bb2644202aa2642159
+
+## Unchanged pins checked upstream
+
+Stable tags and registry digests rechecked on 2026-11-29:
+
+| Component | Current |
+| --- | --- |
+| Composer | 2.11.3 |
+| Xdebug | 3.5.3 |
+| ImageMagick | 7.1.2-36 |
+| Imagick | 3.8.1 |
+| OpenSSL | 4.1.0 |
+| libssh2 | 1.11.1 |
+| PHP SSH2 | 1.6.1 |
+| Node | 26.13.1 |
+| Alpine | 3.24.4 |
+| MongoDB server | 9.0.8 |
+| WireMock | 3.13.2 |
+| S3Mock | 5.2.3 |
+| php-amqplib | 3.7.5 |
+| JShrink | 1.8.1 |
+| forceutf8 | 2.0.4 |
+| Parsedown | 1.8.0 |
+| Parsedown Extra | 0.9.0 |
+
+MongoDB, Node, Alpine, WireMock, S3Mock and Composer latest stable image
+digests match their existing pins. RabbitMQ's current 4.4.1-alpine digest
+has changed and is queued for an independent full-suite validation.
+Pre-release tags are not selected over stable releases.
+
+The PHP 8.1 solver selects PHPUnit 10.5.67 (11 requires PHP 8.2) and Yasumi
+2.9.0 (newer releases require newer PHP); both upgrades remain separate work.
+Authorize.Net 2.0.4 no longer contains the legacy classes these wrappers need.
+Its 1.9.9 pin and annotations dependency remain until Q72 is answered.
+
+A strict offline PHP 8.1 probe reloads the SDK sensitive-field configuration:
+with doctrine/annotations present it supplies six tags. Mounting only that
+package empty makes ANetSensitiveFields::fetchFromConfigFiles fail on a native
+foreach warning. The inherited dependency is still required at its cause.

@@ -42,13 +42,13 @@ set -eu; task_ca=/etc/ssl/certs/ca-certificates.crt;
     cd /tmp/imagick; sed -i 's/@PACKAGE_VERSION@/3.8.1/g' php_imagick.h; phpize; ./configure; make -j2; make install;
     docker-php-ext-enable imagick; cd /; rm -rf /tmp/imagick /tmp/source.tar.gz
 
-# MongoDB extension 1.20.1
+# MongoDB extension 1.21.15
 set -eu; task_ca=/etc/ssl/certs/ca-certificates.crt;
     if [ -f /run/secrets/proxy_ca ]; then task_ca=/run/secrets/proxy_ca; fi;
-    curl --cacert "$task_ca" -fsSL https://codeload.github.com/mongodb/mongo-php-driver/tar.gz/7dc124cb54ca21cd9987bc9cd08a73dd52e60f97 -o /tmp/mongodb.tar.gz;
-    echo "b199268bf2e77a5e9d3955e9687fd39c9d69f71020b98aabe616329de539173e  /tmp/mongodb.tar.gz" | sha256sum -c -;
-    curl --cacert "$task_ca" -fsSL https://codeload.github.com/mongodb/mongo-c-driver/tar.gz/97f166d8d784d6096d48ba288f98b48028cdfe8b -o /tmp/mongoc.tar.gz;
-    echo "0ffe94a96e0dcde71c792137e78af761de31a3f273d0ea0b9078f6636fa4c76d  /tmp/mongoc.tar.gz" | sha256sum -c -;
+    curl --cacert "$task_ca" -fsSL https://codeload.github.com/mongodb/mongo-php-driver/tar.gz/cd2404cc5870a072fc67c2aa6c7f1b34ce0e41c0 -o /tmp/mongodb.tar.gz;
+    echo "79583ea624b5cda2bc4e40c8b8f975438cb80fb579d6e55c066b0192490eb752  /tmp/mongodb.tar.gz" | sha256sum -c -;
+    curl --cacert "$task_ca" -fsSL https://codeload.github.com/mongodb/mongo-c-driver/tar.gz/0fe08e46860d53d4c9d3027157bfe58d82677348 -o /tmp/mongoc.tar.gz;
+    echo "9668c33354fbdfcfd7eb836d42c345d50c3f717cb2dc30bb2644202aa2642159  /tmp/mongoc.tar.gz" | sha256sum -c -;
     mkdir /tmp/mongodb; tar -xzf /tmp/mongodb.tar.gz -C /tmp/mongodb --strip-components=1;
     mkdir -p /tmp/mongodb/src/libmongoc; tar -xzf /tmp/mongoc.tar.gz -C /tmp/mongodb/src/libmongoc --strip-components=1;
     cd /tmp/mongodb; phpize; ./configure --with-mongodb-ssl=no; make -j2; make install;
@@ -91,6 +91,6 @@ COPY --from=dependencies /opt/flat-test /opt/flat-test
 COPY src/MongoId.php /app/src/MongoId.php
 # Bind SSH's static crypto internally; leave PHP's original libcrypto untouched.
 # The framework's standalone OpenSSL command uses the current pinned build.
-RUN ln -sf /opt/openssl/bin/openssl /usr/bin/openssl && /usr/bin/openssl version | grep -F 'OpenSSL 4.1.0 ' && chmod -R a+rX /opt/flat-test && php -r 'if (PHP_VERSION !== "8.1.34") { throw new RuntimeException("Unexpected PHP version"); } foreach (["imagick"=>"3.8.1", "xdebug"=>"3.5.3", "ssh2"=>"1.6.1", "mongodb"=>"1.20.1"] as $extension=>$version) { if (phpversion($extension) !== $version) { throw new RuntimeException("Unexpected extension version: ".$extension); } } if (error_reporting() !== E_ALL) { throw new RuntimeException("error_reporting is not E_ALL"); } foreach (["curl","dom","imagick","mongodb","pdo_sqlite","sockets","ssh2","xdebug"] as $extension) { if (!extension_loaded($extension)) { throw new RuntimeException("Missing extension: ".$extension); } } require "/opt/flat-test/tools/vendor/autoload.php"; require "/opt/flat-test/runtime/vendor/autoload.php"; echo "Verified PHP ".PHP_VERSION." and locked test dependencies\n";'
+RUN ln -sf /opt/openssl/bin/openssl /usr/bin/openssl && /usr/bin/openssl version | grep -F 'OpenSSL 4.1.0 ' && chmod -R a+rX /opt/flat-test && php -r 'if (PHP_VERSION !== "8.1.34") { throw new RuntimeException("Unexpected PHP version"); } foreach (["imagick"=>"3.8.1", "xdebug"=>"3.5.3", "ssh2"=>"1.6.1", "mongodb"=>"1.21.15"] as $extension=>$version) { if (phpversion($extension) !== $version) { throw new RuntimeException("Unexpected extension version: ".$extension); } } if (error_reporting() !== E_ALL) { throw new RuntimeException("error_reporting is not E_ALL"); } foreach (["curl","dom","imagick","mongodb","pdo_sqlite","sockets","ssh2","xdebug"] as $extension) { if (!extension_loaded($extension)) { throw new RuntimeException("Missing extension: ".$extension); } } require "/opt/flat-test/tools/vendor/autoload.php"; require "/opt/flat-test/runtime/vendor/autoload.php"; echo "Verified PHP ".PHP_VERSION." and locked test dependencies\n";'
 WORKDIR /app
 ENTRYPOINT ["php", "/opt/flat-test/tools/vendor/bin/phpunit", "--bootstrap", "/opt/flat-test/bootstrap.php"]

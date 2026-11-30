@@ -196,3 +196,18 @@ Archive path map:
 
 The new active work list retains dependency/security work and the unanswered
 Authorize.Net release-scope question. Other completed-phase active folders are empty.
+
+## MOD-384 — Upgrade the native MongoDB driver (2026-11-29)
+
+Build driver 1.21.15 from its exact upstream commit and matching C-driver
+submodule, checking both archive hashes and the installed version. Regenerate
+the runtime platform lock without package upgrades. The root manifest now
+explicitly requires ext-mongodb ^1.21.15. The legacy adapter caps the driver
+and library at 1.x; this is its newest stable supported driver.
+
+The complete rebuilt image verifies PHP 8.1.34, E_ALL and every native extension.
+All 1,766 tests pass (8,508 assertions), with 100% configured coverage: 332
+classes, 1,108 methods and 8,906 lines. Documentation checks report no problems.
+The environment note records unchanged pins rechecked upstream and the PHP 8.1
+probe proving the SDK still needs annotations. Security package upgrades follow
+separately; a scratch graph without exceptions resolves and audits advisory-free.

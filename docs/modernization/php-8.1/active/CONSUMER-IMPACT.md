@@ -102,5 +102,13 @@ fresh consumer-resolution check.
 - Search strict comparisons with numeric strings, JSON encodings of result
   rows, and connection options. Bound input types are not changed by this step.
 
+## MOD-384 — Native MongoDB driver minimum
+
+- The package now explicitly requires ext-mongodb ^1.21.15, matching the
+  newest stable 1.x driver used by the test harness and supported by the
+  legacy adapter. Consumers must update their installed PHP extension.
+- Search deployment images, PECL/package pins and Composer platform overrides
+  for older ext-mongodb releases. Existing library/adapter APIs remain.
+
 Prior consumer migrations remain in the
 [PHP 8.0 ledger](../../php-8.0/history/CONSUMER-IMPACT.md).

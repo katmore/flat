@@ -20,6 +20,7 @@
     ],
     "require": {
         "php" : ">=8.1.0",
+        "ext-mongodb": "^1.21.15",
         "mongodb/mongodb": "^1.0.0",
         "alcaeus/mongo-php-adapter": "^1.0",
         "authorizenet/authorizenet": "^1.9",

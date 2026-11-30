@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "15ff51f1e437104d031a3441acab028e",
+    "content-hash": "7bae501d4e5cddc4993e1c3fb60df490",
     "packages": [
         {
             "name": "alcaeus/mongo-php-adapter",
@@ -2485,7 +2485,7 @@
     "platform-dev": {},
     "platform-overrides": {
         "php": "8.1.34",
-        "ext-mongodb": "1.20.1"
+        "ext-mongodb": "1.21.15"
     },
     "plugin-api-version": "2.11.0"
 }
