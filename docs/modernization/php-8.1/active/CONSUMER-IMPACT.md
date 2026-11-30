@@ -61,5 +61,13 @@ fresh consumer-resolution check.
 - Custom MongoId subclasses overriding jsonSerialize need a compatible return
   type. The framework still requires the adapter's 1.x library/extension APIs.
 
+## MOD-380 — Escape PHP 8.1 reserved class names
+
+- make_safe_classname now appends its existing underscore suffix to never and
+  readonly, preserving input case. Their previous output could not declare a
+  PHP 8.1 class. The contextual keyword enum remains a legal name and is unchanged.
+- Search generated/persisted class names and make_safe_classname calls using
+  these words. This extends the existing reserved-name protection.
+
 Prior consumer migrations remain in the
 [PHP 8.0 ledger](../../php-8.0/history/CONSUMER-IMPACT.md).

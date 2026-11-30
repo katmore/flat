@@ -87,5 +87,5 @@ separate command with privately supplied sandbox credentials.
 - Optional cleanup: untouched source headers still name older PHP versions.
 - The maintainer handles phase completion, versioning, releases and master.
 
-Work and push only on php-8.1. Next change: MOD-380. Next defect/question:
-KD-142 and Q72. Record consumer-visible changes in [consumer impact](CONSUMER-IMPACT.md).
+Work and push only on php-8.1. Next change: MOD-381. Next defect/question:
+KD-143 and Q73. Record consumer-visible changes in [consumer impact](CONSUMER-IMPACT.md).

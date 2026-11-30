@@ -119,7 +119,7 @@ class UtilityTest extends TestCase
     public function testEveryReservedNameEscapesToADeclarableClass()
     {
         $missing = ['fn', 'yield', 'match', 'mixed', 'self', 'parent', 'int', 'float',
-            'bool', 'string', 'true', 'false', 'null', 'void', 'iterable', 'object',
+            'bool', 'string', 'true', 'false', 'null', 'void', 'iterable', 'object', 'never', 'readonly',
             '__class__', '__trait__', '__namespace__', '__method__', '__function__',
             '__line__', '__file__', '__dir__'];
         foreach ($missing as $word) {
@@ -135,6 +135,7 @@ class UtilityTest extends TestCase
         }
         $this->assertSame('App\\MATCH_\\mixed_', reserved::make_safe_classname('App\\MATCH\\mixed'));
         $this->assertSame('Match_/mixed_', reserved::make_safe_classname('Match/mixed', '/'));
+        $this->assertSame('enum', reserved::make_safe_classname('enum'));
     }
     public function testCustomRelativeTimeTableMayHaveNoMatchingUnit()
     {

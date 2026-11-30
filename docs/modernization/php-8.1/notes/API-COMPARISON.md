@@ -41,3 +41,6 @@ overrides fail during class declaration. Parameter declarations are unchanged.
 The API dump retains only its existing approved Authorize.Net deprecation
 exception after a strict bootstrap loads, and delegates all other diagnostics
 to that bootstrap. A regression verifies both allowed and rejected diagnostics.
+
+MOD-380 also adds never/readonly to reserved::keywords. This is one additional
+expected constant-value difference beyond the 17 MOD-377 changes.

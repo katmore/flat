@@ -52,4 +52,15 @@ Fixed in MOD-376: explicit integer byte/time arithmetic, empty-string nullable
 form values and zero JSON flags preserve outputs. HTTP failures retain exact
 error codes and full native diagnostics without depending on OS wording.
 
-Next identifiers: KD-142 and Q72.
+## KD-142 — PHP 8.1 reserved class names (category A)
+
+Fixed in MOD-380: never and readonly are escaped. Native PHP 8.1 probes show
+enum remains a legal class name and keeps its existing output.
+
+## Release scope — Q72
+
+The owner is deciding whether the existing deferred Authorize.Net retirement
+belongs in v2.81.0 or a later major. Keep the wrappers until that answer arrives.
+They require SDK 1.9.9; SDK 2.0.4 supports PHP 8.1 but removes those legacy classes.
+
+Next identifiers: KD-143 and Q73.

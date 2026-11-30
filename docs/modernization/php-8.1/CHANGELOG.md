@@ -131,3 +131,15 @@ PHP 8.0 tests pass without errors/failures/skips and retain 100% configured
 coverage. A complete PHP 8.1 unit diagnostic run reaches its end with no errors;
 its 11 remaining assertion failures are the ten native-PDO numeric changes and
 the deliberately unchanged PHP-version guard. Inventory regenerated.
+
+## MOD-380 — Protect generated PHP 8.1 class names (2026-11-29)
+
+Additional source review found KD-142 beyond the adversarial report. The safe-name
+helper returned never and readonly unchanged; native PHP 8.1 rejects both as class
+names. Both now use the existing case-preserving underscore rule. Native probes
+also establish that enum is a contextual keyword still allowed as a class name,
+so its existing output is preserved.
+
+All 34 utility cases pass on PHP 8.0 and PHP 8.1. The existing generated-class
+test checks both added words and declares every escaped reserved name. No PHP
+diagnostic is suppressed. Consumer/API records include the constant/output change.
