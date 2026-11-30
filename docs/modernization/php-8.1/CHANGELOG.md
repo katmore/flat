@@ -82,3 +82,21 @@ and passes afterwards with its exact output unchanged. Inventory regenerated.
 The owner approved IteratorAggregate, native method return types and the
 v2.81.0 compatibility target. Subsequent breaks increment the major again,
 while compatible PHP steps retain it. Those API changes land separately.
+
+## MOD-377 — Adopt native iterable contracts for v2 (2026-11-29)
+
+Implement Q67/Q68: collections use IteratorAggregate and provide independent
+native Iterator cursors. All existing direct cursor signatures/results remain.
+Membership/keys are captured per cursor; data objects retain identity. Template
+ArrayAccess and DOM methods receive native return types. Consumer impact lists
+the Iterator type-hint/pointer-sharing changes and mandatory subclass return types.
+
+The API dump now installs its existing SDK exception after a strict bootstrap,
+delegating every other diagnostic to that bootstrap. A regression covers both
+paths. All 602 framework entries load, with exactly 17 expected changed entries.
+
+Validation: 1,747 PHP 8.0 tests pass without errors/failures/skips and retain
+100% configured coverage. Strict PHP 8.1 probes confirm clean class loading,
+independent iteration, original direct next results and repaired factory pairs.
+The inventory is regenerated. [Completed evidence](history/NATIVE-CONTRACTS.md)
+is archived; the complete PHP 8.1 runtime suite remains part of the next step.

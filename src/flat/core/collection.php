@@ -17,7 +17,7 @@ use \flat\core\collection\controller as collection_controller;
 
 /**
  * collection of objects with create and read operations. also applies
- *    \Iterator interface so objects can be traversed natively; ie: with 
+ *    \IteratorAggregate interface so objects can be traversed natively; ie: with
  *    foreach() et. al. 
  * 
  * @package    flat\core
@@ -31,7 +31,7 @@ use \flat\core\collection\controller as collection_controller;
  * 
  * @example /flat/deploy/test/demo/flat/core/collection.php
  */
-class collection extends \flat\core implements \Iterator {
+class collection extends \flat\core implements \IteratorAggregate {
    use collection_controller;
    
    /**
@@ -118,4 +118,4 @@ class collection extends \flat\core implements \Iterator {
    
    
    
-   
+

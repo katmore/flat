@@ -6,7 +6,7 @@ Regenerate with `bin/test inventory [KNOWN-DEFECTS.md] > TEST-INVENTORY.md` (or
 PHPUnit's `--list-tests-xml` and converts it with
 `tests/tools/inventory.php`.
 
-- 933 test methods in 111 files, running 1741 test cases.
+- 939 test methods in 111 files, running 1747 test cases.
 - 149 methods use a data provider (one case per data set).
 - 0 methods still assert defective behavior (`@group known-defect`); KD IDs are from `docs/modernization/php-8.1/active/KNOWN-DEFECTS.md`.
 - Each entry is a test method with its line in the file; the method name is the test's claim.
@@ -339,7 +339,7 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testValidationExceptionIsPropagatedUnchanged` (line 90)
 - `testValidationAndFilterMayIgnoreMembers` (line 97)
 
-### `tests/Unit/Core/CollectionTest.php` (15)
+### `tests/Unit/Core/CollectionTest.php` (20)
 
 - `testEmptyAndPopulatedIteration` (line 11)
 - `testUnindexedMembersAndIgnoredMembers` (line 27)
@@ -356,6 +356,11 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testRegisteredNumericZeroDoesNotBecomeTheCurrentPosition` (line 133)
 - `testRangeLimitIsACountAndClipsAtTheEnd` (line 140)
 - `testRangeRejectsStartAtTheMemberCount` (line 155)
+- `testDirectNextKeepsItsMemberWrapperAndSentinelResults` (line 163)
+- `testNestedTraversalsAndTheDirectCursorAreIndependent` (line 173)
+- `testReturnedCursorsSatisfyNativeIteratorParameters` (line 190)
+- `testAnIteratorRetainsItsMembersAndKeysWhenTheCollectionIsReplaced` (line 206)
+- `testTraversalRetainsDuplicateKeysAndEmptyCollections` (line 216)
 
 ### `tests/Unit/Core/ConfigTest.php` (19)
 
@@ -1208,14 +1213,15 @@ PHPUnit's `--list-tests-xml` and converts it with
 
 - `testResolvableOutputForwardsTheOptionalTemplateData` (line 11)
 
-### `tests/Unit/Tools/ApiDumpTest.php` (6)
+### `tests/Unit/Tools/ApiDumpTest.php` (7)
 
 - `testReferenceReturnChangesAreDetectedInBothDirections` (line 42)
 - `testOlderBaselinesRequireFreshReferenceMetadata` (line 48)
 - `testPhp80ParameterTypesAreDescribedFaithfully` (line 57): 3 data-provider cases
 - `testParameterTypeControlStillFindsAChange` (line 66)
-- `testTheAuthorizeNetSdkDeprecationNoticeDoesNotMakeAClassUnloadable` (line 78)
-- `testAnyOtherNoticeStillMakesAClassUnloadable` (line 86)
+- `testTheAuthorizeNetSdkDeprecationNoticeDoesNotMakeAClassUnloadable` (line 84)
+- `testAnyOtherNoticeStillMakesAClassUnloadable` (line 92)
+- `testStrictBootstrapPreservesOnlyTheApprovedSdkException` (line 102)
 
 ### `tests/Unit/Tools/DiagnosticsTest.php` (3)
 

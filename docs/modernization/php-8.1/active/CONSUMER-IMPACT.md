@@ -13,8 +13,27 @@ The package minimum and test harness remain PHP 8.0 until the runtime step.
 - Search for subclasses of flat\\data constructed with positional arguments,
   including validation-factory pairs. No call-site change is required.
 
-The [pending return-contract decision](KNOWN-DEFECTS.md#kd-134--native-return-contracts-r1-r3-r6-category-b)
-must be resolved before changing public signatures or collection::next results.
+## MOD-377 — Native iteration and interface return types (Q67, Q68)
+
+- Collection and its subclasses now implement IteratorAggregate rather than
+  Iterator. Ordinary foreach still yields the same keys and stored data.
+- Every getIterator(): Iterator call supplies an independent cursor over the
+  membership and keys present at that call. Nested loops do not move one another
+  or the collection's direct cursor. Replacing/adding members does not change
+  an already supplied cursor's membership; member data objects retain identity.
+- Direct next/current/key/rewind/valid/count methods keep their signatures and
+  results. In particular next still returns a member wrapper, false or null.
+- A function requiring Iterator can receive collection->getIterator(). A function
+  that only needs foreach can declare Traversable. Existing Iterator type hints
+  and checks against the collection itself must be reviewed. Search for collection
+  subclasses, Iterator, getIterator, foreach loops and direct cursor mixing.
+- tmpl\\data's ArrayAccess methods and both DOM iterator classes now declare
+  native return types. Untyped subclass overrides become fatal declaration
+  errors. Add matching or covariant return types before upgrading. See the
+  [signature record](../notes/API-COMPARISON.md).
+- The owner approved these breaks for v2.81.0. Future breaks increment the major
+  again; a compatible PHP phase retains it.
+
 PHP 8.0's accepted advisory exceptions remain necessary with the inherited
 dependencies; their removal is pending patched PHP 8.1 dependencies and a
 fresh consumer-resolution check.

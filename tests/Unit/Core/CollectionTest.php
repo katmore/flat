@@ -126,7 +126,7 @@ class CollectionTest extends TestCase
         $col = new collection;
         $col->add('first', 'named'); $col->add('second'); $col->add('third', 'last');
         $this->assertSame(['named' => 'first', 1 => 'second', 'last' => 'third'], iterator_to_array($col));
-        $this->assertNull($col->key());
+        $this->assertSame('named', $col->key()); // Traversal leaves the direct cursor unchanged.
         $col->rewind(); $this->assertSame('named', $col->key());
         $col->next(); $this->assertSame(1, $col->key());
     }
@@ -158,6 +158,69 @@ class CollectionTest extends TestCase
         $this->expectException(\flat\core\collection\exception\out_of_range::class);
         $this->expectExceptionMessage('position:1 is out of range');
         $col->range(1, 1);
+    }
+
+    public function testDirectNextKeepsItsMemberWrapperAndSentinelResults()
+    {
+        $col = new collection;
+        $this->assertNull($col->next());
+        $col->add('first'); $col->add('second'); $col->rewind();
+        $this->assertSame($col->range()[1], $col->next());
+        $this->assertSame('second', $col->current());
+        $this->assertFalse($col->next());
+    }
+
+    public function testNestedTraversalsAndTheDirectCursorAreIndependent()
+    {
+        $col = new collection;
+        $col->add('first', 'a'); $col->add('second', 'b');
+        $col->next();
+        $pairs = [];
+        foreach ($col as $outerKey=>$outer) {
+            foreach ($col as $innerKey=>$inner) $pairs[] = [$outerKey, $outer, $innerKey, $inner];
+        }
+        $this->assertSame([
+            ['a', 'first', 'a', 'first'], ['a', 'first', 'b', 'second'],
+            ['b', 'second', 'a', 'first'], ['b', 'second', 'b', 'second'],
+        ], $pairs);
+        $this->assertSame('b', $col->key());
+        $this->assertSame('second', $col->current());
+    }
+
+    public function testReturnedCursorsSatisfyNativeIteratorParameters()
+    {
+        $col = new collection;
+        $col->add(false, 'a'); $col->add(0);
+        $first = $col->getIterator(); $second = $col->getIterator();
+        $first->rewind(); $second->rewind(); $second->next();
+        $this->assertSame('a', $first->key());
+        $this->assertSame(1, $second->key());
+        $this->assertSame(['a'=>false, 1=>0], $this->iteratorValues($col->getIterator()));
+    }
+
+    private function iteratorValues(\Iterator $items): array
+    {
+        return iterator_to_array($items);
+    }
+
+    public function testAnIteratorRetainsItsMembersAndKeysWhenTheCollectionIsReplaced()
+    {
+        $col = new collection;
+        $col->add('old', 'old-key');
+        $iterator = $col->getIterator();
+        $col->set_member([new member('new')], ['new-key'=>0]);
+        $this->assertSame(['old-key'=>'old'], iterator_to_array($iterator));
+        $this->assertSame(['new-key'=>'new'], iterator_to_array($col));
+    }
+
+    public function testTraversalRetainsDuplicateKeysAndEmptyCollections()
+    {
+        $col = new collection;
+        $this->assertSame([], iterator_to_array($col));
+        $col->add('first', 1); $col->add('second');
+        $pairs = [];
+        foreach ($col as $key=>$value) $pairs[] = [$key, $value];
+        $this->assertSame([[1, 'first'], [1, 'second']], $pairs);
     }
 
 }

@@ -1,27 +1,14 @@
 # Known defects and decisions
 
 Work list from the [independent review](ADVERSARIAL-REVIEW.md). The PHP 8.0
-baseline does not establish PHP 8.1 compatibility. A full 8.1 suite cannot
-complete until the load-time return-contract errors are fixed.
+baseline does not establish PHP 8.1 compatibility. Remaining runtime/dependency
+work must pass the full PHP 8.1 suite.
 
 ## KD-134 — Native return contracts (R1, R3, R6; category B)
 
-**Q67: native signatures, approved for v2.** Add native return types on tmpl\data,
-core\xml\dom and core\xml\dom\nodelist. Existing untyped overrides in consumer
-subclasses become fatal class-declaration errors; document the migration and scan consumers.
-
-**Q68: IteratorAggregate, approved for v2.** Keep next's member-wrapper/false/null
-results and the existing direct cursor methods. Provide independent native
-iterators through PHP's getIterator hook. Iterator type hints/checks must accept
-the collection's iterator or use Traversable when only foreach is needed.
-The owner selected this design and approved v2.81.0; future breaking changes
-increment the major again. Do not add advance_member or change next to void.
-
-Collection current keeps its existing untyped signature and empty null result.
-Current returns member data; it is not interchangeable with next's wrapper.
-
-Test doubles also need types: AllowedMember::count, RecordingPdo::prepare,
-BufferedSqliteStatement::fetch and rowCount. Fixed independently in MOD-376.
+Fixed in MOD-376/377 with the approved Q67/Q68 v2 design. Direct next results
+are unchanged; native iterators are independent. [Verification and decisions](../history/NATIVE-CONTRACTS.md),
+[public signatures](../notes/API-COMPARISON.md). Full-runtime verification remains pending.
 
 ## KD-135 — Discovery diagnostics can pass (R2; category A)
 

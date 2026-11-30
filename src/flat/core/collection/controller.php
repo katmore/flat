@@ -5,8 +5,19 @@ trait controller {
    private $index; //assoc array of 'key's with integer value of array $member[$index[$key]]
    private $count=0;
 
+   /** Each traversal has its own cursor over the members and keys present now. */
+   public function getIterator(): \Iterator {
+      $members = $this->member;
+      $index = $this->index;
+      return (static function () use ($members, $index) {
+         foreach ($members as $position=>$member) {
+            yield self::_key_for_position($position, $index) => $member->get_data();
+         }
+      })();
+   }
+
    /**
-    * part of \Iterator interface
+    * Direct cursor API; independent of foreach traversal.
     * @final
     */
    final public function rewind()
@@ -17,7 +28,7 @@ trait controller {
    }
    
    /**
-    * part of \Iterator interface
+    * Direct cursor API; independent of foreach traversal.
     * @final
     */
    final public function current()
@@ -32,23 +43,23 @@ trait controller {
    }
    
    /**
-    * part of \Iterator interface
+    * Direct cursor API; independent of foreach traversal.
     * @final
     */
    final public function key()
    {
-      return $this->_key_for_position(key($this->member));
+      return self::_key_for_position(key($this->member), $this->index);
    }
 
    /** Resolve the same key for iteration and range callbacks. */
-   private function _key_for_position($position) {
+   private static function _key_for_position($position, $index) {
       if ($position === NULL) return NULL;
-      $registered = is_array($this->index) ? array_search($position,$this->index,true) : false;
+      $registered = is_array($index) ? array_search($position,$index,true) : false;
       return $registered !== false ? $registered : $position;
    }
    
    /**
-    * part of \Iterator interface
+    * Direct cursor API; returns the next member wrapper, false or null.
     * @final
     */
    final public function next()
@@ -61,7 +72,7 @@ trait controller {
    }
    
    /**
-    * part of \Iterator interface
+    * Direct cursor API; independent of foreach traversal.
     * @final
     */
    final public function valid()
@@ -73,7 +84,7 @@ trait controller {
    }
     
    /**
-    * part of \Iterator interface
+    * Number of members.
     * @final
     */
    final public function count() {
@@ -138,7 +149,7 @@ trait controller {
                   array(
                      $member,
                      $i,
-                     $this->_key_for_position($i)
+                     self::_key_for_position($i, $this->index)
                   )
                   );
    

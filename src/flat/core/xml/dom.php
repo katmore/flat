@@ -452,7 +452,7 @@ implements
      * Returns the current DOMNode
      * @return DOMNode
      */
-    public function current()
+    public function current(): mixed
     {
         return $this->_nodeList->item($this->_position);
     }
@@ -461,7 +461,7 @@ implements
      * Returns an iterator for the current iterator entry
      * @return RecursiveDOMIterator
      */
-    public function getChildren()
+    public function getChildren(): \RecursiveIterator
     {
         return new self($this->current());
     }
@@ -470,7 +470,7 @@ implements
      * Returns if an iterator can be created for the current entry.
      * @return bool
      */
-    public function hasChildren()
+    public function hasChildren(): bool
     {
         return $this->current()->hasChildNodes();
     }
@@ -481,7 +481,7 @@ implements
      * returns position
      * @return scalar
      */
-    public function key()
+    public function key(): mixed
     {
        $node = $this->current();
        if($node->nodeType === \XML_ELEMENT_NODE) {
@@ -496,7 +496,7 @@ implements
      * Moves the current position to the next element.
      * @return void
      */
-    public function next()
+    public function next(): void
     {
         $this->_position++;
     }
@@ -505,7 +505,7 @@ implements
      * Rewind the Iterator to the first element
      * @return void
      */
-    public function rewind()
+    public function rewind(): void
     {
         $this->_position = 0;
     }
@@ -514,7 +514,7 @@ implements
      * Checks if current position is valid
      * @return bool
      */
-    public function valid()
+    public function valid(): bool
     {
         return $this->_position < $this->_nodeList->length;
     }    

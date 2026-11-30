@@ -13,19 +13,20 @@ Each phase has its own branch, i.e. **php-7.2** for php-7.2 (the last PHP versio
 The sample application `katmore/flat-webapp` follows the same pattern: a **php-7.2** branch (created from its `master`, commit `7186607`), later phases in their own branches, and each finished phase merged to its `master` by the maintainer. Its `devel` branch is being retired. Current integration workflow: [TESTING.md](TESTING.md). The original plan is [archived](php-7.2/history/WEBAPP-TESTS.md).
 
 ### Releases
-Each finished phase is published as a GitHub Release whose tag is `v1.<PHP major><PHP minor>.0`: `v1.72.0` for PHP 7.2, then `v1.73.0`, `v1.74.0`, `v1.80.0`, and so on. The release notes for a phase are in its folder, for example [php-7.2/RELEASE-NOTES.md](php-7.2/RELEASE-NOTES.md). Publishing a release needs the maintainer's explicit go-ahead.
+Each finished phase is published as a GitHub Release. Tags use
+`v<API major>.<PHP major><PHP minor>.<patch>`, for example `v1.80.0` and
+`v2.81.0`. The phase folder contains its release notes. Publishing requires
+the maintainer's explicit go-ahead.
 
-The major version follows semantic versioning. It stays at 1 while the public API is compatible (the bug fixes of the modernization are not API changes). It goes to 2, for example `v2.73.0` for PHP 7.3, only when a phase makes a change that breaks existing callers, and only on the maintainer's decision. The minor number keeps naming the PHP version.
-
-The owner approved the PHP 8.1 breaking changes for `v2.81.0`. Each later break
-against the current major increments it again: v3 after v2, then v4, and so on.
-A compatible PHP step keeps the major (for example `v2.82.0`). The PHP phase
-continues to determine the minor number; release publication needs its own go-ahead.
+The major follows caller compatibility. A breaking change increments the current
+major: v2 after v1, then v3, v4 and so on. A compatible PHP step keeps it
+(for example `v2.82.0`). The PHP phase determines the minor number. The owner
+approved this phase's interface changes for `v2.81.0`.
 
 ### Branches during and after the project
 - **`master`:** the latest completed phase. Only the maintainer changes it, and only that way: an agent may change it only on the maintainer's explicit one-time instruction (prime directive 1 in `AGENTS.md`).
 - **`php-X.Y`:** the work branch of one phase. When the phase is complete the maintainer merges it to `master` and tags the release; the branch is kept permanently as the record of the phase. Agents commit and push to the current phase branch only.
-- **Tags and Releases:** `v1.<PHP major><PHP minor>.0`, plus patch releases (`v1.72.1`). Consumers pin these, not branches.
+- **Tags and Releases:** `v<API major>.<PHP major><PHP minor>.<patch>`, including patch releases. Consumers pin these, not branches.
 - When the maintainer declares the whole project complete, the phase branches may be deleted: each finished phase's Release tag is the permanent record, so make sure every phase has its Release first. Only the maintainer decides this.
 
 ### Progress

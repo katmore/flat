@@ -81,6 +81,9 @@ function register_autoload($root, $extra) {
 
 if ($mode === 'one') { // internal: describe one class in this process
     $root = $argv[2]; $class = $argv[3]; $extra = isset($argv[4]) ? $argv[4] : null;
+    // A test bootstrap may install strict diagnostics. Install the approved SDK
+    // exception after it, and delegate every other diagnostic to that handler.
+    register_autoload($root, $extra);
     /*
      * APPROVED EXCEPTION to prime directive 2 (AGENTS.md, "Approved exceptions"; approved 2026-11-27). Only the
      * E_USER_DEPRECATED notice that the Authorize.Net SDK raises from its own lib/deprecated/ files while a class loads is
@@ -89,10 +92,11 @@ if ($mode === 'one') { // internal: describe one class in this process
      * are deprecated and will be removed in v2.X (docs/modernization/DEFERRED-V2.md, item 2), and this goes with them. Do not copy
      * this pattern.
      */
-    set_error_handler(function ($level, $message, $file) {
-        return $level === E_USER_DEPRECATED && strpos($file, '/authorizenet/authorizenet/lib/deprecated/') !== false;
+    $previous = null;
+    $previous = set_error_handler(function ($level, $message, $file, $line) use (&$previous) {
+        if ($level === E_USER_DEPRECATED && strpos($file, '/authorizenet/authorizenet/lib/deprecated/') !== false) return true;
+        return $previous ? $previous($level, $message, $file, $line) : false;
     });
-    register_autoload($root, $extra);
     $found = class_exists($class) || interface_exists($class) || trait_exists($class);
     echo $found ? json_encode(describe_class($class)) : json_encode(['missing' => true]);
     exit(0);

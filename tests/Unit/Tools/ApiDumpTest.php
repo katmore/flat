@@ -68,12 +68,18 @@ class ApiDumpTest extends TestCase
         $this->assertStringContainsString('parameter type changed', $this->compare($this->dump(false), $this->dump(false, 'string')));
     }
     /** Dumps a one-class tree whose file raises a notice on loading; $folder is the tree's root, relative to the test directory. */
-    private function dumpRaising($folder, $level)
+    private function dumpRaising($folder, $level, $strictBootstrap = false)
     {
         $root = $this->directory.'/'.$folder;
         mkdir($root.'/flat', 0777, true);
         file_put_contents($root.'/flat/Legacy.php', '<?php namespace flat; trigger_error("legacy class is deprecated", '.$level.'); class Legacy { public function run() {} }');
-        return json_decode($this->tool(['dump', $root]), true, 512, JSON_THROW_ON_ERROR)['flat\\Legacy'];
+        $arguments = ['dump', $root];
+        if ($strictBootstrap) {
+            $bootstrap = $this->directory.'/autoload.php';
+            file_put_contents($bootstrap, '<?php require '.var_export(dirname(__DIR__, 2).'/diagnostics.php', true).';');
+            $arguments[] = '--autoload='.$bootstrap;
+        }
+        return json_decode($this->tool($arguments), true, 512, JSON_THROW_ON_ERROR)['flat\\Legacy'];
     }
     public function testTheAuthorizeNetSdkDeprecationNoticeDoesNotMakeAClassUnloadable()
     {
@@ -92,5 +98,13 @@ class ApiDumpTest extends TestCase
         $warning = $this->dumpRaising('authorizenet/authorizenet/lib/deprecated/warning', 'E_USER_WARNING');
         $this->assertTrue($warning['unloadable']);
         $this->assertStringContainsString('legacy class is deprecated', $warning['reason']);
+    }
+    public function testStrictBootstrapPreservesOnlyTheApprovedSdkException()
+    {
+        $allowed = $this->dumpRaising('authorizenet/authorizenet/lib/deprecated/strict', 'E_USER_DEPRECATED', true);
+        $this->assertArrayNotHasKey('unloadable', $allowed);
+        $other = $this->dumpRaising('strict-elsewhere', 'E_USER_DEPRECATED', true);
+        $this->assertTrue($other['unloadable']);
+        $this->assertStringContainsString('legacy class is deprecated', $other['reason']);
     }
 }

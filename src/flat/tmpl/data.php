@@ -57,7 +57,7 @@ class data implements \ArrayAccess
         $this->offsetUnset($name);
     }
 
-    public function offsetSet($offset, $value)
+    public function offsetSet($offset, $value): void
     {
         if ($offset === null) {
             $this->data[] = $value;
@@ -70,18 +70,18 @@ class data implements \ArrayAccess
         $this->data[$offset] = $value;
     }
 
-    public function offsetExists($offset)
+    public function offsetExists($offset): bool
     {
         return key_exists((string) $offset, $this->getMappableProperty()) || isset($this->data[$offset]);
     }
 
-    public function offsetUnset($offset)
+    public function offsetUnset($offset): void
     {
         unset($this->data[$offset]);
         key_exists((string) $offset, $this->getMappableProperty()) && $this->$offset = null;
     }
 
-    public function offsetGet($offset)
+    public function offsetGet($offset): mixed
     {
         return key_exists((string) $offset, $this->getMappableProperty()) ? $this->$offset : (isset($this->data[$offset]) ? $this->data[$offset] : null);
     }
