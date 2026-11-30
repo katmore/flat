@@ -1,4 +1,4 @@
-> Archived: completed migration review. Current status: [phase overview](../README.md). Q63 is resolved in the [defect index](../active/KNOWN-DEFECTS.md).
+> Archived: completed migration review. Current status: [phase overview](../README.md). Q63 is resolved in the [defect index](KNOWN-DEFECTS.md).
 
 # PHP 8.0 migration review
 

@@ -1,4 +1,4 @@
-> Archived: resolved findings. Current work: [defect index](../active/KNOWN-DEFECTS.md).
+> Archived: resolved findings. Current work: [defect index](KNOWN-DEFECTS.md).
 
 # Known defects
 

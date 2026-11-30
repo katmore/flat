@@ -93,8 +93,9 @@ The framework is being modernized one PHP version at a time. Read
 `docs/modernization/README.md` (plan and phase rules), then the current phase's
 `README.md` for status and how to resume work. The php-7.2 phase is complete
 (`docs/modernization/php-7.2/README.md`), and so is php-7.3 (`docs/modernization/php-7.3/README.md`).
-The current phase is PHP 8.0 (owner authorized 2026-11-27). Start with
-`docs/modernization/php-8.0/README.md`.
+The current phase is PHP 8.1 preparation (owner requested 2026-11-29). Start with
+`docs/modernization/php-8.1/README.md` and its active handoff. The executable harness
+still uses PHP 8.0.30 until the runtime migration is implemented.
 
 ## Reproducibility
 
@@ -122,7 +123,9 @@ repository broke this, and had to be replaced.)
 - Do not archive agent-private harnesses, vendor trees, or scratch environments
   inside the repository, even as ignored files. Discard obsolete scratch setup.
 - Keep test dependencies separate from the framework's application dependencies.
-- Keep the pinned PHP version (8.0 on this branch) until the maintainer explicitly approves a version step.
+- The owner requested preparation for the PHP 8.0 to 8.1 step on php-8.1. Keep the
+  executable harness at PHP 8.0.30 during preparation; resolve the documented
+  public return-contract decision before implementing the PHP 8.1 migration.
   Do not merge, publish, or change release branches on your own.
 - Keep code changes, test findings, compatibility decisions, and deferred work
   documented in the current phase folder under `docs/modernization/`. Ask the maintainer about unknown method/class purposes;
@@ -199,6 +202,6 @@ repository broke this, and had to be replaced.)
 - Commit often, in coherent logical groups, each with its related
   documentation updates, after running the relevant checks. Do not let a large
   undocumented working tree build up.
-- Commit and push to the current phase branch (`php-8.0`; earlier phases are closed). Never
+- Commit and push to the current phase branch (`php-8.1`; earlier phases are closed). Never
   touch `master` (prime directive 1), and follow the maintainer's explicit branch and push
   instructions. There is no `modernize-26` branch any more (retired 2026-11-20).

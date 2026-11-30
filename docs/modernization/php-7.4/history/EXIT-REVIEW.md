@@ -1,4 +1,4 @@
-> Archived: completed PHP 7.4 exit review. Remaining owner checks are carried in the [PHP 8.0 handoff](../../php-8.0/active/SESSION-HANDOFF.md).
+> Archived: completed PHP 7.4 exit review. Remaining owner checks are carried in the [PHP 8.0 handoff](../../php-8.0/history/SESSION-HANDOFF.md).
 
 # PHP 7.4 exit review
 

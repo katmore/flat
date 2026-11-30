@@ -1,3 +1,6 @@
+> **Archived at the PHP 8.0 closeout:** current work is tracked in the
+> [PHP 8.1 handoff](../../php-8.1/active/SESSION-HANDOFF.md).
+
 # Consumer impact
 
 ### MOD-343: PHP requirement

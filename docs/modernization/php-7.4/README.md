@@ -15,7 +15,7 @@ PHP 7.4.33: 1,703 tests, 7,470 assertions, 100% class/method/line coverage.
 [Published v1.74.1 notes](RELEASE-NOTES-V1.74.1.md),
 [exit review](history/EXIT-REVIEW.md). Releases remain the owner's responsibility.
 Pending consumer and mutation follow-ups are carried forward
-in the [current work list](../php-8.0/active/SESSION-HANDOFF.md).
+in the [current work list](../php-8.1/active/SESSION-HANDOFF.md).
 
 ## Archive
 

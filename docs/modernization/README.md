@@ -28,7 +28,8 @@ The major version follows semantic versioning. It stays at 1 while the public AP
  * php-7.3: complete, released as `v1.73.0`, `v1.73.1` and `v1.73.2`, and merged to `master`; the `php-7.3` branch is kept permanently. Status: [php-7.3/README.md](php-7.3/README.md); changes: [CHANGELOG.md](php-7.3/CHANGELOG.md)
  * php-7.4: complete, released as `v1.74.0` and `v1.74.1`, and merged to `master`; the `php-7.4` branch is kept permanently. Status: [php-7.4/README.md](php-7.4/README.md); changes: [CHANGELOG.md](php-7.4/CHANGELOG.md)
 
- * php-8.0: in progress. Status: [php-8.0/README.md](php-8.0/README.md).
+ * php-8.0: complete, tagged `v1.80.0` and merged to `master`; the branch is kept as its phase record. Status: [php-8.0/README.md](php-8.0/README.md).
+ * php-8.1: preparation on branch `php-8.1`; the harness still runs PHP 8.0.30. Status: [php-8.1/README.md](php-8.1/README.md).
 
 ### Rules for every phase
  * Advance one PHP minor version at a time and skip none: 7.2, 7.3, 7.4, 8.0, 8.1, and onward.
@@ -79,7 +80,8 @@ phase release or an owner reminder.
   reports or old handoffs mixed into its remaining work. README files describe
   current status; completed-session chronology belongs in history or the change log.
 
-## PHP 8.0 work
+## Current work
 
-The owner authorized the PHP 8.0 phase on 2026-11-27. Current status and work:
-[php-8.0/README.md](php-8.0/README.md).
+[PHP 8.1 preparation](php-8.1/README.md) records the migration work and pending
+compatibility decision. The [test workflow](TESTING.md) describes the current
+PHP 8.0 harness until the runtime step lands.

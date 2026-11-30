@@ -1,4 +1,4 @@
-> Archived: completed PHP 8.0 mutation sample. Current work: [handoff](../active/SESSION-HANDOFF.md).
+> Archived: completed PHP 8.0 mutation sample. Current work: [handoff](SESSION-HANDOFF.md).
 
 # CLI mutation check
 
