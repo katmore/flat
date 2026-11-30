@@ -89,9 +89,10 @@ The framework is being modernized one PHP version at a time. Read
 `docs/modernization/README.md` (plan and phase rules), then the current phase's
 `README.md` for status and how to resume work. PHP 7.2, 7.3, 7.4 and 8.0 are
 complete; their records remain in the corresponding phase folders.
-The current phase is PHP 8.1 implementation (owner authorized continuing beyond
-the review on 2026-11-29). Start with `docs/modernization/php-8.1/README.md` and
-its active handoff. The executable harness uses PHP 8.1.34.
+The current phase is verified PHP 8.1 implementation (owner authorized continuing
+beyond the review on 2026-11-29). Start with `docs/modernization/php-8.1/README.md`
+and its active release/consumer handoff. The executable harness uses PHP 8.1.34
+and PHPUnit 10.5.67. The maintainer still decides phase completion and release.
 
 ## Reproducibility
 

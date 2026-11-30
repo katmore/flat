@@ -1,63 +1,41 @@
-# Current work
+# Release and consumer checks
 
-## Runtime migration
+PHP 8.1 implementation is verified on php-8.1 for the v2.81.0 target.
+The [phase overview](../README.md), [consumer ledger](CONSUMER-IMPACT.md),
+[API record](../notes/API-COMPARISON.md) and
+[coverage comparison](../notes/TEST-COVERAGE.md) describe the result.
+All runtime packages match a fresh newest-compatible PHP 8.1 resolution;
+PHPUnit 10.5.67 and the current service/base/native pins are validated.
 
-The package requires PHP 8.1 and Docker runs PHP 8.1.34 with PHPUnit 10.5.67.
-The latest full run passes all 1,783 tests without errors/failures/issues, plus
-the prior 45 JavaScript checks. CodeCoverage 10 reports 99.94% lines; all
-previously measured methods remain covered. [Comparison](../notes/TEST-COVERAGE.md).
-E_ALL and file/provider/execution diagnostic canaries remain strict. The
-approved IteratorAggregate/native-type changes target v2.81.0.
+## Maintainer decisions
 
-The [review](../history/ADVERSARIAL-REVIEW.md) and
-[resolved defects](../history/KNOWN-DEFECTS.md) are archived.
+- Q72: decide whether to retire the deprecated Authorize.Net wrappers in
+  v2.81.0 or retain them for a later major. They remain, with SDK 1.9.9 and
+  required annotations. No feature deletion is inferred from the v2 target.
+- The maintainer decides phase completion, release/tag creation and master.
+  There is no publication, release or master-merge authorization.
 
-## Dependencies and security
+## Consumer verification
 
-- Every runtime package now matches the fresh newest-compatible PHP 8.1 graph.
-  AWS SDK 3.401.5, MongoDB library 1.21.6 / driver 1.21.15, Yasumi 2.9.0 and
-  the compatible retained SDK/AMQP dependency graphs are validated separately.
-- PHPUnit 10.5.67 is validated with 147 static providers and expanded canaries.
-- Refresh RabbitMQ's multiarch index digest and run the final verification.
-- Audit both committed locks again and rerun default consumer/runtime resolution.
-  Annotations abandonment stays visible; GitHub alert reads return HTTP 403.
+- flat-webapp's php-8.1 branch remains at its PHP 8.0 application baseline.
+  The [static scan](../notes/CONSUMER-CHECK.md) found no affected Iterator
+  hints/guards or template-data/DOM overrides. Its Composer/runtime update
+  and real HTTP integration require a separate application task.
+- Validate private consumers against the ledger: native return overrides,
+  independent iteration, PDO number types, escaping output, XML metadata
+  and MongoId storage/reader migration.
+- Real Authorize.Net sandbox validation is an explicit separate command with
+  privately supplied sandbox credentials; all uses a local stand-in.
+- GitHub Dependabot alert reads return HTTP 403. The
+  [security note](../notes/DEPENDENCY-ALERTS.md) records the four advisories
+  fixed in this branch and the default-branch alert follow-up.
 
-## Final verification
+## Maintenance reference
 
-The native syntax assessment uses PHP 8.1 string-key array unpacking in
-template export with unchanged output/API metadata. The new collection
-guide and root v2 notice are verified. Refresh RabbitMQ's index, then finish
-the complete suite and final documentation/archive check.
+Five existing empty definitions are newly counted by CodeCoverage 10 and
+remain unexercised. The comparison records them; no previously measured
+method lost coverage. Review their intended role before assigning/removing
+behaviour. Optional cleanup of untouched source PHP-version headers remains.
+The [inherited mutation findings](../history/MUTATION-TRIAGE.md) are triaged.
 
-## Verification and exit
-
-Run `docker/bin/test all --coverage`, `docker/bin/test-javascript`,
-`docker/bin/check-resolution` and `docker/bin/check-docs`. Compare a complete
-API dump with the [PHP 8.0 snapshot](../../php-8.0/notes/API-PHP80.json), record
-every difference and load failure, and lint all source/test PHP files. Update
-the root README and test workflow to describe the runtime actually in use.
-
-After changing tests, generate the new inventory safely:
-
-```sh
-tmp=$(mktemp) && docker/bin/test inventory docs/modernization/php-8.1/active/KNOWN-DEFECTS.md > "$tmp" && chmod 644 "$tmp" && mv "$tmp" docs/modernization/php-8.1/TEST-INVENTORY.md
-```
-
-Carry the existing whole-suite coverage and diagnostic requirements forward;
-the [baseline note](../notes/BASELINE.md) distinguishes inherited results from
-checks rerun here. Real Authorize.Net sandbox validation remains an explicit
-separate command with privately supplied sandbox credentials.
-
-## Inherited project follow-ups
-
-- flat-webapp now has a php-8.1 branch at its PHP 8.0 baseline; its instructions
-  still name php-8.0. The [current static scan](../notes/CONSUMER-CHECK.md) finds
-  no call-site changes for either collection proposal. Runtime integration is pending.
-- Sample-app release-lock update and real HTTP integration on its matching PHP
-  runtime remain outstanding. Do not claim the prior static scan proves them.
-- Private-consumer compatibility checks still require the owner's environment.
-- Optional cleanup: untouched source headers still name older PHP versions.
-- The maintainer handles phase completion, versioning, releases and master.
-
-Work and push only on php-8.1. Next change: MOD-394. Next defect/question:
-KD-147 and Q73. Record consumer-visible changes in [consumer impact](CONSUMER-IMPACT.md).
+Work only on php-8.1. Next change: MOD-395; next defect/question: KD-147/Q73.

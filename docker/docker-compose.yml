@@ -29,7 +29,7 @@ services:
       timeout: 5s
       retries: 30
   rabbitmq:
-    image: rabbitmq:4.4-alpine@sha256:bba4266e0129b9e5c4b5eb985d8e488c77689eaf73399b34b5d176eb8a5d29e7
+    image: rabbitmq:4.4-alpine@sha256:a6b49ed79df2bc842eb3df93bdf5250d1abed236350b3e4560932e805253946c
     environment:
       RABBITMQ_DEFAULT_USER: flatunit
       RABBITMQ_DEFAULT_PASS: flatunit-local-tests

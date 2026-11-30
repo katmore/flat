@@ -369,3 +369,30 @@ required annotations abandonment stays visible. All 745 source/test PHP
 files pass syntax checks. The OpenSSH fixture's installed 10.3_p1-r2 package
 matches the current Alpine repository index. RabbitMQ index validation and
 the final whole-suite run follow separately.
+
+## MOD-394 — Verify the final service index and implementation (2026-11-29)
+
+Refresh RabbitMQ 4.4.1-alpine's multiarch index to the current pinned
+digest. Its Linux/amd64 manifest is unchanged; the complete suite is run
+against the refreshed reference and final source state nonetheless. Other
+current base/service digests and the OpenSSH package are verified upstream.
+
+Final validation: all 1,783 tests and 8,579 assertions pass without errors,
+failures, warnings, deprecations, risky results or skips. PHP/Clover/text
+coverage reports finish at 332/335 classes, 1,122/1,127 methods and
+8,918/8,923 lines (99.94%). The five misses remain newly counted empty
+definitions; all 1,108 previously measured methods retain coverage.
+
+All 45 JavaScript programs pass. All 745 PHP source/test files pass syntax
+checks. All 602 API entries load and match the reviewed PHP 8.1 snapshot
+byte-for-byte. Fresh default consumer/runtime resolution and both committed
+lock audits have no security advisories or exceptions; the retained SDK's
+required abandoned annotations dependency remains visible.
+
+Archive path map: active/SESSION-HANDOFF.md → history/IMPLEMENTATION-HANDOFF.md.
+The replacement active handoff retains Q72, real application/private-consumer
+and explicit sandbox checks, the GitHub alert permission limitation and
+maintainer-only publication/master decisions. Optional legacy header cleanup
+and the newly measured empty definitions remain recorded. Prior phases'
+active folders contain only their placeholders. No release is published and
+master is unchanged.

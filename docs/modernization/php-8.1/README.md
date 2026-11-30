@@ -1,17 +1,17 @@
 # PHP 8.1 phase
 
-## Status: implementation in progress
+## Status: implementation verified; release checks pending
 
 Work branch: php-8.1. Compatibility target: v2.81.0. The package requires PHP 8.1 and the repository test harness runs
 PHP 8.1.34. Start with the [current handoff](active/SESSION-HANDOFF.md) and
-[remaining compatibility work](active/KNOWN-DEFECTS.md) for the remaining dependency and verification work.
+[remaining decisions](active/KNOWN-DEFECTS.md) for release and consumer checks.
 
 The runtime is PHP 8.1.34; the [environment note](notes/ENVIRONMENT.md)
-records its verified official image reference and the inherited tooling. PHP 8.1
+records its verified official image reference and current tooling. PHP 8.1
 is a migration step toward current PHP, rather than a production deployment target.
 All 1,783 PHP tests and 45 JavaScript checks pass. CodeCoverage 10 reports
 99.94% line coverage; the [comparison](notes/TEST-COVERAGE.md) explains its
-newly counted empty methods. Dependency refreshes and consumer integration remain in progress.
+newly counted empty methods. Consumer integration and the maintainer's release decisions remain.
 
 ## Records
 

@@ -82,7 +82,7 @@ Stable tags and registry digests rechecked on 2026-11-29:
 
 MongoDB, Node, Alpine, WireMock, S3Mock and Composer latest stable image
 digests match their existing pins. RabbitMQ's current 4.4.1-alpine digest
-has changed and is queued for an independent full-suite validation.
+is refreshed in MOD-394 with an independent full-suite validation.
 Pre-release tags are not selected over stable releases.
 
 MOD-392 selects PHPUnit 10.5.67; PHPUnit 11 requires PHP 8.2. Yasumi 2.9.0 is selected in MOD-389; 2.10 requires PHP >=8.2.
@@ -155,3 +155,20 @@ Native PHPUnit 10 issue-failure settings replace the removed conversion
 settings. Source filtering stays the same and real subprocess coverage is
 merged through the new native API. [Coverage comparison](TEST-COVERAGE.md)
 records the analyser's newly counted empty definitions and exact results.
+
+## RabbitMQ index refresh
+
+MOD-394 pins the current 4.4.1-alpine multiarch index:
+
+```text
+sha256:a6b49ed79df2bc842eb3df93bdf5250d1abed236350b3e4560932e805253946c
+```
+
+Its Linux/amd64 image is unchanged from the prior index:
+
+```text
+sha256:3d0c32a14c641313aef673cbc6fa8b3fd88ba60936a807dbc21d2c328049c48c
+```
+
+Other stable service/base digests match their current upstream references.
+The OpenSSH server package also matches Alpine's repository at 10.3_p1-r2.
