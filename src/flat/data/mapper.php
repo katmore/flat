@@ -817,25 +817,6 @@ trait mapper {
    private $_purged_done = false;
    private $_purged=[];
 
-   private function _positional_defaults() {
-      $values = (array) $this;
-      $ordered = [];
-      // PHP 8.0 stored child declarations before parent declarations; PHP 8.1
-      // reverses that layout. Preserve the established argument order explicitly,
-      // including non-public slots that args_to_properties already ignores.
-      for ($class = new \ReflectionClass($this); $class; $class = $class->getParentClass()) {
-         foreach ($class->getProperties() as $property) {
-            if ($property->isStatic() || $property->getDeclaringClass()->getName() !== $class->getName()) continue;
-            $prefix = $property->isPrivate() ? "\0".$class->getName()."\0" : ($property->isProtected() ? "\0*\0" : '');
-            $key = $prefix.$property->getName();
-            if (array_key_exists($key, $values) && !array_key_exists($key, $ordered)) {
-               $ordered[$key] = $values[$key];
-            }
-         }
-      }
-      return $ordered + $values;
-   }
-
    /**
     * provide argument(s) to map values from
     * 

@@ -143,3 +143,17 @@ so its existing output is preserved.
 All 34 utility cases pass on PHP 8.0 and PHP 8.1. The existing generated-class
 test checks both added words and declares every escaped reserved name. No PHP
 diagnostic is suppressed. Consumer/API records include the constant/output change.
+
+## MOD-381 — Stabilize the general positional mapper (2026-11-29)
+
+Additional cross-runtime probes found KD-143: params_to_properties also relied
+on native object iteration order, independently of the reviewed data constructor.
+The declaration-order helper now lives in the common mapper trait. Positional
+mapping reconstructs the caller's visibility, including private slots in anonymous
+classes. Explicit consumer-provided Traversable implementations keep their order.
+Named mapping, property write policies and public signatures are unchanged.
+
+The old PHP 8.0 inheritance/visibility probe is the oracle; PHP 8.1 assigns the
+wrong fields before the fix and exactly matches it afterwards. Mapper/factory
+checks pass on both runtimes. Regressions cover inherited fields, private scope,
+anonymous classes and custom native iteration. Inventory regenerated.

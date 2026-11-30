@@ -1,6 +1,42 @@
 <?php
 namespace flat\core;
 trait mapper  {
+   private function _positional_defaults() {
+      $values = (array) $this;
+      $ordered = [];
+      // PHP 8.0 stored child declarations before parent declarations; PHP 8.1
+      // reverses that layout. Preserve the established argument order explicitly,
+      // including non-public slots that args_to_properties already ignores.
+      for ($class = new \ReflectionClass($this); $class; $class = $class->getParentClass()) {
+         foreach ($class->getProperties() as $property) {
+            if ($property->isStatic() || $property->getDeclaringClass()->getName() !== $class->getName()) continue;
+            $prefix = $property->isPrivate() ? "\0".$class->getName()."\0" : ($property->isProtected() ? "\0*\0" : '');
+            $key = $prefix.$property->getName();
+            if (array_key_exists($key, $values) && !array_key_exists($key, $ordered)) {
+               $ordered[$key] = $values[$key];
+            }
+         }
+      }
+      return $ordered + $values;
+   }
+
+   /** Preserve property order while honoring an explicitly provided traversal. */
+   private function _positional_properties(): \Generator {
+      if ($this instanceof \Traversable) {
+         yield from $this;
+         return;
+      }
+      foreach ($this->_positional_defaults() as $key=>$value) {
+         if (is_string($key) && str_starts_with($key, "\0")) {
+            $end = strrpos($key, "\0");
+            $owner = substr($key, 1, $end - 1);
+            if ($owner !== '*' && $owner !== self::class) continue;
+            $key = substr($key, $end + 1);
+         }
+         yield $key => $value;
+      }
+   }
+
    
 
    /**
@@ -379,7 +415,7 @@ trait mapper  {
          }
          $params = array();
          $i=0;
-         foreach ($this as $key=>$val) {
+         foreach ($this->_positional_properties() as $key=>$val) {
             if (!isset($pval[$i])) break 1;
             $params[$key] = $pval[$i];
             $i++;

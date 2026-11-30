@@ -63,4 +63,21 @@ The owner is deciding whether the existing deferred Authorize.Net retirement
 belongs in v2.81.0 or a later major. Keep the wrappers until that answer arrives.
 They require SDK 1.9.9; SDK 2.0.4 supports PHP 8.1 but removes those legacy classes.
 
-Next identifiers: KD-143 and Q73.
+## KD-143 — General positional mapper order (category A)
+
+Fixed in MOD-381. The same PHP 8.1 order change affected params_to_properties,
+outside the data constructor identified in the review. Scope visibility and
+consumer-provided iterators retain the PHP 8.0 contract.
+
+## KD-144 — Scalar display's optional encoding (category A)
+
+display() passes its default null to in_array and throws even on PHP 8.0.
+Normalize omitted/null encoding to an empty list and cover default display.
+
+## KD-145 — Form rendering diagnostics and unsafe markup (category A)
+
+Null field values reach htmlentities and deprecate on PHP 8.1. Field labels and
+debug comments also interpolate raw input, allowing markup outside the intended
+form elements. Normalize null and escape each rendering context, with regressions.
+
+Next identifiers: KD-146 and Q73.

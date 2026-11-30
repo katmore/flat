@@ -22,6 +22,30 @@ class IgnoreReadMapper extends MapperFixture implements \flat\core\mappable\prop
 class IgnoreWriteMapper extends MapperFixture implements \flat\core\mappable\property\ignore_cannot_set {}
 class IgnoreMissingMapper extends MapperFixture implements \flat\core\mappable\property\ignore_non_existing_set {}
 class AddMapper extends MapperFixture implements \flat\core\mappable\property\add_if_not_exists {}
+class PositionalParentMapper
+{
+    use \flat\core\mapper;
+    public $base = 'base';
+    protected $baseGuard = 'base guard';
+    private $basePrivate = 'base private';
+    public $tail = 'tail';
+    public function snapshot(): array { return [$this->base, $this->baseGuard, $this->basePrivate, $this->tail]; }
+}
+class PositionalChildMapper extends PositionalParentMapper
+{
+    public $child = 'child';
+    private $childPrivate = 'child private';
+    protected $childGuard = 'child guard';
+    public function snapshot(): array { return array_merge([$this->child, $this->childGuard, $this->childPrivate], parent::snapshot()); }
+}
+class IteratedMapper extends MapperFixture implements \IteratorAggregate
+{
+    public function getIterator(): \Iterator
+    {
+        yield 'second' => $this->second;
+        yield 'first' => $this->first;
+    }
+}
 
 class MapperTest extends TestCase
 {
@@ -163,6 +187,32 @@ class MapperTest extends TestCase
         $m->params_to_properties([1 => 'a', 2 => 'b']);
         $this->assertSame('a', $m->first);
         $this->assertSame('b', $m->second);
+    }
+    public function testPositionalPropertiesKeepInheritanceOrderAndScopeVisibility()
+    {
+        $m = new PositionalChildMapper;
+        $m->params_to_properties(['c', 'cg', 'b', 'bg', 'ignored private', 't'], ['ignore_cannot_set'=>true]);
+        $this->assertSame(['c', 'cg', 'child private', 'b', 'bg', 'base private', 't'], $m->snapshot());
+    }
+    public function testPositionalMappingHonorsAConsumerProvidedIterator()
+    {
+        $m = new IteratedMapper;
+        $m->params_to_properties(['first argument', 'second argument']);
+        $this->assertSame('first argument', $m->second);
+        $this->assertSame('second argument', $m->first);
+        $this->assertNull($m->nil);
+    }
+    public function testAnonymousMappersKeepTheirOwnPrivateSlots()
+    {
+        $m = new class {
+            use \flat\core\mapper;
+            public $first = 'first';
+            private $secret = 'secret';
+            public $last = 'last';
+            public function snapshot(): array { return [$this->first, $this->secret, $this->last]; }
+        };
+        $m->params_to_properties(['a', 'ignored', 'b'], ['ignore_cannot_set'=>true]);
+        $this->assertSame(['a', 'secret', 'b'], $m->snapshot());
     }
 
     public function testVisitReadsAndUpdatesSelectedPublicProperties()

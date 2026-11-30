@@ -6,7 +6,7 @@ Regenerate with `bin/test inventory [KNOWN-DEFECTS.md] > TEST-INVENTORY.md` (or
 PHPUnit's `--list-tests-xml` and converts it with
 `tests/tools/inventory.php`.
 
-- 944 test methods in 112 files, running 1756 test cases.
+- 947 test methods in 112 files, running 1759 test cases.
 - 150 methods use a data provider (one case per data set).
 - 0 methods still assert defective behavior (`@group known-defect`); KD IDs are from `docs/modernization/php-8.1/active/KNOWN-DEFECTS.md`.
 - Each entry is a test method with its line in the file; the method name is the test's claim.
@@ -571,25 +571,28 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testObjectFieldsMapOntoDeclaredProperties` (line 35)
 - `testControllerExportsAreLimitedToFlatDataObjects` (line 42)
 
-### `tests/Unit/Core/MapperTest.php` (17)
+### `tests/Unit/Core/MapperTest.php` (20)
 
-- `testReadsPropertiesByNameAndReflection` (line 28)
-- `testReadErrors` (line 37): 4 data-provider cases
-- `testIgnoredReadsReturnConfiguredSentinel` (line 53)
-- `testWritesDeclaredProtectedAndReflectionProperties` (line 63)
-- `testWriteErrors` (line 78): 4 data-provider cases
-- `testIgnoredWritesAndDynamicProperties` (line 86)
-- `testExportsPublicPropertiesAndOmitsNullFromStdClass` (line 102)
-- `testListsAndObjectsPopulateProperties` (line 114)
-- `testArgumentMapping` (line 126): 9 data-provider cases
-- `testParamsSupportNamedPositionalAndEmptyLists` (line 149)
-- `testParamsWithNumericKeysAreAPositionalList` (line 160)
-- `testVisitReadsAndUpdatesSelectedPublicProperties` (line 168)
-- `testRetiredPrivateReadOptionsRaiseAClearMappingError` (line 186): 3 data-provider cases
-- `testPrivateReadFlagIsHarmlessForPublicOnlyObjects` (line 196)
-- `testProtectedVisitPreservesReflectionFailure` (line 206)
-- `testPrivateVisitIsIgnoredEvenWithObsoleteFlags` (line 221)
-- `testMissingVisitThrowsCannotGetProperty` (line 228)
+- `testReadsPropertiesByNameAndReflection` (line 52)
+- `testReadErrors` (line 61): 4 data-provider cases
+- `testIgnoredReadsReturnConfiguredSentinel` (line 77)
+- `testWritesDeclaredProtectedAndReflectionProperties` (line 87)
+- `testWriteErrors` (line 102): 4 data-provider cases
+- `testIgnoredWritesAndDynamicProperties` (line 110)
+- `testExportsPublicPropertiesAndOmitsNullFromStdClass` (line 126)
+- `testListsAndObjectsPopulateProperties` (line 138)
+- `testArgumentMapping` (line 150): 9 data-provider cases
+- `testParamsSupportNamedPositionalAndEmptyLists` (line 173)
+- `testParamsWithNumericKeysAreAPositionalList` (line 184)
+- `testPositionalPropertiesKeepInheritanceOrderAndScopeVisibility` (line 191)
+- `testPositionalMappingHonorsAConsumerProvidedIterator` (line 197)
+- `testAnonymousMappersKeepTheirOwnPrivateSlots` (line 205)
+- `testVisitReadsAndUpdatesSelectedPublicProperties` (line 218)
+- `testRetiredPrivateReadOptionsRaiseAClearMappingError` (line 236): 3 data-provider cases
+- `testPrivateReadFlagIsHarmlessForPublicOnlyObjects` (line 246)
+- `testProtectedVisitPreservesReflectionFailure` (line 256)
+- `testPrivateVisitIsIgnoredEvenWithObsoleteFlags` (line 271)
+- `testMissingVisitThrowsCannotGetProperty` (line 278)
 
 ### `tests/Unit/Core/Md/ConvertTest.php` (9)
 

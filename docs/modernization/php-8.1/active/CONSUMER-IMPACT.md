@@ -69,5 +69,15 @@ fresh consumer-resolution check.
 - Search generated/persisted class names and make_safe_classname calls using
   these words. This extends the existing reserved-name protection.
 
+## MOD-381 — Preserve general positional property mapping
+
+- params_to_properties now preserves PHP 8.0 child-before-parent order and the
+  calling class's property visibility on PHP 8.1. Inherited protected slots and
+  ignored private slots keep their former positions; anonymous classes work too.
+- A consumer-provided Traversable still determines its own mapping order.
+  Named mapping and supported write options are unchanged.
+- Search positional params_to_properties calls on inherited mapper classes.
+  No call-site change is required; this prevents assigning values to wrong fields.
+
 Prior consumer migrations remain in the
 [PHP 8.0 ledger](../../php-8.0/history/CONSUMER-IMPACT.md).
