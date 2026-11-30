@@ -21,7 +21,7 @@ class ValidateControllerTest extends TestCase
         $this->expectException(\flat\core\controller\validate\exception\bad_param::class);
         new \flat\core\controller\validate($input,$collection);
     }
-    public function invalidArguments()
+    public static function invalidArguments()
     {
         return [[new \flat\input\map, new \stdClass], [new \stdClass, new \flat\core\collection]];
     }

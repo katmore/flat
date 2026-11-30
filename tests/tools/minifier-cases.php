@@ -1,9 +1,10 @@
 <?php
 // Emit the shared regression cases for the JavaScript execution check.
 require '/opt/flat-test/bootstrap.php';
-require __DIR__.'/../Unit/Vendor/JsMinifierTest.php';
-$test = new \flat\test\Unit\Vendor\JsMinifierTest;
-$cases = array_merge($test->commentPrograms(), $test->modernPrograms());
+$cases = array_merge(
+    \flat\test\Unit\Vendor\JsMinifierTest::commentPrograms(),
+    \flat\test\Unit\Vendor\JsMinifierTest::modernPrograms()
+);
 foreach ($cases as $case) {
     echo json_encode([
         'source' => $case[0],

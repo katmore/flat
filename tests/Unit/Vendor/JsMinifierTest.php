@@ -9,7 +9,7 @@ class JsMinifierTest extends TestCase
     {
         $this->assertSame($expected, trim(minifier::minify($source, $options)));
     }
-    public function programs()
+    public static function programs()
     {
         return [
             ['', ''], ["var x = 1; // comment\nvar y = 2;", 'var x=1;var y=2;'],
@@ -62,7 +62,7 @@ class JsMinifierTest extends TestCase
         $this->assertSame($expected, trim(minifier::minify($source)));
     }
     // The Docker JavaScript check also executes both versions and checks $result.
-    public function commentPrograms()
+    public static function commentPrograms()
     {
         return [
             ['var/**/result=1;', 'var result=1;', 1],
@@ -91,7 +91,7 @@ class JsMinifierTest extends TestCase
     {
         $this->assertSame($expected, trim(minifier::minify($source)));
     }
-    public function modernPrograms()
+    public static function modernPrograms()
     {
         return [
             // arrow
@@ -169,7 +169,7 @@ class JsMinifierTest extends TestCase
         }
         $this->fail('Malformed JavaScript should fail');
     }
-    public function brokenPrograms()
+    public static function brokenPrograms()
     {
         return [['/* never closed', 'Unclosed multiline comment'], ['var s = "never closed', 'Unclosed string'], ['var r = /never closed', 'Unclosed regex'], ['var r = /[ab', 'Unclosed character class']];
     }

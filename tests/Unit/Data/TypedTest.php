@@ -33,7 +33,7 @@ namespace flat\test\Unit\Data {
         $this->assertInstanceOf(TypedBase\item::class,$data);
         $this->assertSame(7,$data->value);
     }
-    public function unusableExplicitTypes() { return [[''],[null],[5],[['item']]]; }
+    public static function unusableExplicitTypes() { return [[''],[null],[5],[['item']]]; }
     public function testAnExplicitTypeWinsOverTheDiscriminator()
     {
         $data = TypedBase::typed_load(['type'=>'missing','value'=>'kept'],'item');

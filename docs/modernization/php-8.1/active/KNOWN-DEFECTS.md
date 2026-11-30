@@ -1,6 +1,7 @@
 # Known defects and decisions
 
-The runtime review findings KD-134 through KD-145 are resolved. Evidence is
+The runtime review findings KD-134 through KD-145 and the separate
+[XML metadata defect KD-146](../history/XML-METADATA.md) are resolved. Evidence is
 in the [completed work list](../history/KNOWN-DEFECTS.md) and
 [original review](../history/ADVERSARIAL-REVIEW.md). MOD-383 passed all 1,766
 PHP 8.1 tests with 100% configured coverage.
@@ -10,7 +11,10 @@ PHP 8.1 tests with 100% configured coverage.
 AWS SDK 3.401.5, MongoDB library 1.21.6 and driver 1.21.15 are selected.
 All four advisory exceptions are removed; the new resolution checker requires
 fresh default consumer/runtime graphs and advisory-free lock audits.
-Continue the remaining tooling/dependency refresh one component at a time.
+Runtime dependencies and PHPUnit 10.5.67 are validated. Finish RabbitMQ
+index refresh, syntax assessment and the final verification. The updated
+[coverage measurement](../notes/TEST-COVERAGE.md) exposes five empty legacy
+methods; all previously measured methods remain covered.
 
 ## Release scope — Q72
 

@@ -37,7 +37,7 @@ class ImageTest extends TestCase
         try { image::$method($native,$target); $this->assertSame($expected,$native->getImageGeometry()); }
         finally { $native->clear(); }
     }
-    public function resizeCases()
+    public static function resizeCases()
     {
         return [['resize_width_proportional',40,['width'=>40,'height'=>20]],
             ['resize_width_proportional',10,['width'=>10,'height'=>5]],

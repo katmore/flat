@@ -75,7 +75,7 @@ class CodingRulesTest extends TestCase
     {
         $this->assertSame($expected, self::hasClassAlias($source));
     }
-    public function aliasSyntax()
+    public static function aliasSyntax()
     {
         return [
             ['<?php class_alias("A", "B");', true],

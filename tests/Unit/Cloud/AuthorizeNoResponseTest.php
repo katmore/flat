@@ -62,7 +62,7 @@ class AuthorizeNoResponseTest extends TestCase
         }
         $this->fail('no_response was not raised');
     }
-    public function unusableReplies()
+    public static function unusableReplies()
     {
         return [[false], [''], ['not xml at all'], ['<html><body>502 Bad Gateway</body></html>'], ['<empty/>']];
     }

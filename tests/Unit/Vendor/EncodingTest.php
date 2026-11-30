@@ -9,7 +9,7 @@ class EncodingTest extends TestCase
     {
         $this->assertSame($expected,Encoding::toUTF8($input));
     }
-    public function byteSequences()
+    public static function byteSequences()
     {
         return [['ascii','ascii'], ["\xc3\xa9","é"], ["\xe2\x82\xac","€"], ["\xf0\x9f\x98\x80","😀"],
             ["\xc3A","ÃA"], ["\xe9A","éA"], ["\xf0A","ðA"], ["\xf8A","øA"],

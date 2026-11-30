@@ -52,7 +52,7 @@ class ParsedownApiTest extends TestCase
         // The same input passes through without safe mode, so the test pins what safe mode does.
         $this->assertStringContainsString($mustNotContain, (new Parsedown)->text($markdown));
     }
-    public function unsafeMarkdown()
+    public static function unsafeMarkdown()
     {
         return [
             'raw script' => ["<script>alert(1)</script>", '<script>', '&lt;script&gt;'],

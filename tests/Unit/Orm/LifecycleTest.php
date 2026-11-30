@@ -68,7 +68,7 @@ class LifecycleTest extends TestCase
         }
         $this->fail('Failed hook must throw');
     }
-    public function operationFailures()
+    public static function operationFailures()
     {
         $rows=[]; foreach (['create','read','update','delete'] as $operation) foreach ([false,'failure details'] as $result) $rows[]=[$operation,$result]; return $rows;
     }

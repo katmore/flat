@@ -102,7 +102,7 @@ class StatementTest extends TestCase
         $this->expectException($exception);
         new statement($this->pdo, $this->rules($changes));
     }
-    public function invalidRules()
+    public static function invalidRules()
     {
         $bad = \flat\db\driver\pdo\exception\bad_rule::class;
         return [[['criteria'=>null],$bad], [['criteria_hash'=>'bad'],$bad], [['column_hash'=>null],$bad],
@@ -142,13 +142,13 @@ class StatementTest extends TestCase
         $this->expectException(\flat\db\driver\pdo\exception\bad_rule::class);
         new statement($this->pdo, $this->rules(['column_hash'=>['i'=>['id'=>$alias,'name']]]));
     }
-    public function badColumnAliases() { return [['1bad'],['_bad'],['9'],[''],[42],['has space'],['dash-ed']]; }
+    public static function badColumnAliases() { return [['1bad'],['_bad'],['9'],[''],[42],['has space'],['dash-ed']]; }
     public function testAliasedColumnNamesMayContainDigitsAndUnderscoresAfterTheFirstLetter()
     {
         $result = new statement($this->pdo, $this->rules(['column_hash'=>['i'=>['id'=>'a_1','name']]]));
         $this->assertStringContainsString('i.id as i_a_1',$this->pdo->last->queryString);
     }
-    public function invalidFetchOptions()
+    public static function invalidFetchOptions()
     {
         return [['absent_class'], [AbstractRow::class], [42], [[1,2]]];
     }

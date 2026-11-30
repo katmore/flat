@@ -68,13 +68,13 @@ class AssetTest extends TestCase
         foreach (glob($this->root.'/*') as $file) { chmod($file,0700); if (is_dir($file)) rmdir($file); else unlink($file); }
         rmdir($this->root);
     }
-    private function output(callable $callback) { ob_start(); $callback(); return ob_get_clean(); }
+    private function captureOutput(callable $callback) { ob_start(); $callback(); return ob_get_clean(); }
     public function testAssetTagsEncodeQuotesAndReplaceInvalidUtf8()
     {
         $url = 'https://example.com/O&#039;Reilly?quote=&quot;&amp;bad=' . "\xef\xbf\xbd(";
         foreach (['app.js'=>'src', 'app.css'=>'href'] as $resource=>$attribute) {
             $asset = new EscapingUrlAsset($resource);
-            $html = $this->output(function () use ($asset) { $asset->print_tag(); });
+            $html = $this->captureOutput(function () use ($asset) { $asset->print_tag(); });
             $this->assertStringContainsString($attribute.'="'.$url.'"', $html);
         }
     }
@@ -120,8 +120,8 @@ class AssetTest extends TestCase
         $this->assertSame($script, (string) $asset);
         $invoked = new LocalAsset('app.js');
         $this->assertSame($script, $invoked($script, ['type'=>asset::RESOURCE_JS_SOURCE]));
-        $this->assertStringContainsString('<script>'.$script.'</script>', $this->output(function () use ($asset) { $asset->print_tag(); }));
-        $this->assertStringContainsString($script, $this->output(function () use ($invoked) { $invoked->print_contents(asset::RESOURCE_JS_SOURCE); }));
+        $this->assertStringContainsString('<script>'.$script.'</script>', $this->captureOutput(function () use ($asset) { $asset->print_tag(); }));
+        $this->assertStringContainsString($script, $this->captureOutput(function () use ($invoked) { $invoked->print_contents(asset::RESOURCE_JS_SOURCE); }));
         $fixed = new LocalAsset('app.js', ['hash'=>'fixed']); $this->assertSame('fixed', $fixed->get_hash());
         $resolved = LocalAsset::asset('app.js', ['hash'=>'resolved']); $this->assertSame('resolved', $resolved->get_hash());
         $prefix = LocalAsset::asset('app.js', ['hash_handle_prefix'=>'prefix']); $this->assertStringStartsWith('prefix.'.LocalAsset::class.'.', $prefix->get_hash());
@@ -135,8 +135,8 @@ class AssetTest extends TestCase
         $this->assertTrue($asset->exists_on_system());
         $this->assertFalse((new LocalAsset('absent'))->exists_on_system());
         $this->assertNull((new asset('app.js'))->get_system());
-        $this->assertSame('data:text/plain;base64,'.base64_encode('  var app = 1;  '), $this->output(function () use ($asset) { $asset->print_data_uri('text/plain'); }));
-        $this->assertStringContainsString(';base64,', $this->output(function () use ($asset) { $asset->print_data_uri(); }));
+        $this->assertSame('data:text/plain;base64,'.base64_encode('  var app = 1;  '), $this->captureOutput(function () use ($asset) { $asset->print_data_uri('text/plain'); }));
+        $this->assertStringContainsString(';base64,', $this->captureOutput(function () use ($asset) { $asset->print_data_uri(); }));
     }
     public function testAbsoluteSystemPathsAreCanonicalized()
     {
@@ -149,7 +149,7 @@ class AssetTest extends TestCase
     public function testAHtmlCallbackAloneIsRegisteredAsOutput()
     {
         asset::register_html_special(function () { echo 'from callback;'; });
-        $this->assertSame('from callback;', $this->output(function () { asset::print_registered_assets(); }));
+        $this->assertSame('from callback;', $this->captureOutput(function () { asset::print_registered_assets(); }));
     }
     /** @dataProvider invalidSystemPaths */
     public function testFilesystemPathFailures($kind, $flags, $message)
@@ -162,7 +162,7 @@ class AssetTest extends TestCase
         $this->expectException(\flat\lib\exception\app_error::class); $this->expectExceptionMessage($message);
         $asset->get_system($flags);
     }
-    public function invalidSystemPaths()
+    public static function invalidSystemPaths()
     {
         return [['no-base',asset::SYSTEM_PATH_EXISTS,'must be instance'], ['empty-base',0,'empty value'],
             ['missing',asset::SYSTEM_PATH_EXISTS,'does not exist'], ['directory',asset::SYSTEM_PATH_FILE,'not a file'],
@@ -171,14 +171,14 @@ class AssetTest extends TestCase
     public function testLinkedTagsFileContentsAndDeprecatedAliases()
     {
         $js = new LocalAsset('app.js'); $css = new LocalAsset('app.css');
-        $this->assertStringContainsString('<script src="https://example.com/static/app.js"></script>', $this->output(function () use ($js) { $js->print_tag(); }));
-        $this->assertStringContainsString('rel="stylesheet"', $this->output(function () use ($css) { $css->print_tag(); }));
-        $this->assertStringContainsString('var app = 1;', $this->output(function () use ($js) { $js->print_contents(); }));
-        $this->assertStringContainsString('<style>', $this->output(function () use ($css) { $css->print_contents(); }));
-        $this->assertStringContainsString('script src', $this->output(function () { (new UnknownTypeAsset('app.js'))->print_tag(); }));
-        $this->assertSame('', $this->output(function () { (new asset('unknown.bin'))->print_tag(); (new asset)->print_contents(); (new asset)->print_contents_script_tag(); }));
+        $this->assertStringContainsString('<script src="https://example.com/static/app.js"></script>', $this->captureOutput(function () use ($js) { $js->print_tag(); }));
+        $this->assertStringContainsString('rel="stylesheet"', $this->captureOutput(function () use ($css) { $css->print_tag(); }));
+        $this->assertStringContainsString('var app = 1;', $this->captureOutput(function () use ($js) { $js->print_contents(); }));
+        $this->assertStringContainsString('<style>', $this->captureOutput(function () use ($css) { $css->print_contents(); }));
+        $this->assertStringContainsString('script src', $this->captureOutput(function () { (new UnknownTypeAsset('app.js'))->print_tag(); }));
+        $this->assertSame('', $this->captureOutput(function () { (new asset('unknown.bin'))->print_tag(); (new asset)->print_contents(); (new asset)->print_contents_script_tag(); }));
         foreach (['script_tag','style_link','print_script','print_style'] as $method) {
-            $this->assertStringContainsString('app.js', $this->output(function () use ($js,$method) { $js->$method(); }));
+            $this->assertStringContainsString('app.js', $this->captureOutput(function () use ($js,$method) { $js->$method(); }));
         }
     }
     public function testInvalidFileContentTypeIsRejected()
@@ -204,7 +204,7 @@ class AssetTest extends TestCase
         $this->expectException(\flat\lib\exception\app_error::class); $this->expectExceptionMessage($message);
         ob_start(); try { $asset->print_contents_script_tag(); } finally { ob_end_clean(); }
     }
-    public function outputFailures() { return [['missing','file not found'],['permissions','file not readable']]; }
+    public static function outputFailures() { return [['missing','file not found'],['permissions','file not readable']]; }
     public function testAFileThatPassesTheChecksButCannotBeOpenedFailsClearly()
     {
         // A real operating system limit: the process has no file descriptor left to open the (readable) file with.
@@ -226,8 +226,8 @@ class AssetTest extends TestCase
     }
     public function testExplicitCssContentAndExtensionFallbackTags()
     {
-        $this->assertStringContainsString('body {color: red;}',$this->output(function () { (new LocalAsset('app.css'))->print_contents(asset::RESOURCE_CSS); }));
-        $this->assertStringContainsString('rel="stylesheet"',$this->output(function () { (new UnknownTypeAsset('app.css'))->print_tag(); }));
+        $this->assertStringContainsString('body {color: red;}',$this->captureOutput(function () { (new LocalAsset('app.css'))->print_contents(asset::RESOURCE_CSS); }));
+        $this->assertStringContainsString('rel="stylesheet"',$this->captureOutput(function () { (new UnknownTypeAsset('app.css'))->print_tag(); }));
     }
     public function testHtmlSpecialAcceptsImplicitPositionAndSingleItemsWithoutExecutingCycles()
     {
@@ -243,13 +243,13 @@ class AssetTest extends TestCase
     }
     public function testUnsupportedContentRequestsFailClearly()
     {
-        try { $this->output(function () { (new LocalAsset('unknown.bin'))->print_contents(); }); $this->fail('expected an error'); }
+        try { $this->captureOutput(function () { (new LocalAsset('unknown.bin'))->print_contents(); }); $this->fail('expected an error'); }
         catch (\flat\lib\exception\app_error $e) { $this->assertStringContainsString("unsupported resource type for 'unknown.bin'", $e->getMessage()); }
-        try { $this->output(function () { (new LocalAsset('app.css'))->print_tag(asset::TAG_STYLE_SOURCE); }); $this->fail('expected an error'); }
+        try { $this->captureOutput(function () { (new LocalAsset('app.css'))->print_tag(asset::TAG_STYLE_SOURCE); }); $this->fail('expected an error'); }
         catch (\flat\lib\exception\app_error $e) { $this->assertStringContainsString('unsupported tag type '.asset::TAG_STYLE_SOURCE, $e->getMessage()); }
         // An asset with no tag form still prints nothing when no tag is requested,
         // which print_registered_assets() relies on.
-        $this->assertSame('', $this->output(function () { (new LocalAsset('unknown.bin'))->print_tag(); }));
+        $this->assertSame('', $this->captureOutput(function () { (new LocalAsset('unknown.bin'))->print_tag(); }));
     }
     public function testExplicitOutputAssetsResourcesAndCallbacksAreRegistered()
     {
@@ -257,7 +257,7 @@ class AssetTest extends TestCase
         asset::register_html('asset output',['asset'=>$given,'hash'=>'asset output']);
         asset::register_html('resource output',['resource'=>'resource.js','hash'=>'resource output']);
         asset::register_html(function () { echo 'callback output'; },['hash'=>'callback']);
-        $output=$this->output(function () { asset::print_registered_assets(); });
+        $output=$this->captureOutput(function () { asset::print_registered_assets(); });
         $this->assertStringContainsString('asset output',$output); $this->assertStringContainsString('resource output',$output);
         $this->assertStringContainsString('callback output',$output);
     }
@@ -269,8 +269,8 @@ class AssetTest extends TestCase
         $this->assertSame([$css,asset::POSITION_HEAD,null], $this->registered(asset::RESOURCE_CSS)[0]);
         $this->assertSame([$js,asset::POSITION_BODY_AFTER_CONTENT,null], $this->registered(asset::POSITION_BODY_AFTER_CONTENT)[0]);
         $this->assertSame([], $this->registered(asset::POSITION_BODY_BEFORE_CONTENT));
-        $this->assertStringContainsString('app.css', $this->output(function () { asset::print_registered_tags(asset::POSITION_HEAD); }));
-        $this->assertStringContainsString('app.js', $this->output(function () { asset::print_registered_assets(asset::RESOURCE_JS); }));
+        $this->assertStringContainsString('app.css', $this->captureOutput(function () { asset::print_registered_tags(asset::POSITION_HEAD); }));
+        $this->assertStringContainsString('app.js', $this->captureOutput(function () { asset::print_registered_assets(asset::RESOURCE_JS); }));
         $unknown = LocalAsset::register_asset('other.bin', ['resource'=>'unknown.bin','position'=>asset::POSITION_BODY_BEFORE_CONTENT]);
         $this->assertSame('unknown.bin', $unknown->get_resource_uri());
         $this->assertCount(1, $this->registered(asset::POSITION_BODY_BEFORE_CONTENT));
@@ -282,7 +282,7 @@ class AssetTest extends TestCase
         $this->expectException(\flat\lib\exception\bad_param::class);
         LocalAsset::register_asset('app.js', ['position'=>$position]);
     }
-    public function badPositions() { return [['bad'], [12345]]; }
+    public static function badPositions() { return [['bad'], [12345]]; }
     public function testDependenciesRunBeforeParentsAndAreOnlyEmittedOnce()
     {
         $parent = new LocalAsset('parent.js'); $dependency = new LocalAsset('dependency.js');
@@ -291,7 +291,7 @@ class AssetTest extends TestCase
         $this->assertSame($dependency, $seen[0][0]); $this->assertSame($parent, $seen[0][2]);
         $this->assertSame($parent, $seen[1][0]); $this->assertCount(2, $seen);
         $parent->depends(asset::POSITION_HEAD, function ($asset) { echo 'dependency callback:'.$asset->get_resource_uri(); });
-        $this->assertStringContainsString('dependency callback:parent.js', $this->output(function () { asset::print_registered_assets(); }));
+        $this->assertStringContainsString('dependency callback:parent.js', $this->captureOutput(function () { asset::print_registered_assets(); }));
         $parent->bundle('main')->bundle('main'); $called = false;
         asset::each_bundle_asset('main', function () use (&$called) { $called = true; });
         $this->assertFalse($called); // Current bundle iterator is a declared stub.
@@ -302,7 +302,7 @@ class AssetTest extends TestCase
         asset::register_html('head', ['position'=>asset::POSITION_HEAD]);
         asset::register_html('special');
         asset::register_html(42);
-        $output = $this->output(function () { asset::print_registered_assets(); });
+        $output = $this->captureOutput(function () { asset::print_registered_assets(); });
         $this->assertStringContainsString('first', $output); $this->assertStringContainsString('head', $output);
         $this->assertStringContainsString('special', $output);
 
@@ -312,7 +312,7 @@ class AssetTest extends TestCase
         $asset = asset::register_html_special(asset::POSITION_HEAD, 'first;', function () { echo 'second;'; }, 'third;');
         $p = new \ReflectionProperty(asset::class, 'reigster_depends'); $p->setAccessible(true);
         $this->assertSame([], $p->getValue()[$asset->get_hash()]);
-        $this->assertSame('first;second;third;', $this->output(function () { asset::print_registered_assets(); }));
+        $this->assertSame('first;second;third;', $this->captureOutput(function () { asset::print_registered_assets(); }));
     }
     public function testRegisteringOutputForAnExistingAssetKeepsTheFirstWithoutASelfDependency()
     {
@@ -320,7 +320,7 @@ class AssetTest extends TestCase
         $this->assertSame($asset, asset::register_html('more;', ['resolved' => $asset, 'position' => asset::POSITION_HEAD]));
         $p = new \ReflectionProperty(asset::class, 'reigster_depends'); $p->setAccessible(true);
         $this->assertSame([], $p->getValue()[$asset->get_hash()]);
-        $this->assertSame('base;', $this->output(function () { asset::print_registered_assets(); }));
+        $this->assertSame('base;', $this->captureOutput(function () { asset::print_registered_assets(); }));
     }
     public function testOutputAssetsGetAnOutputHashUnlessTheCallerChoosesOne()
     {
@@ -351,11 +351,11 @@ class AssetTest extends TestCase
     public function testFileAssetHasNoInlineSourceToPrint()
     {
         $this->expectException(\flat\lib\exception\app_error::class);
-        $this->output(function () { (new LocalAsset('app.js'))->print_contents(asset::RESOURCE_JS_SOURCE); });
+        $this->captureOutput(function () { (new LocalAsset('app.js'))->print_contents(asset::RESOURCE_JS_SOURCE); });
     }
     public function testInlineSourcePrintsWithoutAFilePath()
     {
-        $output = $this->output(function () { (new LocalAsset('var inline = 1;', ['type'=>asset::RESOURCE_JS_SOURCE]))->print_contents(); });
+        $output = $this->captureOutput(function () { (new LocalAsset('var inline = 1;', ['type'=>asset::RESOURCE_JS_SOURCE]))->print_contents(); });
         $this->assertStringContainsString('<script>var inline = 1;</script>', $output);
     }
     public function testBuiltinDependenciesAreRegisteredOncePerAssetClass()

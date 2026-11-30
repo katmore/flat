@@ -82,7 +82,7 @@ class DriverTest extends TestCase
     {
         $this->expectException(mongo\collection\bad_param::class); (new NoContextDriver)->set_collection_name($name);
     }
-    public function badCollectionNames() { return [[''], [42]]; }
+    public static function badCollectionNames() { return [[''], [42]]; }
     public function testCollectionNameMustBeAvailable()
     {
         $this->expectException(mongo\collection\missing::class); (new NoContextDriver)->get_collection_name();
@@ -100,13 +100,13 @@ class DriverTest extends TestCase
     {
         $this->expectException(mongo\db\exception\bad_interface::class); (new BadDatabase)->$method();
     }
-    public function badDatabaseAccessors() { return [['get_db'],['get_database_name']]; }
+    public static function badDatabaseAccessors() { return [['get_db'],['get_database_name']]; }
     /** @dataProvider invalidCommands */
     public function testInvalidCommandsFailBeforeConnectionAccess($param)
     {
         $this->expectException(mongo\db\exception\bad_param::class); (new NoContextDriver)->command($param);
     }
-    public function invalidCommands() { return [[[]], [['data'=>'wrong']], [['data'=>['ping'=>1],'options'=>'wrong']]]; }
+    public static function invalidCommands() { return [[[]], [['data'=>'wrong']], [['data'=>['ping'=>1],'options'=>'wrong']]]; }
     /** @dataProvider affectedResponses */
     public function testAffectedRecordFailuresPreserveCurrentPolicy($reply,$message)
     {
@@ -114,7 +114,7 @@ class DriverTest extends TestCase
         $this->expectException(mongo\record\not_modified::class); $this->expectExceptionMessage($message);
         $driver->get_affected_records(['count_only'=>true]);
     }
-    public function affectedResponses()
+    public static function affectedResponses()
     {
         return [[[],'no update data'], [['updatedExisting'=>false],'not updatedExisting'],
             [['updatedExisting'=>true],"missing 'n'"], [['updatedExisting'=>true,'n'=>0],'no records updated']];
@@ -138,7 +138,7 @@ class DriverTest extends TestCase
         try { $driver->get_affected_records(); }
         finally { $this->assertSame(0,$driver->commands); }
     }
-    public function unmatchedUpdateResults() { return [[['ok'=>1.0,'n'=>0],'not updatedExisting'], [['ok'=>1.0],'no update data']]; }
+    public static function unmatchedUpdateResults() { return [[['ok'=>1.0,'n'=>0],'not updatedExisting'], [['ok'=>1.0],'no update data']]; }
     public function testInvalidCollectionNameFailsBeforeDatabaseAccess()
     {
         $this->expectException(mongo\collection\bad_param::class); (new NoContextDriver)->get_collection(42);

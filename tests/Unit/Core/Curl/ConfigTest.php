@@ -32,7 +32,7 @@ class ConfigTest extends TestCase
         $this->expectException(\flat\core\curl\exception\bad_param::class);
         new config($this->request(), ...$args);
     }
-    public function invalidSettings()
+    public static function invalidSettings()
     {
         return [[[12]], [[null, 12]], [[null, null, 12]], [[null, null, null, null, 12]],
             [[null, null, null, null, null, '12']], [[null, null, null, '12']], [[null, null, null, null, null, null, '3']]];

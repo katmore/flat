@@ -52,7 +52,7 @@ class MongoIdTest extends TestCase
         finally { $this->assertSame(self::ID, (string) $id); }
     }
 
-    public function malformedPayloads()
+    public static function malformedPayloads()
     {
         return [[[]], [['id'=>null]], [['id'=>[]]], [['id'=>'invalid']]];
     }

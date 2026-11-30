@@ -320,3 +320,32 @@ All 1,772 tests, including live RabbitMQ integration, pass with 8,530
 assertions and no errors/failures/skips. Reports finish; configured coverage
 remains 100% (332 classes, 1,108 methods, 8,906 lines). The runtime lock's
 package versions now exactly match a fresh newest-compatible PHP 8.1 graph.
+
+## MOD-392 — Upgrade PHPUnit and preserve strict diagnostics (2026-11-29)
+
+Require PHPUnit ^10.5.67 in root development and the tools lock; refresh
+CodeCoverage 10.1.16 and its compatible dependency graph. Convert all 147
+existing providers and three pure helpers to static declarations. Rename
+private output/size helpers that collide with final TestCase methods, and
+correct two dataset labels while preserving their actual argument arrays.
+
+Use PHPUnit 10's source/coverage schema and native issue-failure settings.
+Migrate real child Xdebug merging to the runner coverage object and
+Data\RawCodeCoverageData. The PCRE fixture consumes native engine state
+before PHPUnit's own string operations can reset it. No source API changes.
+
+Add nine provider-discovery cases and two runtime diagnostic cases. All 22
+canaries pass, including clean controls. Failed inventory/service discovery
+now prints the full PHPUnit discovery log, including caught provider errors.
+No error reporting, warning policy or coverage exclusion is weakened.
+
+Validation: all 1,783 tests and 8,566 assertions pass with no errors, failures,
+issues or skips; reports finish. The new analyser reports 332/335 classes,
+1,122/1,127 methods and 8,918/8,923 lines (99.94% lines). All 1,108 methods
+measured by the previous tool retain hits. The five misses are newly counted
+empty definitions, documented in [the coverage comparison](notes/TEST-COVERAGE.md).
+Inventory regenerated to 961 methods, 112 files and 1,783 cases.
+
+The JavaScript bridge now autoloads its fixture class and calls the converted
+static providers directly, avoiding construction of a PHPUnit test object.
+All 45 original/minified programs preserve their JavaScript results.

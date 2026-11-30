@@ -218,7 +218,7 @@ class MapperTest extends TestCase
         $this->expectException(\flat\data\exception\not_stringable::class);
         (new $class)->get_string();
     }
-    public function invalidStringifiers() { return [[UnstringableFixture::class], [BadTextFixture::class], [UnknownStringFixture::class]]; }
+    public static function invalidStringifiers() { return [[UnstringableFixture::class], [BadTextFixture::class], [UnknownStringFixture::class]]; }
     public function testKeyPrefixMappingPreservesUnmatchedKeysAndExistingMap()
     {
         $data = ['pre_first' => 1, 'second' => 2]; $map = ['existing' => 3];
@@ -247,7 +247,7 @@ class MapperTest extends TestCase
         $this->assertSame($text, $data->first->value);
         $this->assertSame('string', $data->first->gettype());
     }
-    public function nonNumericStrings() { return [['hello'], ['12cats'], ['1.5x'], ['<b>text</b>']]; }
+    public static function nonNumericStrings() { return [['hello'], ['12cats'], ['1.5x'], ['<b>text</b>']]; }
     public function testDumpFormatsAndStringFailureRecovery()
     {
         $data = new DataFixture;
@@ -313,6 +313,6 @@ class MapperTest extends TestCase
         $this->expectException(\flat\data\exception\bad_rule::class);
         (new DataFixture)->map($data, null, $defaults, $flags);
     }
-    public function invalidMappingRules() { return [[null, null, null], [['first' => 1], 'bad', null], [['first' => 1], null, 'bad']]; }
+    public static function invalidMappingRules() { return [[null, null, null], [['first' => 1], 'bad', null], [['first' => 1], null, 'bad']]; }
 
 }

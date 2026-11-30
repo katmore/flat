@@ -226,7 +226,7 @@ class CrudTest extends TestCase
     {
         $this->expectException(mongo\db\exception\bad_param::class); $this->driver->load([],$options);
     }
-    public function invalidLoadOptions()
+    public static function invalidLoadOptions()
     {
         return [[['limit'=>'two']], [['limit'=>-1]], [['limit'=>101]], [['skip'=>'one']], [['skip'=>-1]],
             [['start'=>'wrong']], [['start'=>['one'=>1,'two'=>2]]], [['start'=>[1]]], [['sort'=>'wrong']]];
@@ -236,7 +236,7 @@ class CrudTest extends TestCase
     {
         $this->expectException(mongo\record\bad_param::class); $this->driver->read($parameters);
     }
-    public function invalidReads()
+    public static function invalidReads()
     {
         return [[['starts_with'=>'text']], [['starts_with'=>['name'=>'']]], [['limit'=>-1]], [['limit'=>10001]], [['skip'=>-1]], [['skip'=>'one']]];
     }
@@ -255,7 +255,7 @@ class CrudTest extends TestCase
     {
         $this->expectException(mongo\record\bad_param::class); $this->driver->$method($parameters);
     }
-    public function invalidWrites()
+    public static function invalidWrites()
     {
         return [['create','not document'], ['delete',['key'=>'wrong']], ['update',['key'=>'wrong']],
             ['update',['key'=>['number'=>1],'data'=>'wrong']], ['update',['key'=>['number'=>1],'op'=>'wrong']]];

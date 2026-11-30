@@ -26,7 +26,7 @@ class OrmMapTest extends TestCase
         $this->expectExceptionMessage($message);
         new map($params);
     }
-    public function invalidInputs()
+    public static function invalidInputs()
     {
         return [[[], "must have 'object' or 'data' param"], [['object'=>42], "must have 'object' or 'data' param"],
             [['data'=>[]], "missing 'type' param"], [['data'=>[],'type'=>'NoSuchOrmMapRow'], 'does not exist']];

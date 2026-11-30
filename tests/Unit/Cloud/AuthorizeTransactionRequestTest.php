@@ -70,7 +70,7 @@ class AuthorizeTransactionRequestTest extends TestCase
         };
     }
 
-    public function transactionKinds()
+    public static function transactionKinds()
     {
         return [['authcapture', 'profileTransAuthCapture'], ['authonly', 'profileTransAuthOnly']];
     }

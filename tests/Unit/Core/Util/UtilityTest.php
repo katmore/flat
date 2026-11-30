@@ -29,7 +29,7 @@ class UtilityTest extends TestCase
         $this->assertSame($truth, assoc::only_bool_true(['key' => $value], 'key', 'invalid'));
         $this->assertSame($falsehood, assoc::only_bool_false(['key' => $value], 'key', 'invalid'));
     }
-    public function booleanOptions()
+    public static function booleanOptions()
     {
         return [[true, true, 'invalid'], [false, 'invalid', false], [1, 'invalid', 'invalid'], [0, 'invalid', 'invalid'], ['true', 'invalid', 'invalid'], [null, 'invalid', 'invalid']];
     }
@@ -84,7 +84,7 @@ class UtilityTest extends TestCase
         $this->assertSame($text, time::seconds_to_timecode($seconds));
         $this->assertEquals($seconds, time::timecode_to_seconds($text));
     }
-    public function timecodes() { return [[0, '00:00:00'], [59, '00:00:59'], [60, '00:01:00'], [3661, '01:01:01'], [360001, '100:00:01']]; }
+    public static function timecodes() { return [[0, '00:00:00'], [59, '00:00:59'], [60, '00:01:00'], [3661, '01:01:01'], [360001, '100:00:01']]; }
     public function testShortTimecodeAndNumericCoercion()
     {
         $this->assertSame(125, time::timecode_to_seconds('02:05'));
@@ -95,7 +95,7 @@ class UtilityTest extends TestCase
     {
         $this->assertSame($phrase, time_ago::str(1000000000 - $delta, 1000000000));
     }
-    public function relativeTimes()
+    public static function relativeTimes()
     {
         return [[0, '0 seconds ago'], [1, '1 second ago'], [2, '2 seconds ago'], [60, '1 minute ago'], [120, '2 minutes ago'], [3600, '1 hour ago'], [7200, '2 hours ago'], [86400, '1 day ago'], [172800, '2 days ago'], [2592000, '1 month ago'], [5184000, '2 months ago'], [31104000, '1 year ago'], [62208000, '2 years ago'], [-120, '2 minutes from now']];
     }

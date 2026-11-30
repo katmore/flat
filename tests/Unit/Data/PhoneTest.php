@@ -54,7 +54,7 @@ class PhoneTest extends TestCase
         $this->assertSame('+'.$number,$phone->e164);
         $this->assertSame($number,(string)$phone);
     }
-    public function internationalPrefixes()
+    public static function internationalPrefixes()
     {
         // Expected codes follow the country-code table written in data/phone.php.
         $rows=[]; foreach (['20'=>'20','21'=>'211','30'=>'30','35'=>'351','40'=>'40','42'=>'421','45'=>'45','51'=>'51',

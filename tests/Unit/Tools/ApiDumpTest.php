@@ -59,7 +59,7 @@ class ApiDumpTest extends TestCase
         $api = $this->dump(false, $declaration);
         $this->assertSame($expected, $api['flat\\Probe']['methods']['value']['params'][0]['type']);
     }
-    public function php80Types()
+    public static function php80Types()
     {
         return [['string|int', 'string|int'], ['mixed', 'mixed'], ['?string', '?string']];
     }

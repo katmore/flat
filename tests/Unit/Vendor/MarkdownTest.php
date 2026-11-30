@@ -35,7 +35,7 @@ class MarkdownTest extends TestCase
     {
         $this->assertStringContainsString($fragment, (new extra)->text($markdown));
     }
-    public function changedRendering()
+    public static function changedRendering()
     {
         return [
             'an ordered list keeps its first number (old: always 1)' => ["3. three\n4. four", '<ol start="3">'],
@@ -54,7 +54,7 @@ class MarkdownTest extends TestCase
         $this->assertStringContainsString('src="x&quot;onerror=&quot;alert(1)"', $html);
         $this->assertStringNotContainsString('onerror="alert', $html);
     }
-    public function documents()
+    public static function documents()
     {
         return [
             ["Heading\n=======\n\nSubheading\n----------", ['<h1>Heading</h1>','<h2>Subheading</h2>']],
@@ -132,7 +132,7 @@ class MarkdownTest extends TestCase
             $this->assertEquals($before, libxml_get_errors());
         } finally { libxml_clear_errors(); libxml_use_internal_errors($previous); }
     }
-    public function libxmlModes() { return [[false], [true]]; }
+    public static function libxmlModes() { return [[false], [true]]; }
     public function testNestedHtml5MarkupReportsParserWarningsAndStillRenders()
     {
         $previous = libxml_use_internal_errors(false);

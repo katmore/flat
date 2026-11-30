@@ -2,32 +2,25 @@
 
 ## Runtime migration
 
-The package requires PHP 8.1 and Docker runs PHP 8.1.34. The latest full run passes all
-1,772 tests with 100% configured coverage (332 classes, 1,108 methods, 8,906
-lines), plus 45 JavaScript checks. E_ALL and discovery diagnostics remain
-strict; the obsolete AWS exception is removed. All 602 API entries load.
-The approved IteratorAggregate/native-type changes target v2.81.0.
+The package requires PHP 8.1 and Docker runs PHP 8.1.34 with PHPUnit 10.5.67.
+The latest full run passes all 1,783 tests without errors/failures/issues, plus
+the prior 45 JavaScript checks. CodeCoverage 10 reports 99.94% lines; all
+previously measured methods remain covered. [Comparison](../notes/TEST-COVERAGE.md).
+E_ALL and file/provider/execution diagnostic canaries remain strict. The
+approved IteratorAggregate/native-type changes target v2.81.0.
 
 The [review](../history/ADVERSARIAL-REVIEW.md) and
-[resolved defects](../history/KNOWN-DEFECTS.md) are archived. Continue with
-the dependency refresh below; the phase is not release-ready.
+[resolved defects](../history/KNOWN-DEFECTS.md) are archived.
 
 ## Dependencies and security
 
-- Refresh every tool/service/package to the newest release PHP 8.1 supports,
-  one at a time: full suite, separate commit and change-log entry for each.
-  Start from the [inherited environment](../notes/ENVIRONMENT.md); verify current
-  upstream constraints rather than copying PHP 8.0 compatibility ceilings.
-- AWS SDK 3.401.5, MongoDB library 1.21.6 and driver 1.21.15 are selected.
-  Their four advisory exceptions are removed and fresh default consumer/runtime
-  resolution plus both lock audits pass. Yasumi 2.9.0 is also validated. Continue PHPUnit and the retained
-  SDK/AMQP dependency graphs and RabbitMQ's refreshed digest separately.
-- Revisit PHPUnit (10 is now eligible), its configuration, data providers,
-  fixtures and strict error handling as a separate tool upgrade. Do not lose
-  warning, notice, deprecation, risky-test or coverage checks during migration.
-- Audit both committed locks and revisit dismissed GitHub dependency alerts.
-  Preserve the YAML vulnerable-version conflicts and the SDK's annotations
-  dependency until a strict probe proves a replacement is safe.
+- Every runtime package now matches the fresh newest-compatible PHP 8.1 graph.
+  AWS SDK 3.401.5, MongoDB library 1.21.6 / driver 1.21.15, Yasumi 2.9.0 and
+  the compatible retained SDK/AMQP dependency graphs are validated separately.
+- PHPUnit 10.5.67 is validated with 147 static providers and expanded canaries.
+- Refresh RabbitMQ's multiarch index digest and run the final verification.
+- Audit both committed locks again and rerun default consumer/runtime resolution.
+  Annotations abandonment stays visible; GitHub alert reads return HTTP 403.
 
 ## PHP 8.1 syntax
 
@@ -67,5 +60,5 @@ separate command with privately supplied sandbox credentials.
 - Optional cleanup: untouched source headers still name older PHP versions.
 - The maintainer handles phase completion, versioning, releases and master.
 
-Work and push only on php-8.1. Next change: MOD-392. Next defect/question:
+Work and push only on php-8.1. Next change: MOD-393. Next defect/question:
 KD-147 and Q73. Record consumer-visible changes in [consumer impact](CONSUMER-IMPACT.md).

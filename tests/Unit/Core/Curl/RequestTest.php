@@ -20,7 +20,7 @@ class RequestTest extends TestCase
     {
         $this->expectException($exception); request::parse_url($url);
     }
-    public function invalidUrls()
+    public static function invalidUrls()
     {
         return [[123, \flat\core\curl\exception\bad_param::class], ['', \flat\core\curl\exception\missing_param::class],
             ['http://example.com:invalid', \flat\core\curl\exception\bad_param::class],
@@ -33,7 +33,7 @@ class RequestTest extends TestCase
         $this->expectExceptionMessage('missing scheme');
         new request($url);
     }
-    public function missingSchemes() { return [['/relative'], ['example.com'], ['//example.com/path'], ['?q=value']]; }
+    public static function missingSchemes() { return [['/relative'], ['example.com'], ['//example.com/path'], ['?q=value']]; }
     public function testFormKeysAndValuesSurviveEncoding()
     {
         $fields = ['a&b'=>'x=y&z', 'a=b'=>'a+b', 'a+b'=>'#value', 'é'=>'café'];
@@ -65,7 +65,7 @@ class RequestTest extends TestCase
         $this->expectExceptionMessage('urlencoded form values must be scalar, null, or stringable');
         new request('https://example.com/', $data);
     }
-    public function invalidFormValues()
+    public static function invalidFormValues()
     {
         return [
             [['items'=>['x']]],
@@ -119,7 +119,7 @@ class RequestTest extends TestCase
         $this->assertSame('application/json', $request->content_type);
         $this->assertSame($expected, $request->data);
     }
-    public function jsonBodies()
+    public static function jsonBodies()
     {
         return [[0, '0'], [false, 'false'], ['', '""'], ['0', '"0"'], [[], '[]']];
     }
@@ -130,7 +130,7 @@ class RequestTest extends TestCase
         $this->assertSame('text/plain', $request->content_type);
         $this->assertSame($body, $request->data);
     }
-    public function rawBodies()
+    public static function rawBodies()
     {
         return [['body'], ['0'], [''], ["binary\0body"], [0], [false]];
     }
@@ -140,7 +140,7 @@ class RequestTest extends TestCase
         $this->expectException(\flat\core\curl\exception\bad_param::class);
         new request('https://example.com/', 'body', 'none', $contentType);
     }
-    public function invalidRawContentTypes()
+    public static function invalidRawContentTypes()
     {
         return [[null], [''], [false], [42], [[]]];
     }

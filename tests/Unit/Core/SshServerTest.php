@@ -123,7 +123,7 @@ class SshServerTest extends TestCase
         list($warnings) = $this->failsWith(ssh\exception\auth\failure\password::class, function () use ($client) { $client->connect(); });
         $this->assertStringContainsString('Authentication failed', $warnings[0]);
     }
-    public function passphrases() { return [[null], ['input-secret']]; }
+    public static function passphrases() { return [[null], ['input-secret']]; }
     /** @dataProvider passphrases */
     public function testPublicKeyLoginWithARealKeyRemovesItsTemporaryFiles($passphrase)
     {
@@ -249,7 +249,7 @@ class SshServerTest extends TestCase
         $this->expectExceptionMessage('fingerprint mismatch');
         $client->connect();
     }
-    public function invalidFingerprints() { return [['wrong-host'], [0], ['0'], [false]]; }
+    public static function invalidFingerprints() { return [['wrong-host'], [0], ['0'], [false]]; }
     public function testAnEmptyFingerprintKeepsPasswordAuthenticationUnpinned()
     {
         $client = $this->client(['fingerprint'=>'', 'connect'=>true]);
@@ -328,7 +328,7 @@ class SshServerTest extends TestCase
         $this->expectException(ssh\exception\exec\pid\missing::class);
         $client->exec_backround('command', 'logfile');
     }
-    public function invalidKillArguments() { return [[['bad']],[[0]],[[-3]],[['42; id']],[[42,0]],[[42,16]],[[42,1,-1]],[[42,1,61]],[[42,1,0,0]],[[42,1,0,9,-1]],[[42,1,0,9,61]]]; }
+    public static function invalidKillArguments() { return [[['bad']],[[0]],[[-3]],[['42; id']],[[42,0]],[[42,16]],[[42,1,-1]],[[42,1,61]],[[42,1,0,0]],[[42,1,0,9,-1]],[[42,1,0,9,61]]]; }
     /** @dataProvider invalidKillArguments */
     public function testKillArgumentsAreValidatedBeforeSendingSignals($args)
     {
@@ -439,7 +439,7 @@ class SshServerTest extends TestCase
             $this->assertGreaterThanOrEqual(3, $calls);
         } finally { unlink($local); }
     }
-    public function sftpBodies()
+    public static function sftpBodies()
     {
         return [['0', '/tmp/flat-ssh-zero', "printf 0"], ['', '/tmp/flat-ssh-empty', ": "], ['x data', '/tmp/flat-ssh-data', "printf 'x data'"]];
     }

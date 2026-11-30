@@ -82,7 +82,7 @@ class PdoTest extends TestCase
         $this->expectException(\flat\lib\exception\bad_param::class);
         $this->pdo->prepare_map($parameters);
     }
-    public function invalidParameters()
+    public static function invalidParameters()
     {
         return [[[]], [['stmt'=>'SELECT 1','paramValue'=>'not array']],
             [['stmt'=>'SELECT 1','record'=>\stdClass::class]], [['stmt'=>'SELECT 1','record'=>new \stdClass]],
@@ -117,7 +117,7 @@ class PdoTest extends TestCase
         }
         $this->fail('Invalid path should fail');
     }
-    public function invalidPaths()
+    public static function invalidPaths()
     {
         return [['missing',\flat\db\driver\pdo\exception\bad_prepare_path::class,'does not exist'],
             ['directory',\flat\db\driver\pdo\exception\bad_prepare_path::class,'is not a file'],

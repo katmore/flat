@@ -78,7 +78,7 @@ class ValidationTest extends TestCase
     {
         $this->expectException($exception); regexp::is_valid('value',$options);
     }
-    public function invalidPatternParameters()
+    public static function invalidPatternParameters()
     {
         return [[[],regexp\exception\bad_param::class], [['regexp'=>new \stdClass],regexp\exception\bad_param::class],
             [['regexp'=>['']],regexp\exception\invalid_regex\cannot_be_empty::class],
@@ -117,21 +117,26 @@ class ValidationTest extends TestCase
                 $warnings = [];
                 set_error_handler(function ($level,$message) use (&$warnings) { $warnings[] = $message; return true; });
                 try { preg_match('/[/', ''); } finally { restore_error_handler(); }
-                $this->assertCount(1,$warnings);
-                $this->assertStringContainsString('preg_match(): Compilation failed',$warnings[0]);
             }
             elseif ($kind === 'backtrack') { ini_set('pcre.backtrack_limit','1'); preg_match('/^(a+)+$/',str_repeat('a',32).'b'); }
             elseif ($kind === 'recursion') { ini_set('pcre.recursion_limit','1'); preg_match('/(a|b)+/','ab'); }
             elseif ($kind === 'offset') { preg_match('/./u','é',$matches,0,1); }
             else { preg_match('/valid/','valid'); }
-            $this->assertSame($expected,preg_last_error());
+            // Consume the engine state before PHPUnit's own string operations
+            // can run another regular expression and reset preg_last_error().
+            $nativeCode = preg_last_error();
             $error = new regexp\exception\preg_error;
+            $this->assertSame($expected,$nativeCode);
+            if ($kind === 'compile') {
+                $this->assertCount(1,$warnings);
+                $this->assertStringContainsString('preg_match(): Compilation failed',$warnings[0]);
+            }
             $this->assertStringContainsString($fragment,$error->getMessage());
         } finally {
             ini_set('pcre.jit',$jit); ini_set('pcre.backtrack_limit',$backtrack); ini_set('pcre.recursion_limit',$recursion);
         }
     }
-    public function nativePcreFailures()
+    public static function nativePcreFailures()
     {
         return [['compile',PREG_INTERNAL_ERROR,'internal PCRE error'], ['backtrack',PREG_BACKTRACK_LIMIT_ERROR,'backtract limit exhausted'],
             ['recursion',PREG_RECURSION_LIMIT_ERROR,'recursion limit exhausted'], ['offset',PREG_BAD_UTF8_OFFSET_ERROR,'offset did not correspond'],
@@ -151,7 +156,7 @@ class ValidationTest extends TestCase
         $this->assertSame('/'.validate\hostname::hostname_regex.'/',$rule->get_regexp());
         $this->assertSame($expected,regexp::is_valid($hostname,['regexp'=>$rule->get_regexp()]));
     }
-    public function hostnames()
+    public static function hostnames()
     {
         return [['example.com',true],['sub-1.example',true],['localhost',true],['192.0.2.1',true],
             ['-bad.example',false],['a_b.example',false],['example.com:80',false],['',false]];

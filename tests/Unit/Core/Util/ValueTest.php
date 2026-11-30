@@ -10,7 +10,7 @@ class ValueTest extends TestCase
     {
         $this->assertSame($expected, value::is_stringable($input));
     }
-    public function stringableValues()
+    public static function stringableValues()
     {
         return [[null, true], [false, true], [0, true], ['text', true], [[], null], [new \stdClass, null], [new StringableFixture, true]];
     }
@@ -26,7 +26,7 @@ class ValueTest extends TestCase
         $this->assertSame($value, value::require_scalar($value));
         $this->assertTrue(value::require_scalar($value, ['return_valid_value' => false]));
     }
-    public function scalarValues() { return [[0], [false], [''], ['0'], [42], [1.5], [true], ['text']]; }
+    public static function scalarValues() { return [[0], [false], [''], ['0'], [42], [1.5], [true], ['text']]; }
     public function testInvalidScalarRequirementsAndFallbacks()
     {
         foreach ([null, [], new \stdClass] as $value) {

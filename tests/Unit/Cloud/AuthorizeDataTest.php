@@ -18,7 +18,7 @@ class AuthorizeDataTest extends TestCase
         $interval = new authorize\subscription\interval(['length'=>$input]);
         $this->assertSame($expected,$interval->length);
     }
-    public function lengths() { return [['12',12],[12,12],[false,false],[[],[]],[null,null],['0','0']]; }
+    public static function lengths() { return [['12',12],[12,12],[false,false],[[],[]],[null,null],['0','0']]; }
     /** @dataProvider occurrences */
     public function testScheduleDefaultsAndScalarOccurrenceNormalization($input, $expected)
     {
@@ -28,7 +28,7 @@ class AuthorizeDataTest extends TestCase
         $this->assertSame('2020-03-04',$schedule->startDate);
         $this->assertSame(2,$schedule->interval->length);
     }
-    public function occurrences() { return [[null,9999],[0,9999],['12',12],[12,12],[true,true],[[],9999]]; }
+    public static function occurrences() { return [[null,9999],[0,9999],['12',12],[12,12],[true,true],[[],9999]]; }
     public function testNewScheduleUsesCurrentTimezoneAndInvalidTimezoneClearsDate()
     {
         $timezone = date_default_timezone_get(); date_default_timezone_set('America/Denver');
@@ -100,7 +100,7 @@ class AuthorizeDataTest extends TestCase
         $this->assertSame('custom',$response->status);
         $this->assertSame('explicit',$response->authorization_code);
     }
-    public function statuses() { return [[1,'APPROVED'],[2,'DECLINED'],[3,'ERROR'],[4,'HELD'],[9,null],[null,null]]; }
+    public static function statuses() { return [[1,'APPROVED'],[2,'DECLINED'],[3,'ERROR'],[4,'HELD'],[9,null],[null,null]]; }
     public function testFailureDetailsComeFromSdkUnlessAlreadyProvided()
     {
         $failure = new TransactionFailureFixture(['transactionResponse'=>$this->sdkResponse()]);
@@ -127,7 +127,7 @@ class AuthorizeDataTest extends TestCase
         $mapped = authorize\customer\transaction\response::load($response);
         $this->assertInstanceOf($kind,$mapped); $this->assertSame($status,$mapped->status);
     }
-    public function sdkStatuses()
+    public static function sdkStatuses()
     {
         $success = authorize\customer\transaction\response\success::class;
         $failure = authorize\customer\transaction\response\failure::class;

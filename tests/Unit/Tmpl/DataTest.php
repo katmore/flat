@@ -39,7 +39,7 @@ class DataTest extends TestCase
         $this->assertSame($value, $declared['value']);
         $this->assertSame($value, $declared['data']);
     }
-    public function scalarInputs() { return [[0], [false], [''], ['0'], [3.25]]; }
+    public static function scalarInputs() { return [[0], [false], [''], ['0'], [3.25]]; }
     public function testEmptyConstructorHasNoDynamicValues()
     {
         $this->assertSame([], (new data)->getAsArray());

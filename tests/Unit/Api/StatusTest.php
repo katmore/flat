@@ -23,7 +23,7 @@ class StatusTest extends TestCase
         $this->assertSame($code.' '.$message, $status->get_str());
         $this->assertSame($status->get_str(), (string) $status);
     }
-    public function statuses()
+    public static function statuses()
     {
         return [['ok',200,'OK'], ['bad_request',400,'Bad Request'], ['forbidden',403,'Forbidden'],
             ['not_found',404,'Not Found'], ['unauthorized',401,'Unauthorized'], ['method_not_allowed',405,'Method Not Allowed'],

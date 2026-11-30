@@ -41,7 +41,7 @@ class MapTest extends TestCase
     {
         $this->assertSame([], get_object_vars(new map($input)));
     }
-    public function falsyInput() { return [[0], [false], ['0'], [''], [0.0], [[]]]; }
+    public static function falsyInput() { return [[0], [false], ['0'], [''], [0.0], [[]]]; }
     public function testWhitespaceAndOtherNonEmptyScalarsAreData()
     {
         foreach ([' ', 'a', 1, true, 1.5, '00'] as $input) $this->assertSame($input, (new map($input))->data);

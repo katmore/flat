@@ -51,7 +51,7 @@ class S3MultipartTest extends TestCase
         $this->assertSame('body',(string) $object['Body']); $this->assertSame('text/plain',$object['ContentType']);
         $this->assertSame([$expected],array_column($client->listObjects(['Bucket'=>$bucket])['Contents'],'Key'));
     }
-    public function prefixes() { return [[null,'key','key'], ['folder','/key','folder/key'], ['/folder/','/key','folder/key'], ['/','key','key'], [42,'key','key']]; }
+    public static function prefixes() { return [[null,'key','key'], ['folder','/key','folder/key'], ['/folder/','/key','folder/key'], ['/','key','key'], [42,'key','key']]; }
     public function testSmallFileUploadUsesFileAndOptionalContentType()
     {
         $client = $this->mock->client(); $bucket = $this->mock->bucket(); $path = $this->file('data');

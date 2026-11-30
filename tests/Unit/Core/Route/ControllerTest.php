@@ -107,7 +107,7 @@ namespace flat\test\Unit\Core\Route {
             );
             $this->assertSame('ParentApp\\Leaf', App::$created[0]->resource);
         }
-        public function separatorVariants()
+        public static function separatorVariants()
         {
             return [
                 'clean' => ['ParentApp/Leaf'],
@@ -145,13 +145,13 @@ namespace flat\test\Unit\Core\Route {
         {
             $this->assertSame($expected, $this->controller('unused', [$this->rule($name, ['cycles' => 3])])->get_resolve_count());
         }
-        public function cycleRules() { return [['Leaf', 1], ['Multi', 3], ['Demand', 1], ['ArrayDemand', 2]]; }
+        public static function cycleRules() { return [['Leaf', 1], ['Multi', 3], ['Demand', 1], ['ArrayDemand', 2]]; }
         /** @dataProvider ignoredClasses */
         public function testIgnoredOrAbstractClassesDoNotResolve($name)
         {
             $this->assertSame(0, $this->controller('unused', [$this->rule($name)])->get_resolve_count());
         }
-        public function ignoredClasses() { return [['Ignored'], ['RuntimeIgnored'], ['AbstractApp'], ['Missing']]; }
+        public static function ignoredClasses() { return [['Ignored'], ['RuntimeIgnored'], ['AbstractApp'], ['Missing']]; }
         public function testUnresolvedAndProviderClassesDoNotStopIteration()
         {
             foreach (['Unresolved', 'Provider'] as $name) {
@@ -181,7 +181,7 @@ namespace flat\test\Unit\Core\Route {
         {
             $this->expectException($exception); new route($params);
         }
-        public function invalidParams()
+        public static function invalidParams()
         {
             return [[[], \flat\core\controller\route\exception\bad_resource::class],
                 [['resource' => 'Leaf'], \flat\core\controller\route\exception\missing::class],

@@ -48,7 +48,7 @@ class ExceptionTest extends TestCase
     {
         $this->assertSame('feature not ready: '.__NAMESPACE__.'\\feature_not_ready_fixture() not ready',feature_not_ready_fixture()->getMessage());
     }
-    public function unavailableFeatures()
+    public static function unavailableFeatures()
     {
         return [[['msg'=>'explicit message'],'explicit message'], [['object'=>new \stdClass],'stdClass not ready'],
             [['object'=>\stdClass::class],'class stdClass not ready'], [['method'=>'example'],'method \'example\' not ready'],

@@ -19,7 +19,7 @@ class EncodeTest extends TestCase
         $this->assertSame($meta, $root->getAttributeNS(encode::xmlns, 'meta'));
         $this->assertSame('0.3', $root->getAttributeNS(encode::xmlns, 'flat-xml-ver'));
     }
-    public function scalars() { return [['hello & <world>', 'hello & <world>', 'string'], [42, '42', 'integer'], [1.5, '1.5', 'double'], [true, '1', 'boolean'], [false, '', 'boolean'], [null, '', 'NULL'], ['', '', 'string'], [0, '', 'integer']]; }
+    public static function scalars() { return [['hello & <world>', 'hello & <world>', 'string'], [42, '42', 'integer'], [1.5, '1.5', 'double'], [true, '1', 'boolean'], [false, '', 'boolean'], [null, '', 'NULL'], ['', '', 'string'], [0, '', 'integer']]; }
     public function testObjectAndArrayTypes()
     {
         $root = $this->document([1, 2])->documentElement;
@@ -124,7 +124,7 @@ class EncodeTest extends TestCase
     {
         $this->assertStringContainsString('xsi:type="xs:DateTime"',encode::serialize(['when'=>$text]));
     }
-    public function isoDates()
+    public static function isoDates()
     {
         return [['2020-01-01'],['2020-01-01 10:00'],['2020-01-01T10:00:00'],['2020-01-01T10:00:00.250Z'],['2020-01-01T10:00:00+02:00'],['2020-01-01 10:00:00-0500']];
     }
@@ -135,7 +135,7 @@ class EncodeTest extends TestCase
         $this->assertStringNotContainsString('xs:DateTime',$xml);
         $this->assertStringContainsString('xsi:type="xs:string">'.$text.'<',$xml);
     }
-    public function notIsoDates()
+    public static function notIsoDates()
     {
         return [['k'],['z'],['mon'],['tomorrow'],['next monday'],['12 January 2020'],['1/2/2020'],['2020-13-45'],['2020-01-01 junk']];
     }
@@ -150,7 +150,7 @@ class EncodeTest extends TestCase
     {
         $this->assertStringContainsString('xsi:type="'.$type.'">'.$text.'<',encode::serialize(['v'=>$text]));
     }
-    public function hexText()
+    public static function hexText()
     {
         return [['deadbeef','xs:hexBinary'],['ABCDEF','xs:hexBinary'],['face','xs:hexBinary'],['ab','xs:hexBinary'],['a','xs:string'],['abc','xs:string'],['cafe0','xs:string']];
     }
@@ -205,7 +205,7 @@ class EncodeTest extends TestCase
         $this->assertSame(gettype($value), gettype($decoded));
         if (is_array($value)) $this->assertSame($value, $decoded);
     }
-    public function roundTripValues()
+    public static function roundTripValues()
     {
         return [[0], [false], [''], ['0'], [null], [true], [42], [1.5], ['hello & <world>'], ['  text  '], ["\nline\n"],
             [[]], [new \stdClass], [[0, false, '', null, '0', true]],

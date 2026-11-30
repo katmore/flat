@@ -64,7 +64,7 @@ class MapperTest extends TestCase
         (new MapperFixture)->read($key);
     }
 
-    public function unreadableProperties()
+    public static function unreadableProperties()
     {
         return [
             ['missing', cannot_get_property::class],
@@ -105,7 +105,7 @@ class MapperTest extends TestCase
         (new MapperFixture)->write($key, 'value');
     }
 
-    public function unwritableProperties() { return [[''], ['missing'], ['secret'], ['read']]; }
+    public static function unwritableProperties() { return [[''], ['missing'], ['secret'], ['read']]; }
 
     public function testIgnoredWritesAndDynamicProperties()
     {
@@ -154,7 +154,7 @@ class MapperTest extends TestCase
         foreach ($expected as $key => $value) $this->assertSame($value, $m->$key);
     }
 
-    public function argumentForms()
+    public static function argumentForms()
     {
         return [
             [['a', 'b'], ['first', 'second'], ['first' => 'a', 'second' => 'b']],
@@ -251,7 +251,7 @@ class MapperTest extends TestCase
         $this->assertEquals((object) ['visible' => 'value'], $m->get_as_stdClass($source, true));
     }
 
-    public function privateAccessFailures() { return [['read', 'secret'], ['assoc', 'guarded'], ['stdClass', 'guarded']]; }
+    public static function privateAccessFailures() { return [['read', 'secret'], ['assoc', 'guarded'], ['stdClass', 'guarded']]; }
 
     public function testProtectedVisitPreservesReflectionFailure()
     {

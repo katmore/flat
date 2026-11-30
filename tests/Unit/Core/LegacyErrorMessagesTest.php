@@ -14,7 +14,7 @@ class LegacyErrorMessagesTest extends TestCase
         $this->assertInstanceOf(\Exception::class, $error);
         $this->assertSame($expected, $error->getMessage());
     }
-    public function messages()
+    public static function messages()
     {
         $ssh = 'flat\\core\\ssh\\exception\\';
         $rows = [
@@ -107,7 +107,7 @@ class LegacyErrorMessagesTest extends TestCase
     {
         $this->assertSame($message,(new \flat\core\util\validate\exception\fail($params))->getMessage());
     }
-    public function validationMessages()
+    public static function validationMessages()
     {
         return [[null,'value did not pass validation'], [['value'=>'invalid','rule'=>'hostname'], "value 'invalid' did not pass validation rule hostname"],
             [['value'=>['nested']],'value did not pass validation'], [['value'=>false],'value did not pass validation']];

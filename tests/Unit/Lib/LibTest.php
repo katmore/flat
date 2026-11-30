@@ -26,7 +26,7 @@ class LibTest extends TestCase
     {
         $this->expectException($exception); lib::$method($parameters,$key);
     }
-    public function invalidValues()
+    public static function invalidValues()
     {
         $bad = \flat\lib\exception\bad_param::class; $missing = \flat\lib\exception\missing_required_param::class;
         return [['require_scalar_param',null,'a',$bad], ['require_scalar_param',['a'=>0],'a',$missing],
@@ -50,7 +50,7 @@ class LibTest extends TestCase
         }
         $this->fail('Missing dependency must fail');
     }
-    public function missingClasses() { return [['flat_missing_dependency',['flat_missing_dependency']], [[\stdClass::class,'flat_missing_dependency'],[\stdClass::class,'flat_missing_dependency']]]; }
+    public static function missingClasses() { return [['flat_missing_dependency',['flat_missing_dependency']], [[\stdClass::class,'flat_missing_dependency'],[\stdClass::class,'flat_missing_dependency']]]; }
     public function testBadParameterMetadata()
     {
         $exception = new \flat\lib\exception\bad_param('name','reason');

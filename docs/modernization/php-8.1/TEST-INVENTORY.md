@@ -6,8 +6,8 @@ Regenerate with `bin/test inventory [KNOWN-DEFECTS.md] > TEST-INVENTORY.md` (or
 PHPUnit's `--list-tests-xml` and converts it with
 `tests/tools/inventory.php`.
 
-- 960 test methods in 112 files, running 1772 test cases.
-- 150 methods use a data provider (one case per data set).
+- 961 test methods in 112 files, running 1783 test cases.
+- 152 methods use a data provider (one case per data set).
 - 0 methods still assert defective behavior (`@group known-defect`); KD IDs are from `docs/modernization/php-8.1/active/KNOWN-DEFECTS.md`.
 - Each entry is a test method with its line in the file; the method name is the test's claim.
 - Groups `services`, `mongo` and `rabbitmq` mark tests that need those containers.
@@ -852,10 +852,10 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testInvalidRegexSyntaxProducesItsDescriptiveException` (line 87)
 - `testPcreExecutionErrorRaisesPregError` (line 101)
 - `testPcreExceptionExplainsNativeEngineErrors` (line 111): 5 data-provider cases
-- `testInvalidPatternExceptionIncludesPatternAndNativeCodeName` (line 140)
-- `testHostnameDefinerSuppliesAValidPatternWithoutChangingItsRawConstant` (line 148): 8 data-provider cases
-- `testSupportedFilterIdsConstructSuccessfully` (line 159)
-- `testInvalidFilterUsesItsConcreteException` (line 165)
+- `testInvalidPatternExceptionIncludesPatternAndNativeCodeName` (line 145)
+- `testHostnameDefinerSuppliesAValidPatternWithoutChangingItsRawConstant` (line 153): 8 data-provider cases
+- `testSupportedFilterIdsConstructSuccessfully` (line 164)
+- `testInvalidFilterUsesItsConcreteException` (line 170)
 
 ### `tests/Unit/Core/Util/ValueTest.php` (4)
 
@@ -978,8 +978,8 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testNativeOrmKeyOptionsAndConfiguration` (line 67)
 - `testInvalidKeysThrowTheDeclaredParameterError` (line 74): 4 data-provider cases
 - `testDisabledSessionStatusUsesItsFrameworkFailure` (line 81): 2 data-provider cases
-- `testRealNativeSessionPersistsAcrossSeparateProcesses` (line 97)
-- `testDestroyEndsTheSessionAndRemovesItsData` (line 106)
+- `testRealNativeSessionPersistsAcrossSeparateProcesses` (line 100)
+- `testDestroyEndsTheSessionAndRemovesItsData` (line 109)
 
 ### `tests/Unit/Data/OrmMapTest.php` (3)
 
@@ -1247,11 +1247,12 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testAnyOtherNoticeStillMakesAClassUnloadable` (line 92)
 - `testStrictBootstrapPreservesOnlyTheApprovedSdkException` (line 102)
 
-### `tests/Unit/Tools/DiagnosticsTest.php` (3)
+### `tests/Unit/Tools/DiagnosticsTest.php` (4)
 
 - `testDiscoveryDiagnosticsFailEveryHarnessAction` (line 9): 9 data-provider cases
-- `testCleanDiscoveryAndExecutionStillPass` (line 27)
-- `testDiagnosticsDuringTestExecutionStillFail` (line 35)
+- `testDataProviderDiagnosticsFailEveryHarnessAction` (line 27): 9 data-provider cases
+- `testCleanDiscoveryAndExecutionStillPass` (line 34)
+- `testDiagnosticsDuringTestExecutionStillFail` (line 45): 3 data-provider cases
 
 ### `tests/Unit/Tools/ServicesToolTest.php` (2)
 

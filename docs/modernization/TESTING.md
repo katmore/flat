@@ -2,7 +2,7 @@
 
 Two entry points take the same arguments. `bin/test` holds all test logic (modes,
 PHPUnit arguments, coverage reports, the inventory) and runs natively where PHP
-8.1 and PHPUnit are installed. `docker/bin/test` only handles Docker: it builds or
+8.1 and PHPUnit 10 are installed. `docker/bin/test` only handles Docker: it builds or
 checks the image, starts the services a mode needs, runs `bin/test` inside the PHP
 container with the same arguments, and removes the containers afterwards. The
 rest of this page uses `docker/bin/test`, the supported way to run the suite.
@@ -256,3 +256,8 @@ Pinned extensions build in one layer to keep VFS Docker from copying the entire
 runtime once per extension. Bootstrap is copied with the two dependency trees;
 the build verifies exact PHP/extension versions and E_ALL. Corporate proxy trust
 continues to use the optional build secret, including the HTTPS SSH fixture build.
+
+The current tools lock selects PHPUnit 10.5.67. Native issue-failure settings
+keep notices, warnings, deprecations and risky results failing the run. Test
+providers are static. Failed inventory/service discovery prints its saved
+PHPUnit discovery log; successful inventory stdout remains Markdown only.

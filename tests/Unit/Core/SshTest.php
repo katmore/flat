@@ -22,7 +22,7 @@ class SshTest extends TestCase
         $config = $this->config(); unset($config[$field]);
         $this->expectException(ssh\exception\input_error\missing_param::class); new ssh($config);
     }
-    public function requiredFields() { return [['host'],['port'],['username']]; }
+    public static function requiredFields() { return [['host'],['port'],['username']]; }
     public function testAuthenticationConfigurationMustBePresent()
     {
         $this->expectException(ssh\exception\input_error::class); $this->client(['password'=>null]);
@@ -41,7 +41,7 @@ class SshTest extends TestCase
         $client = $this->client(); $this->assertFalse($client->is_connected());
         $this->expectException(ssh\exception\connection\missing::class); $client->$method(...$args);
     }
-    public function connectedOperations() { return [['exec',['command']],['sftp_get',['/remote','/local']],['exec_backround',['command','log']],['disconnect',[]],['kill_process',[42]],['checkpid',[42]]]; }
+    public static function connectedOperations() { return [['exec',['command']],['sftp_get',['/remote','/local']],['exec_backround',['command','log']],['disconnect',[]],['kill_process',[42]],['checkpid',[42]]]; }
     public function testProcessChecksKeepTheLegacyOutputHook()
     {
         // exec_output() answers '0' (the exit status of kill -0): the process runs

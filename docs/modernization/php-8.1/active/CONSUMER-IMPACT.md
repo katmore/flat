@@ -136,5 +136,14 @@ consumer resolution and both committed lock audits are advisory-free.
 - Search fx:meta=extxs:structure consumers and exact byte assertions, signatures
   or stored metadata snapshots. The corrected description contains more fields.
 
+## MOD-392 — PHPUnit 10 for framework development
+
+- Framework development now requires PHPUnit ^10.5.67 on PHP 8.1. Forks
+  maintaining their own tests need static providers and PHPUnit 10 configuration.
+- Dataset labels belong outside argument rows; review invalid named arguments.
+  Private test helpers must avoid new final TestCase names such as output/size.
+- The subprocess coverage helper uses CodeCoverage 10's native runner/data API.
+  No test cases are removed; eleven diagnostic cases are added.
+
 Prior consumer migrations remain in the
 [PHP 8.0 ledger](../../php-8.0/history/CONSUMER-IMPACT.md).

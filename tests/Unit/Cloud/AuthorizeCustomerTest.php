@@ -117,7 +117,7 @@ class AuthorizeCustomerTest extends TestCase
         $customer->create($options + ['email'=>'local@example.invalid']);
         $this->assertSame('none', $customer->client->calls[0][1][1]);
     }
-    public function createModes()
+    public static function createModes()
     {
         return [[[], 'liveMode'], [['validate'=>true], 'liveMode'], [['validate'=>false], 'none'],
             [['validate'=>'liveMode'], 'liveMode'], [['validate'=>'none'], 'none'],
@@ -152,7 +152,7 @@ class AuthorizeCustomerTest extends TestCase
         $this->assertFalse(class_exists(authorize\customer\transaction::class.'\\captureonly'));
         $this->assertFalse(method_exists(authorize\customer::class, 'captureonly'));
     }
-    public function invalidRequests()
+    public static function invalidRequests()
     {
         $missing = authorize\missing_required_param::class; $bad = authorize\bad_param::class;
         return [['get', [], $missing], ['update', [], $missing], ['update', ['id'=>'42'], $bad],
@@ -181,7 +181,7 @@ class AuthorizeCustomerTest extends TestCase
         $this->assertNull($customer->delete_paymethod(['customerProfileId'=>'42','customerPaymentProfileId'=>'7']));
         $this->assertSame(['deleteCustomerPaymentProfile', ['42','7']], $customer->client->calls[1]);
     }
-    public function profileIds() { return [[['id'=>'42']], [['customerProfileId'=>'42']]]; }
+    public static function profileIds() { return [[['id'=>'42']], [['customerProfileId'=>'42']]]; }
 
     /** @dataProvider failingCalls */
     public function testClientRejectionBecomesResponseError($method, $params)
@@ -191,7 +191,7 @@ class AuthorizeCustomerTest extends TestCase
         $this->expectExceptionMessage('E-local');
         $customer->$method($params);
     }
-    public function failingCalls()
+    public static function failingCalls()
     {
         return [['get',['customerProfileId'=>'42']], ['update',['id'=>'42','email'=>'a']],
             ['create',['email'=>'a']], ['delete_paymethod',['customerProfileId'=>'42','customerPaymentProfileId'=>'7']]];
@@ -209,7 +209,7 @@ class AuthorizeCustomerTest extends TestCase
         }
         $this->assertSame([], $customer->client->calls);
     }
-    public function retiredOperations()
+    public static function retiredOperations()
     {
         $useCreate = function ($type) { return "; use create_transaction() with transactionType '$type'"; };
         return [
@@ -252,7 +252,7 @@ class AuthorizeCustomerTest extends TestCase
         $this->expectException(authorize\response_error::class);
         $customer->$method($params);
     }
-    public function rejectedPaymentMethods()
+    public static function rejectedPaymentMethods()
     {
         $payment = ['billTo'=>['firstName'=>'Local']];
         return [['create_paymethod',['customerProfileId'=>'42','payment'=>$payment]], ['update_paymethod',['customerProfileId'=>'42','customerPaymentProfileId'=>'7','payment'=>$payment]]];
@@ -273,7 +273,7 @@ class AuthorizeCustomerTest extends TestCase
         $this->assertInstanceOf($class.'\\AuthorizeNetTransaction',$call[1][1]);
         $this->assertInstanceOf(\AuthorizeNetTransaction::class,$call[1][1]);
     }
-    public function transactionSpecifications()
+    public static function transactionSpecifications()
     {
         $rows = [];
         foreach (['authcapture'=>'AuthCapture','authonly'=>'AuthOnly'] as $kind=>$label) {

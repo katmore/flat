@@ -183,7 +183,7 @@ CHILD;
         if ($provider) { $driver = (new \ReflectionClass(RabbitProvider::class))->newInstanceWithoutConstructor(); $driver->provided = 'invalid'; $driver->connect(); }
         else { $this->driver->get_connection(); }
     }
-    public function missingConnections() { return [[false],[true]]; }
+    public static function missingConnections() { return [[false],[true]]; }
     public function testMissingHostIsRejectedBeforeNetworkConnection()
     {
         $this->expectException(rabbitmq\exception\missing_connection_params::class);

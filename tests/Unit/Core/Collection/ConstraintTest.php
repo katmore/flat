@@ -41,7 +41,7 @@ class ConstraintTest extends TestCase
         $this->expectException(\flat\core\collection\member\constrainer\exception\failed::class);
         $collection->add(new \stdClass);
     }
-    public function rejectingCollections() { return [[new ClassCollection], [new InterfaceCollection]]; }
+    public static function rejectingCollections() { return [[new ClassCollection], [new InterfaceCollection]]; }
     /** @dataProvider badConstraintDefinitions */
     public function testMalformedConstraintsAreRejected($kind, $constraint)
     {
@@ -49,7 +49,7 @@ class ConstraintTest extends TestCase
         $this->expectException(\flat\core\collection\member\constrainer\exception\bad_constrainer::class);
         $collection->add(new AllowedMember);
     }
-    public function badConstraintDefinitions()
+    public static function badConstraintDefinitions()
     {
         return [['class', 'MissingClassForFlatTests'], ['class', 12], ['class', [[BaseMember::class, AllowedMember::class]]],
             ['interface', 'MissingInterfaceForFlatTests'], ['interface', 12], ['interface', [[MemberTag::class, \Countable::class]]]];
@@ -72,7 +72,7 @@ class ConstraintTest extends TestCase
         $this->assertSame('filtered', $collection->get('key')->get_data());
         $this->assertSame(['filtered'], $collection->success);
     }
-    public function acceptedValidationResults() { return [[true], [null], [0], ['']]; }
+    public static function acceptedValidationResults() { return [[true], [null], [0], ['']]; }
     public function testNullFilterLeavesValueUnchanged()
     {
         $collection = new ValidatedCollection;
@@ -86,7 +86,7 @@ class ConstraintTest extends TestCase
         $this->expectException(\flat\core\collection\member\validator\exception\failed::class);
         $collection->add('input');
     }
-    public function rejectedValidationResults() { return [[false], ['reason'], [12]]; }
+    public static function rejectedValidationResults() { return [[false], ['reason'], [12]]; }
     public function testValidationExceptionIsPropagatedUnchanged()
     {
         $collection = new ValidatedCollection; $error = new \DomainException('invalid'); $collection->result = $error;

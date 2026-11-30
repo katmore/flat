@@ -76,6 +76,17 @@ phpunit_cmd() {
         "$php_bin" -d memory_limit=512M $ca_flags "$phpunit" --testsuite "$suite" "$@"
     fi
 }
+list_tests() {
+    # PHPUnit can catch a provider exception and report it on stdout. Preserve
+    # those diagnostics on failure while keeping successful inventory output clean.
+    if phpunit_cmd --list-tests-xml "$list_dir/tests.xml" >"$list_dir/discovery.log" 2>&1; then
+        return 0
+    else
+        discovery_status=$?
+        cat "$list_dir/discovery.log" >&2
+        return "$discovery_status"
+    fi
+}
 if [ "$action" = inventory ]; then
     if [ -n "$defects_file" ] && [ ! -f "$defects_file" ]; then
         printf 'Defects file not found: %s\n' "$defects_file" >&2; exit 2
@@ -83,7 +94,7 @@ if [ "$action" = inventory ]; then
     # Only the Markdown goes to stdout.
     list_dir=build/tests/inventory
     mkdir -p "$list_dir"
-    phpunit_cmd --list-tests-xml "$list_dir/tests.xml" >/dev/null
+    list_tests
     if [ -n "$defects_file" ]; then
         exec "$php_bin" tests/tools/inventory.php "$list_dir/tests.xml" "$defects_file"
     fi
@@ -105,7 +116,7 @@ if [ "$action" = services-needed ]; then
     # Which services do the tests this run selects need? Only the list is made; no test runs.
     list_dir=build/tests/services-needed
     mkdir -p "$list_dir"
-    phpunit_cmd --list-tests-xml "$list_dir/tests.xml" >/dev/null
+    list_tests
     exec "$php_bin" tests/tools/services.php "$list_dir/tests.xml" "$@"
 fi
 if "$coverage"; then

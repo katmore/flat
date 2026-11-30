@@ -13,7 +13,7 @@ class ScalarTest extends TestCase
         $this->assertSame($type, $s->gettype());
         $this->assertSame((string) $value, (string) $s);
     }
-    public function values() { return [['text', 'string'], [42, 'integer'], [1.5, 'double'], [true, 'boolean']]; }
+    public static function values() { return [['text', 'string'], [42, 'integer'], [1.5, 'double'], [true, 'boolean']]; }
     public function testNestedScalarAndUnserialization()
     {
         $inner = new scalar('nested'); $outer = new scalar($inner);

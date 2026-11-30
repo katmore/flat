@@ -63,7 +63,7 @@ XML
         return trim($out);
     }
 
-    public function selections()
+    public static function selections()
     {
         return [
             'every test, so every service' => [[], 'mongo rabbitmq anet-mock sshd s3mock'],

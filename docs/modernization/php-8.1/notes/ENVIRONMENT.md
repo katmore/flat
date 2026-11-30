@@ -1,10 +1,10 @@
 # PHP 8.1 environment
 
-The active harness uses PHP 8.1.34. Inherited packages, extensions,
-services and checksums are recorded in the
-[PHP 8.0 environment](../../php-8.0/notes/ENVIRONMENT.md) and committed test locks.
-Runtime dependencies remain locked to their baseline versions until separate
-upgrade commits validate each change.
+The active harness uses PHP 8.1.34. Current packages are pinned in the two
+committed test locks; native sources and services are pinned by Docker files.
+Every eligible package is refreshed and validated in separate upgrade commits.
+The [PHP 8.0 environment](../../php-8.0/notes/ENVIRONMENT.md) records the
+previous baseline for comparison.
 
 ## Runtime
 
@@ -84,8 +84,7 @@ digests match their existing pins. RabbitMQ's current 4.4.1-alpine digest
 has changed and is queued for an independent full-suite validation.
 Pre-release tags are not selected over stable releases.
 
-The PHP 8.1 solver selects PHPUnit 10.5.67 (11 requires PHP 8.2); its upgrade
-remains separate work. Yasumi 2.9.0 is selected in MOD-389; 2.10 requires PHP >=8.2.
+MOD-392 selects PHPUnit 10.5.67; PHPUnit 11 requires PHP 8.2. Yasumi 2.9.0 is selected in MOD-389; 2.10 requires PHP >=8.2.
 Authorize.Net 2.0.4 no longer contains the legacy classes these wrappers need.
 Its 1.9.9 pin and annotations dependency remain until Q72 is answered.
 
@@ -132,7 +131,8 @@ dependencies: Doctrine Instantiator 2.0.0, Lexer 3.0.3, phpdoc-parser 2.5.1
 and Symfony YAML 6.4.51. The old doctrine/deprecations package is removed.
 JMS Serializer 3.32.9, Metadata 2.9.0 and annotations 2.0.2 are already the
 newest eligible versions. The YAML vulnerable-version conflicts remain.
-This also aligns the shared Instantiator API before the PHPUnit 10 upgrade.
+PHPUnit 10 no longer needs its own Instantiator package; the runtime SDK
+retains the current 2.0.0 dependency.
 
 ## AMQP dependency graph
 
@@ -140,3 +140,17 @@ MOD-391 keeps the latest PHP 8.1-compatible php-amqplib, 3.7.5, and upgrades
 its compatible phpseclib dependency to 4.0.4. The obsolete random_compat
 package is removed. The test manifest starts at ^3.7.5; this does not add
 a new mandatory AMQP package to the framework's root manifest.
+
+## PHPUnit refresh
+
+MOD-392 selects PHPUnit 10.5.67 and CodeCoverage 10.1.16, with parser 5.10.0
+and the current compatible Sebastian/PHPUnit dependencies. Both root dev
+and tools requirements start at ^10.5.67. All 147 existing providers become
+static; three pure helpers are static too. Two private helpers are renamed
+to avoid final TestCase methods, and two dataset labels move to the correct
+outer level without changing inputs.
+
+Native PHPUnit 10 issue-failure settings replace the removed conversion
+settings. Source filtering stays the same and real subprocess coverage is
+merged through the new native API. [Coverage comparison](TEST-COVERAGE.md)
+records the analyser's newly counted empty definitions and exact results.

@@ -66,8 +66,8 @@ class AuthorizeSubscriptionTest extends TestCase
 {
     use \flat\test\Support\LegacyAuthorizeSdk;
     protected function setUp(): void { $this->loadLegacyAuthorizeClass(\AuthorizeNetARB::class); }
-    private function payment() { return ['creditCard'=>['cardNumber'=>'local-card']]; }
-    private function createParams() { return ['payment'=>$this->payment()+['schedule'=>['interval'=>['unit'=>'months','length'=>1]]],'amount'=>'12.34']; }
+    private static function payment() { return ['creditCard'=>['cardNumber'=>'local-card']]; }
+    private static function createParams() { return ['payment'=>self::payment()+['schedule'=>['interval'=>['unit'=>'months','length'=>1]]],'amount'=>'12.34']; }
     public function testNativeArbConstructionUsesTheApplicationPreparationHookAndCachesItsClient()
     {
         $service = new NativeArbFixture;
@@ -81,7 +81,7 @@ class AuthorizeSubscriptionTest extends TestCase
         $this->expectException(authorize\missing_required_param::class);
         (new SubscriptionFixture)->$method([]);
     }
-    public function requiredIdMethods() { return array_map(function ($m) { return [$m]; },['update_amount','update_paymethod','cancel','get_status','get_info']); }
+    public static function requiredIdMethods() { return array_map(function ($m) { return [$m]; },['update_amount','update_paymethod','cancel','get_status','get_info']); }
     public function testUpdateAmountAndCancelPassValidatedIdentifiersToTheirClient()
     {
         $service = new SubscriptionFixture;
@@ -104,7 +104,7 @@ class AuthorizeSubscriptionTest extends TestCase
     {
         $this->expectException($kind); (new SubscriptionFixture)->update_amount(['subscriptionId'=>'sub']+$params);
     }
-    public function invalidAmounts() { return [[[],authorize\missing_required_param::class],[['amount'=>'12'],authorize\bad_param::class]]; }
+    public static function invalidAmounts() { return [[[],authorize\missing_required_param::class],[['amount'=>'12'],authorize\bad_param::class]]; }
     /** @dataProvider statusValues */
     public function testStatusAndUpdatabilityUseTheExistingStatusMethod($status,$expected)
     {
@@ -112,7 +112,7 @@ class AuthorizeSubscriptionTest extends TestCase
         $this->assertSame(strtolower($status),$service->get_status(['subscriptionId'=>'sub']));
         $this->assertSame($expected,$service->is_updatable(['subscriptionId'=>'sub']));
     }
-    public function statusValues() { return [['ACTIVE',true],['SUSPENDED',true],['CANCELLED',false]]; }
+    public static function statusValues() { return [['ACTIVE',true],['SUSPENDED',true],['CANCELLED',false]]; }
     /** @dataProvider rejectedOperations */
     public function testGatewayRejectionsUseTheDeclaredResponseError($method,$params)
     {
@@ -120,9 +120,9 @@ class AuthorizeSubscriptionTest extends TestCase
         $this->expectException(authorize\response_error::class); $this->expectExceptionMessage('E-local');
         $service->$method(['subscriptionId'=>'sub']+$params);
     }
-    public function rejectedOperations()
+    public static function rejectedOperations()
     {
-        return [['update_amount',['amount'=>12]],['cancel',[]],['get_status',[]],['update_paymethod',['payment'=>$this->payment()]],['create',$this->createParams()]];
+        return [['update_amount',['amount'=>12]],['cancel',[]],['get_status',[]],['update_paymethod',['payment'=>self::payment()]],['create',self::createParams()]];
     }
     /** @dataProvider paymentForms */
     public function testPaymentFormsProduceRealSdkSubscriptionObjects($payment,$property,$expected)
@@ -132,9 +132,9 @@ class AuthorizeSubscriptionTest extends TestCase
         $dto = $service->client->calls[0][1][1];
         $this->assertInstanceOf(\AuthorizeNet_Subscription::class,$dto); $this->assertSame($expected,$dto->$property);
     }
-    public function paymentForms()
+    public static function paymentForms()
     {
-        return [[$this->payment(),'creditCardCardNumber','local-card'],
+        return [[self::payment(),'creditCardCardNumber','local-card'],
             [['cardNumber'=>'raw-card'],'creditCardCardNumber','raw-card'],
             [['accountType'=>'checking','accountNumber'=>'raw-bank'],'bankAccountAccountNumber','raw-bank'],
             [['bankAccount'=>['accountNumber'=>'nested-bank']],'bankAccountAccountNumber','nested-bank'],
@@ -148,7 +148,7 @@ class AuthorizeSubscriptionTest extends TestCase
         try { $service->update_paymethod(['subscriptionId'=>'sub']+$params); $this->fail('Expected invalid payment'); }
         catch (\Exception $error) { $this->assertInstanceOf($kind,$error); $this->assertSame([],$service->client->calls); }
     }
-    public function rejectedPayments()
+    public static function rejectedPayments()
     {
         return [[[],authorize\missing_required_param::class],
             [['payment'=>['creditCard'=>[],'bankAccount'=>[]]],authorize\bad_param::class],
@@ -157,7 +157,7 @@ class AuthorizeSubscriptionTest extends TestCase
     }
     public function testCreateMapsItsFieldsAndReturnsTheSubscriptionId()
     {
-        $service = new SubscriptionFixture; $params=$this->createParams();
+        $service = new SubscriptionFixture; $params=self::createParams();
         $params['order']=['name'=>'local order']; $params['billTo']=new authorize\subscription\billTo(['firstName'=>'Local']);
         $this->assertSame('sub-created',$service->create($params));
         $dto=$service->client->calls[0][1][0]; $this->assertSame('12.34',$dto->amount); $this->assertSame('local order',$dto->name);
@@ -169,7 +169,7 @@ class AuthorizeSubscriptionTest extends TestCase
     /** @dataProvider invalidCreate */
     public function testCreateRejectsMissingOrMalformedDocumentedFields($change,$kind)
     {
-        $params=$this->createParams();
+        $params=self::createParams();
         if ($change==='missing amount') unset($params['amount']);
         if ($change==='invalid amount') $params['amount']=false;
         if ($change==='missing schedule') unset($params['payment']['schedule']);
@@ -177,10 +177,10 @@ class AuthorizeSubscriptionTest extends TestCase
         if ($change==='invalid order') $params['order']=42;
         $this->expectException($kind); (new SubscriptionFixture)->create($params);
     }
-    public function invalidCreate() { return [['missing amount',authorize\missing_required_param::class],['invalid amount',authorize\bad_param::class],['missing schedule',authorize\missing_required_param::class],['invalid schedule',authorize\bad_param::class],['invalid order',authorize\bad_param::class]]; }
+    public static function invalidCreate() { return [['missing amount',authorize\missing_required_param::class],['invalid amount',authorize\bad_param::class],['missing schedule',authorize\missing_required_param::class],['invalid schedule',authorize\bad_param::class],['invalid order',authorize\bad_param::class]]; }
     public function testCreateAcceptsAnExistingScheduleObject()
     {
-        $service=new SubscriptionFixture; $params=$this->createParams();
+        $service=new SubscriptionFixture; $params=self::createParams();
         $params['payment']['schedule']=new authorize\subscription\schedule(['interval'=>['unit'=>'months','length'=>1]]);
         $this->assertSame('sub-created',$service->create($params)); $this->assertCount(1,$service->client->calls);
     }

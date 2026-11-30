@@ -62,7 +62,7 @@ class AuthorizePaymentMethodTest extends TestCase
         };
     }
 
-    private function card()
+    private static function card()
     {
         return ['cardNumber'=>'4111111111111111', 'expirationDate'=>'2030-12', 'cardCode'=>'123'];
     }
@@ -70,7 +70,7 @@ class AuthorizePaymentMethodTest extends TestCase
     /** Built in the test, not in a data provider: providers run outside code coverage. */
     private function paymentSpecification($name)
     {
-        $card = $this->card();
+        $card = self::card();
         $person = ['firstName'=>'Flat', 'lastName'=>'Test'];
         switch ($name) {
             case 'array with a creditCard element': return ['billTo'=>$person, 'payment'=>['creditCard'=>$card]];
@@ -85,7 +85,7 @@ class AuthorizePaymentMethodTest extends TestCase
         throw new \LogicException($name);
     }
 
-    public function paymentSpecifications()
+    public static function paymentSpecifications()
     {
         return [['array with a creditCard element'], ['array with card fields'], ['array with a payment object'], ['payment_profile object']];
     }
@@ -109,7 +109,7 @@ class AuthorizePaymentMethodTest extends TestCase
     public function testACustomerTypeIsSent()
     {
         $customer = $this->customer($cim);
-        $customer->create_paymethod(['customerProfileId'=>'1001', 'payment'=>['customerType'=>'business', 'payment'=>$this->card()]]);
+        $customer->create_paymethod(['customerProfileId'=>'1001', 'payment'=>['customerType'=>'business', 'payment'=>self::card()]]);
         $this->assertSame('business', $this->xml($cim->sent)('//*[local-name()="paymentProfile"]/*[local-name()="customerType"]'));
     }
 
@@ -133,7 +133,7 @@ class AuthorizePaymentMethodTest extends TestCase
     public function testUpdatingAPaymentMethodNamesTheMethodInsideThePaymentProfile()
     {
         $customer = $this->customer($cim);
-        $this->assertNull($customer->update_paymethod(['customerProfileId'=>'1001', 'customerPaymentProfileId'=>'2001', 'payment'=>['payment'=>$this->card()]]));
+        $this->assertNull($customer->update_paymethod(['customerProfileId'=>'1001', 'customerPaymentProfileId'=>'2001', 'payment'=>['payment'=>self::card()]]));
         $q = $this->xml($cim->sent);
         $this->assertSame('2001', $q('//*[local-name()="paymentProfile"]/*[local-name()="customerPaymentProfileId"]'));
         $this->assertSame('4111111111111111', $q('//*[local-name()="creditCard"]/*[local-name()="cardNumber"]'));
@@ -142,7 +142,7 @@ class AuthorizePaymentMethodTest extends TestCase
     public function testAPaymentGivenToCreateAProfileIsPartOfTheProfile()
     {
         $customer = $this->customer($cim);
-        $customer->create(['email'=>'a@example.invalid', 'payment'=>['payment'=>$this->card()]]);
+        $customer->create(['email'=>'a@example.invalid', 'payment'=>['payment'=>self::card()]]);
         $q = $this->xml($cim->sent);
         $this->assertSame('a@example.invalid', $q('//*[local-name()="profile"]/*[local-name()="email"]'));
         $this->assertSame('4111111111111111', $q('//*[local-name()="profile"]/*[local-name()="paymentProfiles"]/*[local-name()="payment"]/*[local-name()="creditCard"]/*[local-name()="cardNumber"]'));
@@ -164,9 +164,9 @@ class AuthorizePaymentMethodTest extends TestCase
         try { $customer->create_paymethod(['customerProfileId'=>'1', 'payment'=>$payment]); $this->fail('bad_param was not raised'); }
         catch (authorize\bad_param $expected) { $this->assertNull($cim->sent); }
     }
-    public function invalidPayments()
+    public static function invalidPayments()
     {
-        $card = $this->card();
+        $card = self::card();
         return [
             'a string' => ['card'],
             'nothing in it' => [[]],

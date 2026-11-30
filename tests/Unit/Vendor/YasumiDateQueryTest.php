@@ -26,7 +26,7 @@ class YasumiDateQueryTest extends TestCase
         $this->assertSame(date('Y',$query->get_date()),$query->get_year());
         $this->assertInstanceOf(\Yasumi\Provider\USA::class,$query->getProvider());
     }
-    public function fallbackDates() { return [[null],[42],['unparseable date']]; }
+    public static function fallbackDates() { return [[null],[42],['unparseable date']]; }
     public function testValidDateYearAndLocaleAreKept()
     {
         $query=new dateQuery('2020-07-04','USA','2021','en_US');

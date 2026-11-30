@@ -95,7 +95,7 @@ class ControllerTest extends TestCase
         $this->assertSame($expected,$seen['input']);
         $this->assertSame($seen['success'],$seen['always']);
     }
-    public function constructorInputs() { return [[['a'=>1],['a'=>1]], [(object) ['a'=>1],['a'=>1]], [42,['data'=>42]], [null,[]]]; }
+    public static function constructorInputs() { return [[['a'=>1],['a'=>1]], [(object) ['a'=>1],['a'=>1]], [42,['data'=>42]], [null,[]]]; }
     public function testStringMethodConstructorAndDirectCallback()
     {
         $seen = null; new GetApi('GET', function ($response) use (&$seen) { $seen=$response; });

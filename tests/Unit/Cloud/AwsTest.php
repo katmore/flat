@@ -56,7 +56,7 @@ class AwsTest extends TestCase
             aws\s3::file_upload(null,$bucket,$path,'key');
         } finally { if (is_file($path)) { chmod($path,0600); unlink($path); } }
     }
-    public function invalidFiles() { return [['bucket','bucket'], ['missing','file'], ['unreadable','file']]; }
+    public static function invalidFiles() { return [['bucket','bucket'], ['missing','file'], ['unreadable','file']]; }
     public function testS3UrlsAndTheStandardClientClass()
     {
         $object = new PublicS3(['key'=>'/key','prefix'=>'/folder']);

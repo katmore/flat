@@ -21,13 +21,12 @@ trait PhpSubprocess
             $out = stream_get_contents($pipes[1]); fclose($pipes[1]);
             $err = stream_get_contents($pipes[2]); fclose($pipes[2]);
             $status = proc_close($process);
-            $coverage = $this->getTestResultObject()->getCodeCoverage();
-            if ($coverage !== null) {
+            $runnerCoverage = \PHPUnit\Runner\CodeCoverage::instance();
+            if ($runnerCoverage->isActive()) {
                 $this->assertFileExists($report);
                 // Merge only genuine Xdebug execution data collected at child shutdown.
-                $coverage->append(
-                    \SebastianBergmann\CodeCoverage\RawCodeCoverageData::fromXdebugWithoutPathCoverage(unserialize(file_get_contents($report), ['allowed_classes'=>false])),
-                    $this
+                $runnerCoverage->codeCoverage()->append(
+                    \SebastianBergmann\CodeCoverage\Data\RawCodeCoverageData::fromXdebugWithoutPathCoverage(unserialize(file_get_contents($report), ['allowed_classes'=>false]))
                 );
             }
             return [$status,$out,$err];

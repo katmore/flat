@@ -63,7 +63,7 @@ class SessionDriverTest extends TestCase
         $data = new \flat\data\generic(['value'=>'configured']); $driver->set_data('key',$data);
         $this->assertSame($data,$driver->get_data('key'));
     }
-    public function fallbackHandlers() { return [['AbsentSessionHandler'],[\stdClass::class],[new \stdClass],[42],[null]]; }
+    public static function fallbackHandlers() { return [['AbsentSessionHandler'],[\stdClass::class],[new \stdClass],[42],[null]]; }
     public function testNativeOrmKeyOptionsAndConfiguration()
     {
         NativeHandler::set_ormkey('fallback');
@@ -76,7 +76,7 @@ class SessionDriverTest extends TestCase
         $this->expectException(\flat\data\orm\driver\session\exception\bad_param::class);
         NativeHandler::set_ormkey($key);
     }
-    public function invalidKeys() { return [[''],[0],[['nested']],[new \stdClass]]; }
+    public static function invalidKeys() { return [[''],[0],[['nested']],[new \stdClass]]; }
     /** @dataProvider unusableSessionSettings */
     public function testDisabledSessionStatusUsesItsFrameworkFailure($setting)
     {
@@ -86,9 +86,12 @@ class SessionDriverTest extends TestCase
         $this->assertSame(0,$status,$out.$err); $this->assertSame('',$err);
         $this->assertSame('true '.\flat\data\orm\driver\session\exception\failure::class.': session failure: PHP sessions are not enabled',$out);
     }
-    public function unusableSessionSettings()
+    public static function unusableSessionSettings()
     {
-        return [['save handler'=>['session.save_handler'=>'absent']],['serializer'=>['session.serialize_handler'=>'absent']]];
+        return [
+            'save handler'=>[['session.save_handler'=>'absent']],
+            'serializer'=>[['session.serialize_handler'=>'absent']],
+        ];
     }
     private function sessionPrefix()
     {

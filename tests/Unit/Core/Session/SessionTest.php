@@ -138,7 +138,7 @@ namespace flat\test\Unit\Core\Session {
         {
             $this->expectException($exception); session::generate_nonce($key, $ttl);
         }
-        public function invalidNonceParameters()
+        public static function invalidNonceParameters()
         {
             return [['', null, \flat\core\session\exception\bad_key::class],
                 [123, null, \flat\core\session\exception\bad_key::class],
@@ -160,7 +160,7 @@ namespace flat\test\Unit\Core\Session {
         {
             $this->expectException(\flat\core\session\exception\bad_key::class); session::refresh($key);
         }
-        public function invalidRefreshKeys() { return [[12], [session::root_ns.'/collision']]; }
+        public static function invalidRefreshKeys() { return [[12], [session::root_ns.'/collision']]; }
         public function testNoCookieStartRequiresExplicitId()
         {
             $this->expectException(\flat\core\session\exception\bad_config::class);

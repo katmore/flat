@@ -14,7 +14,7 @@ class AppErrorTest extends TestCase
         $this->assertSame($summary,$error->get_data_summary());
         $this->assertStringContainsString((string)$summary,$error->getMessage());
     }
-    public function payloads()
+    public static function payloads()
     {
         return [[null,'data: (none)'], [true,'data: (bool) true'], [false,'data: (bool) false'],
             [42,42], ['value','value'], [1.5,'data: (double) 1.5'],
@@ -37,7 +37,7 @@ class AppErrorTest extends TestCase
         $this->assertSame($expected,$error->get_required_keys());
         $this->assertStringContainsString(count((array)$expected)>1 ? 'one or more' : 'missing',$error->getMessage());
     }
-    public function requiredKeys()
+    public static function requiredKeys()
     {
         return [['first,second',['first','second']], [42,['42']], [['named'=>null],['named']],
             [[new StringKey],['string-key']], [[new \stdClass,[]],[]], [null,null], [[],[]]];

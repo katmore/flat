@@ -164,7 +164,7 @@ class ControllerTest extends TestCase
         ob_start();
         try { TemplateController::display('failure'); } finally { ob_end_clean(); }
     }
-    public function fileFailures()
+    public static function fileFailures()
     {
         return [['open',true,'could not open'], ['read',true,'could not read'],
             ['close',true,'failed to close'], ['contents',false,'could not read string']];
@@ -248,7 +248,7 @@ class ControllerTest extends TestCase
         $this->expectException(\flat\core\controller\tmpl\exception\bad_design::class);
         TemplateController::display($design);
     }
-    public function invalidDesigns() { return [[42], [null], [new \stdClass], ['absent']]; }
+    public static function invalidDesigns() { return [[42], [null], [new \stdClass], ['absent']]; }
     public function testAnExistingClassMustImplementTheDesignInterface()
     {
         tmpl::set_design_class_prefix(__NAMESPACE__);

@@ -98,7 +98,7 @@ class IpInfoDbTest extends TestCase
         $this->assertCount(1, $requests);
         $this->assertSame($this->http->path('/ip-city').$this->query, $requests[0]['url']);
     }
-    public function lookupCases()
+    public static function lookupCases()
     {
         return [[false,'OK;;192.0.2.1;US;United States;Region;City;12345;1.2;3.4;-07:00','City, Region, US'],
             [true,'OK;;192.0.2.1;US;United States;Region;City;12345;1.2;3.4;-07:00','City, Region, US'],

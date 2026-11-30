@@ -13,7 +13,7 @@ class DiagnosticsTest extends TestCase
         $this->assertStringContainsString('discovery diagnostic canary', $output);
     }
 
-    public function diagnosticCases()
+    public static function diagnosticCases()
     {
         $cases = [];
         foreach (['unit', 'inventory', 'services-needed'] as $mode) {
@@ -23,23 +23,37 @@ class DiagnosticsTest extends TestCase
         }
         return $cases;
     }
+    /** @dataProvider diagnosticCases */
+    public function testDataProviderDiagnosticsFailEveryHarnessAction($mode, $level)
+    {
+        [$status, $output] = $this->canary($mode, 'trigger_error("provider diagnostic canary", '.$level.');', '', true);
+        $this->assertNotSame(0, $status, $output);
+        $this->assertStringContainsString('provider diagnostic canary', $output);
+    }
 
     public function testCleanDiscoveryAndExecutionStillPass()
     {
         foreach (['unit', 'inventory', 'services-needed'] as $mode) {
-            [$status, $output] = $this->canary($mode, '');
-            $this->assertSame(0, $status, $output);
+            foreach ([false, true] as $provider) {
+                [$status, $output] = $this->canary($mode, '', '', $provider);
+                $this->assertSame(0, $status, $output);
+            }
         }
     }
 
-    public function testDiagnosticsDuringTestExecutionStillFail()
+    /** @dataProvider executionLevels */
+    public function testDiagnosticsDuringTestExecutionStillFail($level)
     {
-        [$status, $output] = $this->canary('unit', '', 'trigger_error("execution diagnostic canary", E_USER_WARNING);');
+        [$status, $output] = $this->canary('unit', '', 'trigger_error("execution diagnostic canary", '.$level.');');
         $this->assertNotSame(0, $status, $output);
         $this->assertStringContainsString('execution diagnostic canary', $output);
     }
+    public static function executionLevels()
+    {
+        return [['E_USER_NOTICE'], ['E_USER_WARNING'], ['E_USER_DEPRECATED']];
+    }
 
-    private function canary($mode, $loading, $body = '')
+    private function canary($mode, $loading, $body = '', bool $provider = false)
     {
         $directory = sys_get_temp_dir().'/flat-diagnostics-'.bin2hex(random_bytes(8));
         mkdir($directory.'/bin', 0777, true);
@@ -52,9 +66,15 @@ class DiagnosticsTest extends TestCase
         }
         $test = $directory.'/tests/Unit/LoadCanaryTest.php';
         $config = $directory.'/phpunit.xml';
-        file_put_contents($test, '<?php '.$loading.' class LoadCanaryTest extends \\PHPUnit\\Framework\\TestCase { public function testClean(): void { '.$body.' $this->assertTrue(true); } }');
+        if ($provider) {
+            file_put_contents($test, '<?php class LoadCanaryTest extends \\PHPUnit\\Framework\\TestCase {'
+                .' /** @dataProvider values */ public function testClean($value): void { $this->assertTrue($value); }'
+                .' public static function values(): array { '.$loading.' return [[true]]; } }');
+        } else {
+            file_put_contents($test, '<?php '.$loading.' class LoadCanaryTest extends \\PHPUnit\\Framework\\TestCase { public function testClean(): void { '.$body.' $this->assertTrue(true); } }');
+        }
         $bootstrap = getenv('FLAT_TEST_BOOTSTRAP') ?: dirname(__DIR__, 2).'/bootstrap.php';
-        file_put_contents($config, '<phpunit cacheResult="false" bootstrap="'.htmlspecialchars($bootstrap, ENT_QUOTES).'">'
+        file_put_contents($config, '<phpunit cacheResult="false" failOnAllIssues="true" displayDetailsOnAllIssues="true" bootstrap="'.htmlspecialchars($bootstrap, ENT_QUOTES).'">'
             .'<testsuites><testsuite name="unit"><file>'.$test.'</file></testsuite></testsuites></phpunit>');
         $command = ['sh', $directory.'/bin/test', $mode];
         try {

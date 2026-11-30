@@ -72,7 +72,7 @@ class ConfigTest extends TestCase
         call_user_func_array([config::class, $method], $args);
     }
 
-    public function uninitializedCalls()
+    public static function uninitializedCalls()
     {
         return [['get', ['missing']], ['get_ref_value', ['missing', 'a']], ['enum_values', ['missing']]];
     }
@@ -86,7 +86,7 @@ class ConfigTest extends TestCase
         config::set_base_dir($path);
     }
 
-    public function invalidBaseDirectories()
+    public static function invalidBaseDirectories()
     {
         return [
             ['empty', \flat\core\config\exception\bad_base_dir\is_empty::class],
@@ -214,7 +214,7 @@ class ConfigTest extends TestCase
         config::get_ref_value('bad', 'a');
     }
 
-    public function badReferenceDocuments()
+    public static function badReferenceDocuments()
     {
         return [
             ['', \flat\core\config\exception\bad_config_file::class],

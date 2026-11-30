@@ -84,7 +84,7 @@ class CliTest extends TestCase
         cli::set_argv(['tool','task'],2,$index);
         $this->assertSame('task',cli::get_resource());
     }
-    public function unusableResourceIndexes() { return [[-5],['x'],[1.0],[null]]; }
+    public static function unusableResourceIndexes() { return [[-5],['x'],[1.0],[null]]; }
     public function testEnumerationsMatchDocumentedExample()
     {
         cli::set_argv(['cli.php','some-command','some-arg','--some-flag','--foo','bar1','--foo=bar2','--','--another-option','anotherValue','-f=bar1','-f=bar2','-x','-y','-z','-invalid-flag','-invalid-optval=foobar']);

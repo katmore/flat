@@ -50,7 +50,7 @@ class ReadPreferenceTest extends TestCase
         $this->assertSame([], $this->messages);
     }
 
-    public function modes()
+    public static function modes()
     {
         return [
             'primary' => [\MongoClient::RP_PRIMARY, false],

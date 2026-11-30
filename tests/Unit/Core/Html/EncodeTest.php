@@ -11,7 +11,7 @@ class EncodeTest extends TestCase
     {
         $this->assertSame($label, HtmlTypeProbe::typeOf($value));
     }
-    public function types()
+    public static function types()
     {
         return [[null, 'null'], [true, 'boolean'], [1, 'integer'], [1.5, 'double'], ['text', 'string'],
             [new \stdClass, 'object'], [new HtmlNamedFixture, HtmlNamedFixture::class],

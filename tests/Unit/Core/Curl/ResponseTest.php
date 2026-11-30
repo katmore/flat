@@ -66,7 +66,7 @@ class ResponseTest extends TestCase
         $this->assertSame($this->http->url('/page'), $response->request->url_string);
         $this->assertSame('UnitBot', $this->http->requests('/page')[0]['headers']['user-agent']);
     }
-    public function statuses() { return [[200, true], [201, true], [204, true], [300, false], [404, false], [500, false]]; }
+    public static function statuses() { return [[200, true], [201, true], [204, true], [300, false], [404, false], [500, false]]; }
     /** @dataProvider statuses */
     public function testTheServersStatusDecidesWhetherTheResponseIsOk($status, $ok)
     {
@@ -119,7 +119,7 @@ class ResponseTest extends TestCase
         $this->assertSame($method, $this->http->requests('/method')[0]['method']);
         if ($method === 'HEAD') $this->assertSame('', $response->get_response_data());
     }
-    public function bodylessMethods() { return [['DELETE'], ['HEAD'], ['PUT'], ['POST']]; }
+    public static function bodylessMethods() { return [['DELETE'], ['HEAD'], ['PUT'], ['POST']]; }
     /** @dataProvider falsyBodies */
     public function testFalsyBodiesReachTheServer($value, $encoding, $expected, $method)
     {
@@ -133,7 +133,7 @@ class ResponseTest extends TestCase
         $this->assertSame($expected, $received['body']);
         $this->assertSame($encoding === 'json' ? 'application/json' : 'text/plain', $received['headers']['content-type']);
     }
-    public function falsyBodies()
+    public static function falsyBodies()
     {
         return [[0, 'json', '0', 'POST'], ['0', 'none', '0', 'PUT'], ['', 'none', '', null],
             [false, 'json', 'false', null], ['', 'json', '""', null]];
@@ -231,7 +231,7 @@ class ResponseTest extends TestCase
         $this->expectException(\flat\core\curl\exception\bad_param::class);
         new response($this->config(), ['accept_cookies'], $path);
     }
-    public function invalidCookieFiles() { return [[123], ['/no/such/flat-cookie-path']]; }
+    public static function invalidCookieFiles() { return [[123], ['/no/such/flat-cookie-path']]; }
     public function testDomAndXPathResults()
     {
         $this->page();
@@ -273,7 +273,7 @@ class ResponseTest extends TestCase
             } else $this->assertSame([], libxml_get_errors());
         }
     }
-    public function libxmlModes() { return [[false], [true]]; }
+    public static function libxmlModes() { return [[false], [true]]; }
     /** @dataProvider libxmlModes */
     public function testXPathArgumentTypeErrorRestoresCallerLibxmlState($internal)
     {
@@ -384,7 +384,7 @@ class ResponseTest extends TestCase
             $this->assertSame($url, $error->get_url());
         }
     }
-    public function faults()
+    public static function faults()
     {
         return [['CONNECTION_RESET_BY_PEER', 56], ['EMPTY_RESPONSE', 52], ['MALFORMED_RESPONSE_CHUNK', 56]];
     }
@@ -427,7 +427,7 @@ class ResponseTest extends TestCase
         $this->assertSame($allowed, response::is_robots_allowed($this->http->rootUrl($path), 'UnitBot'));
         $this->assertCount(1, $this->http->rootRequests('/robots.txt'));
     }
-    public function robotsCases()
+    public static function robotsCases()
     {
         return [['', '/page',404,true], ['', '/page',200,true],
             ["User-agent: *\nDisallow:\n", '/page',200,true],

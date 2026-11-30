@@ -61,7 +61,7 @@ class ResponseTest extends TestCase
         $duplicate = new $class('outer',(object) ['message'=>'inner']);
         $this->assertSame('inner',$duplicate->data->message);
     }
-    public function errorResponses()
+    public static function errorResponses()
     {
         return [[response\error::class,500], [response\forbidden::class,403], [response\method_not_allowed::class,405],
             [response\not_found::class,404], [response\bad_request::class,400], [response\unauthorized::class,401]];

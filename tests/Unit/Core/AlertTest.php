@@ -71,7 +71,7 @@ class AlertTest extends TestCase
             $this->assertLessThanOrEqual(time() + $ttl, $data->expires);
         } else { $this->assertFalse($data->expires); }
     }
-    public function ttls() { return [[false,false],[0,false],[-1,false],['30',false],[true,false],[30,true]]; }
+    public static function ttls() { return [[false,false],[0,false],[-1,false],['30',false],[true,false],[30,true]]; }
     /** @dataProvider timeouts */
     public function testListenerDecodesMessagesAndRefreshesExpiryOnTimeout($timeout)
     {
@@ -91,7 +91,7 @@ class AlertTest extends TestCase
             $this->assertGreaterThanOrEqual(time(), AlertFixture::$crud->calls[1][2]['$set']['expires']);
         } else { $this->assertCount(1, AlertFixture::$crud->calls); }
     }
-    public function timeouts() { return [[false],[true]]; }
+    public static function timeouts() { return [[false],[true]]; }
     public function testRetiredPublisherFailsBeforeInvokingCallbacksOrChangingSubscriptions()
     {
         try {

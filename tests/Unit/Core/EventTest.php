@@ -38,7 +38,7 @@ class EventTest extends TestCase
         if ($stored) $expected[0] = (object) $expected[0];
         $this->assertEquals($expected, $received);
     }
-    public function positionalHandlerInputs()
+    public static function positionalHandlerInputs()
     {
         return [
             'none' => [null, null, false, []],
@@ -81,7 +81,7 @@ class EventTest extends TestCase
         $event->fire($call);
         $this->assertEquals($expected, $received);
     }
-    public function listenerInputs()
+    public static function listenerInputs()
     {
         return [
             ['call', null, false, ['call']],
@@ -106,7 +106,7 @@ class EventTest extends TestCase
         $this->expectException($exception);
         new EventFixture($name);
     }
-    public function invalidNames()
+    public static function invalidNames()
     {
         return [['', \flat\core\event\exception\invalid_name\cannot_be_empty::class], [123, \flat\core\event\exception\invalid_name\is_not_string::class]];
     }
@@ -116,7 +116,7 @@ class EventTest extends TestCase
         $this->expectException($exception);
         (new EventFixture)->set_data($key, 1);
     }
-    public function invalidKeys()
+    public static function invalidKeys()
     {
         return [['', \flat\core\event\exception\invalid_key\cannot_be_empty::class], [123, \flat\core\event\exception\invalid_key\is_not_string::class]];
     }

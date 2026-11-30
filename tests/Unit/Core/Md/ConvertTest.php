@@ -35,7 +35,7 @@ class ConvertTest extends TestCase
         $this->assertSame($html, (new convert($markdown))->get_html());
         $this->assertSame($html, convert::string_to_html($markdown, ['safe' => true]));
     }
-    public function untrustedMarkdown()
+    public static function untrustedMarkdown()
     {
         return [
             'script' => ["<script>alert(1)</script>", '<script>', '&lt;script&gt;alert(1)&lt;/script&gt;'],

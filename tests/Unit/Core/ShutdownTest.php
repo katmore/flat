@@ -47,7 +47,7 @@ class ShutdownTest extends TestCase
         $this->expectExceptionMessage('(int) -50 to 50');
         shutdown::register(function () {},$weight);
     }
-    public function outOfRangeWeights() { return [[51],[-51],[1000]]; }
+    public static function outOfRangeWeights() { return [[51],[-51],[1000]]; }
     public function testDistinctWeightsRunBeforeDefaultAndAfterFirst()
     {
         $seen = [];
