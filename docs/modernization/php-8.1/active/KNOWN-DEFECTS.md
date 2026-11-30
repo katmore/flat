@@ -6,24 +6,22 @@ complete until the load-time return-contract errors are fixed.
 
 ## KD-134 — Native return contracts (R1, R3, R6; category B)
 
-**Q67: overridable methods.** Adopt native return types on tmpl\data,
-core\xml\dom and core\xml\dom\nodelist? Existing untyped overrides in consumer
-subclasses become fatal class-declaration errors. Recommendation: native types,
-with an explicit v2 migration record and consumer subclass scan.
+**Q67: native signatures, approved for v2.** Add native return types on tmpl\data,
+core\xml\dom and core\xml\dom\nodelist. Existing untyped overrides in consumer
+subclasses become fatal class-declaration errors; document the migration and scan consumers.
 
-**Q68: collection iteration.** The final collection::next currently returns a
-member wrapper, false when exhausted and null when empty. Iterator requires
-next(): void. Recommendation: keep Iterator and its shared foreach/direct-call
-position, make next void, and add advance_member with the old result contract.
-Alternative: IteratorAggregate preserves direct next results but breaks Iterator
-type hints/instanceof checks and changes foreach pointer sharing. Either is a
-caller-breaking v2 change. Code examples have been supplied; owner decision pending.
+**Q68: IteratorAggregate, approved for v2.** Keep next's member-wrapper/false/null
+results and the existing direct cursor methods. Provide independent native
+iterators through PHP's getIterator hook. Iterator type hints/checks must accept
+the collection's iterator or use Traversable when only foreach is needed.
+The owner selected this design and approved v2.81.0; future breaking changes
+increment the major again. Do not add advance_member or change next to void.
 
-Under current(): mixed, the empty collection must explicitly return null.
+Collection current keeps its existing untyped signature and empty null result.
 Current returns member data; it is not interchangeable with next's wrapper.
 
 Test doubles also need types: AllowedMember::count, RecordingPdo::prepare,
-BufferedSqliteStatement::fetch and rowCount. They can be fixed independently.
+BufferedSqliteStatement::fetch and rowCount. Fixed independently in MOD-376.
 
 ## KD-135 — Discovery diagnostics can pass (R2; category A)
 
@@ -67,9 +65,8 @@ understand it. That storage/interoperability choice requires an owner decision.
 
 ## KD-141 — PHP 8.1 coercion diagnostics (R7; category A)
 
-Preserve existing outputs with explicit integer byte/time arithmetic, an
-explicit empty string for nullable form values and zero JSON flags for null.
-Use cURL error codes instead of platform-specific libcurl message wording in
-the malformed-response fixture. Retain all existing value assertions.
+Fixed in MOD-376: explicit integer byte/time arithmetic, empty-string nullable
+form values and zero JSON flags preserve outputs. HTTP failures retain exact
+error codes and full native diagnostics without depending on OS wording.
 
 Next identifiers: KD-142 and Q72.

@@ -4,7 +4,7 @@ use flat\core\collection;
 use PHPUnit\Framework\TestCase;
 interface MemberTag {}
 class BaseMember {}
-class AllowedMember extends BaseMember implements MemberTag, \Countable { public function count() { return 1; } }
+class AllowedMember extends BaseMember implements MemberTag, \Countable { public function count(): int { return 1; } }
 class ClassCollection extends collection implements \flat\core\collection\member\constrainer\class_constraint
 {
     private $constraint;

@@ -61,7 +61,6 @@ class time {
     */
    public static function seconds_to_timecode($seconds) {
       $seconds = (int) sprintf("%d",$seconds);
-      $t = round($seconds);
-      return sprintf('%02d:%02d:%02d', ($t/3600),($t/60%60), $t%60);
+      return sprintf('%02d:%02d:%02d', intdiv($seconds, 3600), intdiv($seconds, 60) % 60, $seconds % 60);
    }
 }

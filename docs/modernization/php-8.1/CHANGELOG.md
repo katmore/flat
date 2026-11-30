@@ -63,3 +63,22 @@ A current scan of flat-webapp's newly existing php-8.1 branch at 6325d8b found
 no application Iterator guards/type hints or overrides of the affected template
 data/DOM methods. This corrects the earlier no-branch observation; runtime
 integration and private-consumer checks remain outstanding.
+
+## MOD-376 — Fix coercion diagnostics and type native test doubles (2026-11-29)
+
+Preserve outputs while making the former implicit conversions explicit: integer
+byte division in forceutf8, integer time arithmetic, string form encoding and
+zero JSON flags for null. Native PDO and Countable test doubles now declare
+their required return types. The buffered fetch fixture preserves null-as-default
+mode explicitly. These changes introduce no public framework signature changes.
+
+The malformed-response test compares flat's full cURL diagnostic with a native
+request on the same runtime, retaining the exact error code and URL checks.
+This replaces platform-specific wording assumptions with a stronger preservation
+check. Validation: 227 relevant unit cases and all three native HTTP fault cases
+pass. On strict PHP 8.1, each of the four coercion probes fails before this fix
+and passes afterwards with its exact output unchanged. Inventory regenerated.
+
+The owner approved IteratorAggregate, native method return types and the
+v2.81.0 compatibility target. Subsequent breaks increment the major again,
+while compatible PHP steps retain it. Those API changes land separately.

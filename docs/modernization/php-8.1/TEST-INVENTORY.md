@@ -439,13 +439,13 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testFailedConstructionPreservesCallerCookieFile` (line 364): groups: services, http
 - `testAServerThatIsNotListeningIsAConnectError` (line 377): groups: services, http
 - `testTransferFailureRetainsErrorDetails` (line 392): 3 data-provider cases; groups: services, http
-- `testErrorAfterFileTransferStillFails` (line 402): groups: services, http
-- `testRobotsRules` (line 412): 11 data-provider cases; groups: services, http
-- `testRobotsCheckCanDenyOrAllowConstructor` (line 431): groups: services, http
-- `testRobotsRulesForAnotherAgentIgnoreTheUserAgentLabel` (line 440): groups: services, http
-- `testNoCookieFileIsCreatedUnlessCookiesAreAccepted` (line 447): groups: services, http
-- `testFalsyTextBodyInitializesDomOnDemand` (line 455): groups: services, http
-- `testUnavailableSavePathRaisesSystemErrorAfterWarning` (line 462): groups: services, http
+- `testErrorAfterFileTransferStillFails` (line 414): groups: services, http
+- `testRobotsRules` (line 424): 11 data-provider cases; groups: services, http
+- `testRobotsCheckCanDenyOrAllowConstructor` (line 443): groups: services, http
+- `testRobotsRulesForAnotherAgentIgnoreTheUserAgentLabel` (line 452): groups: services, http
+- `testNoCookieFileIsCreatedUnlessCookiesAreAccepted` (line 459): groups: services, http
+- `testFalsyTextBodyInitializesDomOnDemand` (line 467): groups: services, http
+- `testUnavailableSavePathRaisesSystemErrorAfterWarning` (line 474): groups: services, http
 
 ### `tests/Unit/Core/DebugTest.php` (13)
 

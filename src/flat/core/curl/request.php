@@ -110,7 +110,7 @@ class request {
                   if ($value !== null && !is_scalar($value) && !(is_object($value) && method_exists($value,'__toString'))) {
                      throw new exception\bad_param('data','urlencoded form values must be scalar, null, or stringable');
                   }
-                  $fields_string .= urlencode((string) $key).'='.urlencode($value).'&';
+                  $fields_string .= urlencode((string) $key).'='.urlencode((string) $value).'&';
                   $this->field_count++;
                }
                $this->data = rtrim($fields_string, '&');

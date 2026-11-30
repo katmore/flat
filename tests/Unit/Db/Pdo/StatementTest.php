@@ -6,7 +6,7 @@ use flat\db\driver\pdo\statement\rules;
 class RecordingPdo extends \PDO
 {
     public $last;
-    public function prepare($statement, $options = []) { return $this->last = parent::prepare($statement, $options); }
+    public function prepare($statement, $options = []): \PDOStatement|false { return $this->last = parent::prepare($statement, $options); }
 }
 // Explicit buffered adapter: count actual native SQLite result rows and keep
 // them available for fetch. This exercises drivers with meaningful SELECT
@@ -15,10 +15,10 @@ class BufferedSqliteStatement extends \PDOStatement
 {
     private $rows;
     protected function __construct() {}
-    public function rowCount() { if ($this->rows===null) $this->rows=parent::fetchAll(\PDO::FETCH_ASSOC); return count($this->rows); }
-    public function fetch($mode=null,$orientation=\PDO::FETCH_ORI_NEXT,$offset=0)
+    public function rowCount(): int { if ($this->rows===null) $this->rows=parent::fetchAll(\PDO::FETCH_ASSOC); return count($this->rows); }
+    public function fetch($mode=\PDO::FETCH_DEFAULT,$orientation=\PDO::FETCH_ORI_NEXT,$offset=0): mixed
     {
-        if ($this->rows===null) return parent::fetch($mode,$orientation,$offset);
+        if ($this->rows===null) return parent::fetch($mode ?? \PDO::FETCH_DEFAULT,$orientation,$offset);
         return array_shift($this->rows) ?? false;
     }
 }

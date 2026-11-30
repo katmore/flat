@@ -527,7 +527,7 @@ trait mapper {
     * @return string
     */
    final public function to_json($options = null) {
-      return json_encode($this, $options);
+      return json_encode($this, $options ?? 0);
    }
    
    /**

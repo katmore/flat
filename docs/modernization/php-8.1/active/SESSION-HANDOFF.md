@@ -6,8 +6,10 @@ The owner has authorized implementation beyond the review. Work through the
 [review work list](KNOWN-DEFECTS.md) first, beginning with discovery diagnostics.
 A full PHP 8.1 result is impossible until its load-time return errors are fixed.
 
-1. Resolve [KD-134 / Q67–Q68](KNOWN-DEFECTS.md) before changing public return
-   contracts. Preserve direct-call behavior until that decision is recorded.
+1. Implement the approved [KD-134 / Q67–Q68](KNOWN-DEFECTS.md) design:
+   IteratorAggregate with independent native iterators and unchanged direct
+   cursor results; native types for the other internal-interface methods.
+   The owner approved v2.81.0 and incrementing the major for later breaks.
 2. Pin the verified PHP 8.1.34 image in `docker/Dockerfile`, update both
    Composer platform pins and the image's version assertion, then update
    `tests/Unit/PhpVersionTest.php`. Rename the default image to flat-tests-php81
@@ -85,5 +87,5 @@ separate command with privately supplied sandbox credentials.
 - Optional cleanup: untouched source headers still name older PHP versions.
 - The maintainer handles phase completion, versioning, releases and master.
 
-Work and push only on php-8.1. Next change: MOD-376. Next defect/question:
+Work and push only on php-8.1. Next change: MOD-377. Next defect/question:
 KD-142 and Q72. Record consumer-visible changes in [consumer impact](CONSUMER-IMPACT.md).

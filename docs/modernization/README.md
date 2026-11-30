@@ -17,6 +17,11 @@ Each finished phase is published as a GitHub Release whose tag is `v1.<PHP major
 
 The major version follows semantic versioning. It stays at 1 while the public API is compatible (the bug fixes of the modernization are not API changes). It goes to 2, for example `v2.73.0` for PHP 7.3, only when a phase makes a change that breaks existing callers, and only on the maintainer's decision. The minor number keeps naming the PHP version.
 
+The owner approved the PHP 8.1 breaking changes for `v2.81.0`. Each later break
+against the current major increments it again: v3 after v2, then v4, and so on.
+A compatible PHP step keeps the major (for example `v2.82.0`). The PHP phase
+continues to determine the minor number; release publication needs its own go-ahead.
+
 ### Branches during and after the project
 - **`master`:** the latest completed phase. Only the maintainer changes it, and only that way: an agent may change it only on the maintainer's explicit one-time instruction (prime directive 1 in `AGENTS.md`).
 - **`php-X.Y`:** the work branch of one phase. When the phase is complete the maintainer merges it to `master` and tags the release; the branch is kept permanently as the record of the phase. Agents commit and push to the current phase branch only.

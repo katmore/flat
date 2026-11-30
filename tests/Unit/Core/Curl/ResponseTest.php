@@ -386,16 +386,28 @@ class ResponseTest extends TestCase
     }
     public function faults()
     {
-        return [['CONNECTION_RESET_BY_PEER', 56, 'reset'], ['EMPTY_RESPONSE', 52, 'Empty reply'], ['MALFORMED_RESPONSE_CHUNK', 56, 'chunked']];
+        return [['CONNECTION_RESET_BY_PEER', 56], ['EMPTY_RESPONSE', 52], ['MALFORMED_RESPONSE_CHUNK', 56]];
     }
     /** @dataProvider faults */
-    public function testTransferFailureRetainsErrorDetails($fault, $errno, $text)
+    public function testTransferFailureRetainsErrorDetails($fault, $errno)
     {
         $this->http->stub('/page', ['fault'=>$fault]);
+        // Native libcurl wording varies across base images. Pin the error code
+        // and require flat to preserve the diagnostic from this native runtime.
+        $native = curl_init($this->http->url('/page'));
+        try {
+            curl_setopt_array($native, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_TIMEOUT=>10]);
+            $this->assertFalse(curl_exec($native));
+            $this->assertSame($errno, curl_errno($native));
+            $text = curl_error($native);
+            $this->assertNotSame('', $text);
+        } finally {
+            curl_close($native);
+        }
         try { new response($this->config(), []); $this->fail('Expected transfer error'); }
         catch (\flat\core\curl\exception\curlexec_error $error) {
             $this->assertSame($errno, $error->get_curl_errno());
-            $this->assertStringContainsString($text, $error->get_curl_error());
+            $this->assertSame($text, $error->get_curl_error());
             $this->assertSame($this->http->url('/page'), $error->get_url());
         }
     }
