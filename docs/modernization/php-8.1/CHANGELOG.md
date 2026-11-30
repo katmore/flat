@@ -279,3 +279,15 @@ encoder regression now verifies all root/nested object/array fields and empty
 shapes. All 66 encoder cases pass with 189 assertions. Inventory regenerated
 to 1,772 cases. Consumer impact records the corrected metadata bytes; completed
 evidence is immediately archived in history/XML-METADATA.md and XML-BEFORE.log.
+
+## MOD-389 — Upgrade Yasumi to the PHP 8.1 ceiling (2026-11-29)
+
+Upgrade the optional holiday integration's isolated test dependency from
+2.7.0 to 2.9.0, with a ^2.9 requirement. Its next release, 2.10, requires
+PHP >=8.2. No other runtime packages change and the framework does not add
+a new mandatory holiday dependency.
+
+The complete suite passes 1,772 tests and 8,539 assertions without errors,
+failures or skips. PHP/Clover/text coverage reports finish; configured
+coverage remains 100% (332 classes, 1,108 methods, 8,906 lines). This run
+also verifies the separately committed XML metadata fix across the full suite.

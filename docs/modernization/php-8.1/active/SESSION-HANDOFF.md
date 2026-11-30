@@ -3,7 +3,7 @@
 ## Runtime migration
 
 The package requires PHP 8.1 and Docker runs PHP 8.1.34. The latest full run passes all
-1,771 tests with 100% configured coverage (332 classes, 1,108 methods, 8,906
+1,772 tests with 100% configured coverage (332 classes, 1,108 methods, 8,906
 lines), plus 45 JavaScript checks. E_ALL and discovery diagnostics remain
 strict; the obsolete AWS exception is removed. All 602 API entries load.
 The approved IteratorAggregate/native-type changes target v2.81.0.
@@ -20,7 +20,7 @@ the dependency refresh below; the phase is not release-ready.
   upstream constraints rather than copying PHP 8.0 compatibility ceilings.
 - AWS SDK 3.401.5, MongoDB library 1.21.6 and driver 1.21.15 are selected.
   Their four advisory exceptions are removed and fresh default consumer/runtime
-  resolution plus both lock audits pass. Continue Yasumi, PHPUnit, the retained
+  resolution plus both lock audits pass. Yasumi 2.9.0 is also validated. Continue PHPUnit and the retained
   SDK/AMQP dependency graphs and RabbitMQ's refreshed digest separately.
 - Revisit PHPUnit (10 is now eligible), its configuration, data providers,
   fixtures and strict error handling as a separate tool upgrade. Do not lose
@@ -67,5 +67,5 @@ separate command with privately supplied sandbox credentials.
 - Optional cleanup: untouched source headers still name older PHP versions.
 - The maintainer handles phase completion, versioning, releases and master.
 
-Work and push only on php-8.1. Next change: MOD-389. Next defect/question:
+Work and push only on php-8.1. Next change: MOD-390. Next defect/question:
 KD-147 and Q73. Record consumer-visible changes in [consumer impact](CONSUMER-IMPACT.md).

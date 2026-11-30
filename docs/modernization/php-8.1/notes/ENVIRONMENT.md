@@ -84,8 +84,8 @@ digests match their existing pins. RabbitMQ's current 4.4.1-alpine digest
 has changed and is queued for an independent full-suite validation.
 Pre-release tags are not selected over stable releases.
 
-The PHP 8.1 solver selects PHPUnit 10.5.67 (11 requires PHP 8.2) and Yasumi
-2.9.0 (newer releases require newer PHP); both upgrades remain separate work.
+The PHP 8.1 solver selects PHPUnit 10.5.67 (11 requires PHP 8.2); its upgrade
+remains separate work. Yasumi 2.9.0 is selected in MOD-389; 2.10 requires PHP >=8.2.
 Authorize.Net 2.0.4 no longer contains the legacy classes these wrappers need.
 Its 1.9.9 pin and annotations dependency remain until Q72 is answered.
 
@@ -117,3 +117,10 @@ docker/bin/check-resolution. [Security and abandonment details](DEPENDENCY-ALERT
 PHPUnit runs with a bounded 512 MB heap through bin/test. Current SDKs make
 coverage serialization exceed the image's normal 128 MB default; the default
 image limit and diagnostic policy are unchanged.
+
+## Yasumi refresh
+
+MOD-389 upgrades the optional holiday integration's test dependency from
+2.7.0 to 2.9.0, the newest release resolved for PHP 8.1. The test manifest
+starts at ^2.9; the framework does not add a new mandatory holiday package.
+Other runtime packages are unchanged in this step.

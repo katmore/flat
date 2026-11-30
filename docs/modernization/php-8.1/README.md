@@ -9,7 +9,7 @@ PHP 8.1.34. Start with the [current handoff](active/SESSION-HANDOFF.md) and
 The runtime is PHP 8.1.34; the [environment note](notes/ENVIRONMENT.md)
 records its verified official image reference and the inherited tooling. PHP 8.1
 is a migration step toward current PHP, rather than a production deployment target.
-All 1,771 PHP tests and 45 JavaScript checks pass, with 100% configured PHP
+All 1,772 PHP tests and 45 JavaScript checks pass, with 100% configured PHP
 coverage. Dependency refreshes and consumer integration remain in progress.
 
 ## Records
