@@ -48,5 +48,18 @@ fresh consumer-resolution check.
   including ReflectionProperty objects made accessible by a caller. Public
   fields and supported write paths need no change.
 
+## MOD-379 — Native MongoId serialization (Q71)
+
+- The old adapter's MongoId caused a PHP 8.1 Serializable deprecation. A minimal
+  vendored patch adds native hooks and a real JsonSerializable return type.
+- Direct serialize/unserialize methods still exchange the 24-character ID;
+  existing PHP C-format payloads remain readable. JSON/BSON values are unchanged.
+- New PHP serialize() output uses O format and an identifier array. Deploy
+  updated readers before introducing new writers; unpatched older readers do
+  not understand the new representation. Review serialized sessions, queues,
+  caches and stored MongoId payloads.
+- Custom MongoId subclasses overriding jsonSerialize need a compatible return
+  type. The framework still requires the adapter's 1.x library/extension APIs.
+
 Prior consumer migrations remain in the
 [PHP 8.0 ledger](../../php-8.0/history/CONSUMER-IMPACT.md).

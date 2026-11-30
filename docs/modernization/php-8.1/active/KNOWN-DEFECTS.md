@@ -41,13 +41,10 @@ Cover apostrophes, double quotes and malformed UTF-8 before the runtime step.
 
 ## KD-140 — MongoId Serializable deprecation (R5; category B, Q71)
 
-The latest adapter (1.2.5) still implements Serializable without magic methods.
-Recommendation: a narrowly vendored MongoId patch, loaded by Composer, adding
-__serialize/__unserialize and a real jsonSerialize return type. Keep the adapter's
-1.x library/extension constraints; no error filters or aliases. Verify both
-legacy serialized IDs and new round trips. Adding magic methods changes newly
-written PHP serialization from C to O format; older unpatched readers may not
-understand it. That storage/interoperability choice requires an owner decision.
+Fixed in MOD-379 within the approved v2 scope: a Composer-loaded MongoId copy
+adds native hooks and a real return type. Legacy C-format IDs remain readable;
+new writes use O format. The consumer ledger documents the storage migration.
+No error filter or alias is added. Adapter 1.x API constraints remain.
 
 ## KD-141 — PHP 8.1 coercion diagnostics (R7; category A)
 

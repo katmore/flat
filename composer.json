@@ -6,7 +6,8 @@
         "psr-4": {
             "flat\\":        "src/flat",
             "Alcaeus\\MongoDbAdapter\\Helper\\": "src/flat/vendor/alcaeus/mongo-php-adapter/Helper"
-        }
+        },
+        "files": ["src/MongoId.php"]
     },
     "autoload-dev": {
         "psr-4": {

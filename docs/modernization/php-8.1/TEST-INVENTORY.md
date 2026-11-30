@@ -6,8 +6,8 @@ Regenerate with `bin/test inventory [KNOWN-DEFECTS.md] > TEST-INVENTORY.md` (or
 PHPUnit's `--list-tests-xml` and converts it with
 `tests/tools/inventory.php`.
 
-- 939 test methods in 111 files, running 1748 test cases.
-- 149 methods use a data provider (one case per data set).
+- 944 test methods in 112 files, running 1756 test cases.
+- 150 methods use a data provider (one case per data set).
 - 0 methods still assert defective behavior (`@group known-defect`); KD IDs are from `docs/modernization/php-8.1/active/KNOWN-DEFECTS.md`.
 - Each entry is a test method with its line in the file; the method name is the test's claim.
 - Groups `services`, `mongo` and `rabbitmq` mark tests that need those containers.
@@ -1087,6 +1087,14 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testPrimaryRefusesTags` (line 102)
 - `testSlaveOkayTogglesSecondaryPreferredAndReportsTheEarlierState` (line 109)
 - `testSlaveOkayKeepsTheTagSets` (line 120)
+
+### `tests/Unit/Db/MongoIdTest.php` (5)
+
+- `testComposerLoadsThePatchedClass` (line 10)
+- `testNativeSerializationRoundTripsTheIdentifierAndJson` (line 15)
+- `testLegacyPhpPayloadsRemainReadable` (line 27)
+- `testDirectLegacySerializationMethodsRetainTheirContract` (line 35)
+- `testMalformedNativePayloadsFailWithoutChangingTheIdentifier` (line 46): 4 data-provider cases
 
 ### `tests/Unit/Db/Pdo/ConnectionTest.php` (7)
 

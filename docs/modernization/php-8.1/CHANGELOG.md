@@ -112,3 +112,22 @@ Validation: all 33 mapper cases pass on PHP 8.0 and PHP 8.1; a strict PHP 8.1 be
 probe demonstrates the former access regression and the restored read/visit
 failure contract. The regression now also asserts that callbacks do not run and
 protected state is unchanged. Inventory regenerated with the new read case.
+
+## MOD-379 — Fix MongoId serialization at its source (2026-11-29)
+
+Fix R5/KD-140 with a minimal copy of the adapter's MongoId class, selected by
+Composer files autoloading. Its global path matches its class name; there is
+no alias, forwarding include or error filter. Upstream source/reference/hash and
+license are preserved in the vendored note. The image carries the same file
+for dependency-autoload verification before the checkout is mounted.
+
+Native serialization hooks remove the PHP 8.1 deprecation, retain old C-format
+read support and use O format for new writes. Direct legacy methods and JSON/BSON
+values are unchanged. jsonSerialize receives its native return type. The v2
+consumer ledger documents the storage/reader rollout and subclass signature change.
+
+Validation: all eight new real-extension cases pass on PHP 8.1.34, and all 1,756
+PHP 8.0 tests pass without errors/failures/skips and retain 100% configured
+coverage. A complete PHP 8.1 unit diagnostic run reaches its end with no errors;
+its 11 remaining assertion failures are the ten native-PDO numeric changes and
+the deliberately unchanged PHP-version guard. Inventory regenerated.
