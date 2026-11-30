@@ -243,6 +243,10 @@ workspace path. AGENTS.md makes that requirement explicit for later agents.
 
 ## PHP 8.1 harness details
 
+The PHPUnit process receives a bounded 512 MB heap so the complete Xdebug
+graph can be serialized with current SDKs; the PHP image's default heap and
+error-reporting policy remain unchanged.
+
 The native test entry point and Compose select XDEBUG_MODE=coverage. Xdebug's
 develop-mode exception cache retains argument objects and changes resource
 lifetimes. Coverage mode leaves PHP's E_ALL reporting and PHPUnit's diagnostic

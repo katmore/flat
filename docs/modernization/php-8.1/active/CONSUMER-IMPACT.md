@@ -110,5 +110,14 @@ fresh consumer-resolution check.
 - Search deployment images, PECL/package pins and Composer platform overrides
   for older ext-mongodb releases. Existing library/adapter APIs remain.
 
+## MOD-386 — Patched AWS SDK minimum
+
+- The package requires aws/aws-sdk-php ^3.401.5, replacing the vulnerable
+  PHP 8.0-compatible SDK. Refresh consumer locks on PHP 8.1 or newer.
+- The test stack also verifies Guzzle 8 and its current compatible dependency
+  graph. Consumers using Guzzle directly should review their own constraints.
+- Remove the two AWS advisory resolution exceptions from application config:
+  PKSA-4t1p-xpk2-nsss and PKSA-dxyf-6n16-t87m. They are no longer needed.
+
 Prior consumer migrations remain in the
 [PHP 8.0 ledger](../../php-8.0/history/CONSUMER-IMPACT.md).

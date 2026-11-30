@@ -2,8 +2,8 @@
 
 ## Runtime migration
 
-The package requires PHP 8.1 and Docker runs PHP 8.1.34. MOD-383 passes all
-1,766 tests with 100% configured coverage (332 classes, 1,108 methods, 8,906
+The package requires PHP 8.1 and Docker runs PHP 8.1.34. The latest full run passes all
+1,771 tests with 100% configured coverage (332 classes, 1,108 methods, 8,906
 lines), plus 45 JavaScript checks. E_ALL and discovery diagnostics remain
 strict; the obsolete AWS exception is removed. All 602 API entries load.
 The approved IteratorAggregate/native-type changes target v2.81.0.
@@ -18,7 +18,8 @@ the dependency refresh below; the phase is not release-ready.
   one at a time: full suite, separate commit and change-log entry for each.
   Start from the [inherited environment](../notes/ENVIRONMENT.md); verify current
   upstream constraints rather than copying PHP 8.0 compatibility ceilings.
-- Prioritize patched AWS SDK and MongoDB library/extension releases. The root
+- The AWS SDK and native MongoDB driver are updated. Prioritize the patched
+  MongoDB library next. The root
   MongoDB constraint remains ^1.0.0; check the adapter's compatibility before
   selecting an extension or changing its public dependency range.
 - Remove all four PHP 8.0-only advisory exceptions from the runtime manifest
@@ -71,5 +72,5 @@ separate command with privately supplied sandbox credentials.
 - Optional cleanup: untouched source headers still name older PHP versions.
 - The maintainer handles phase completion, versioning, releases and master.
 
-Work and push only on php-8.1. Next change: MOD-386. Next defect/question:
+Work and push only on php-8.1. Next change: MOD-387. Next defect/question:
 KD-146 and Q73. Record consumer-visible changes in [consumer impact](CONSUMER-IMPACT.md).

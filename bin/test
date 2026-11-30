@@ -68,10 +68,12 @@ suite=unit
 ca_flags=
 [ -n "${FLAT_TEST_CA_BUNDLE:-}" ] && ca_flags="-d curl.cainfo=$FLAT_TEST_CA_BUNDLE -d openssl.cafile=$FLAT_TEST_CA_BUNDLE"
 phpunit_cmd() {
+    # Serializing the complete Xdebug graph exceeds php.ini-development's
+    # 128 MB heap with current SDKs. Keep a bounded budget for PHPUnit only.
     if [ -n "${FLAT_TEST_BOOTSTRAP:-}" ]; then
-        "$php_bin" $ca_flags "$phpunit" --bootstrap "$FLAT_TEST_BOOTSTRAP" --testsuite "$suite" "$@"
+        "$php_bin" -d memory_limit=512M $ca_flags "$phpunit" --bootstrap "$FLAT_TEST_BOOTSTRAP" --testsuite "$suite" "$@"
     else
-        "$php_bin" $ca_flags "$phpunit" --testsuite "$suite" "$@"
+        "$php_bin" -d memory_limit=512M $ca_flags "$phpunit" --testsuite "$suite" "$@"
     fi
 }
 if [ "$action" = inventory ]; then

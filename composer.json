@@ -24,7 +24,7 @@
         "mongodb/mongodb": "^1.0.0",
         "alcaeus/mongo-php-adapter": "^1.0",
         "authorizenet/authorizenet": "^1.9",
-        "aws/aws-sdk-php": "^3.23",
+        "aws/aws-sdk-php": "^3.401.5",
         "doctrine/annotations": "^2.0"
      },
     "conflict": {

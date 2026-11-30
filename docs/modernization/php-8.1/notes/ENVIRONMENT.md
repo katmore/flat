@@ -93,3 +93,15 @@ A strict offline PHP 8.1 probe reloads the SDK sensitive-field configuration:
 with doctrine/annotations present it supplies six tags. Mounting only that
 package empty makes ANetSensitiveFields::fetchFromConfigFiles fail on a native
 foreach warning. The inherited dependency is still required at its cause.
+
+## AWS SDK refresh
+
+MOD-386 selects AWS SDK 3.401.5, the newest PHP 8.1-compatible release, and
+raises both package and test constraints to ^3.401.5. AWS 3.409.0 requires PHP
+8.2. Its eligible dependencies advance together: Guzzle 8.6.0, Promises 3.2.0,
+PSR-7 3.6.0, JMESPath 2.11.0 and deprecation-contracts 3.8.1. Symfony filesystem
+6.4.50 and polyfill-php82 1.43.0 are newly required by that stack.
+
+PKSA-4t1p-xpk2-nsss and PKSA-dxyf-6n16-t87m are removed from the resolution
+exceptions. The runtime lock still reports the two MongoDB advisories until
+the independent library upgrade. Audits continue to expose them.

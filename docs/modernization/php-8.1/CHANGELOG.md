@@ -227,3 +227,18 @@ mutants or timeouts. Inventory regenerated to 1,771 cases.
 
 [Completed triage](history/MUTATION-TRIAGE.md) and raw before/after logs are
 archived immediately; the inherited follow-up is removed from the handoff.
+
+## MOD-386 — Upgrade the AWS SDK and remove its advisory exceptions (2026-11-29)
+
+Raise root/runtime AWS constraints to ^3.401.5 and lock the newest PHP
+8.1-compatible release with its current Guzzle/JMESPath dependency graph.
+Remove both AWS resolution exceptions; the two MongoDB advisories remain
+visible for the separate library upgrade. Exact dependency versions and the
+PHP 8.2 ceiling are recorded in the environment note.
+
+The first complete test run passed every assertion, then coverage export
+exhausted php.ini-development's 128 MB heap. bin/test now gives only the
+PHPUnit process a bounded 512 MB heap, leaving the image's default and all
+diagnostic policies intact. The complete rerun passes 1,771 tests and 8,525
+assertions without errors/failures/skips; PHP/Clover/text reports finish and
+configured coverage remains 100% (332 classes, 1,108 methods, 8,906 lines).
