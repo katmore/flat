@@ -242,3 +242,28 @@ PHPUnit process a bounded 512 MB heap, leaving the image's default and all
 diagnostic policies intact. The complete rerun passes 1,771 tests and 8,525
 assertions without errors/failures/skips; PHP/Clover/text reports finish and
 configured coverage remains 100% (332 classes, 1,108 methods, 8,906 lines).
+
+## MOD-387 — Upgrade MongoDB library and require clean resolution (2026-11-29)
+
+Raise root/runtime MongoDB requirements to ^1.21.6, retaining the legacy
+adapter's 1.x API, and remove the obsolete PHP 8.1 polyfill. Remove the last
+two advisory resolution exceptions. The root package now excludes both
+vulnerable SDK/library release ranges through its supported minimums.
+
+Replace the old PHP 8.0 expected-block/accepted-risk checker with actual
+fresh default consumer/runtime resolutions and audits of those graphs plus
+both committed locks. Reject advisories, ignored advisories, policy findings
+and audit diagnostics. Preserve visible abandonment reporting for the SDK's
+required annotations package. The implementation follows the pinned Composer
+2.11 exit-status contract, verified against its Auditor source and real runs.
+
+Validation: all 1,771 tests and 8,515 assertions pass; coverage reports finish
+and retain 100% configured coverage (332 classes, 1,108 methods, 8,906 lines).
+All four final resolution/audit checks pass with no security advisories or
+exceptions. Annotations remains explicitly reported as abandoned. GitHub
+Dependabot alert access returns HTTP 403; no GitHub alert state is claimed
+or changed. The dependency-alert note records what the maintainer can revisit.
+
+A separate strict probe confirms KD-146 beyond the review: XML structure
+metadata for first/second fields contains only second. The active work list
+retains that source fix for the next commit.

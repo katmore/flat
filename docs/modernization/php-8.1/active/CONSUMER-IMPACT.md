@@ -34,9 +34,8 @@ The package minimum is PHP 8.1; the test harness runs PHP 8.1.34.
 - The owner approved these breaks for v2.81.0. Future breaks increment the major
   again; a compatible PHP phase retains it.
 
-PHP 8.0's accepted advisory exceptions remain necessary with the inherited
-dependencies; their removal is pending patched PHP 8.1 dependencies and a
-fresh consumer-resolution check.
+The PHP 8.0 advisory exceptions are removed in MOD-386/387. Fresh PHP 8.1
+consumer resolution and both committed lock audits are advisory-free.
 
 ## MOD-378 — Enforce the mapper's public-only reflection contract
 
@@ -118,6 +117,16 @@ fresh consumer-resolution check.
   graph. Consumers using Guzzle directly should review their own constraints.
 - Remove the two AWS advisory resolution exceptions from application config:
   PKSA-4t1p-xpk2-nsss and PKSA-dxyf-6n16-t87m. They are no longer needed.
+
+## MOD-387 — Patched MongoDB library and exception-free resolution
+
+- The package requires mongodb/mongodb ^1.21.6, retaining the adapter's 1.x
+  API. Update consumer locks alongside the native driver requirement.
+- Remove PKSA-y93m-jgy6-r9ns and PKSA-61k5-cqr9-b8b4 from application
+  resolution exceptions. Together with MOD-386, all four PHP 8.0 exceptions
+  are obsolete; fresh PHP 8.1 consumers resolve with default security policy.
+- The SDK's required abandoned annotations package remains explicitly
+  reported. [Audit details](../notes/DEPENDENCY-ALERTS.md).
 
 Prior consumer migrations remain in the
 [PHP 8.0 ledger](../../php-8.0/history/CONSUMER-IMPACT.md).

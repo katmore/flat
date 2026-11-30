@@ -18,15 +18,11 @@ the dependency refresh below; the phase is not release-ready.
   one at a time: full suite, separate commit and change-log entry for each.
   Start from the [inherited environment](../notes/ENVIRONMENT.md); verify current
   upstream constraints rather than copying PHP 8.0 compatibility ceilings.
-- The AWS SDK and native MongoDB driver are updated. Prioritize the patched
-  MongoDB library next. The root
-  MongoDB constraint remains ^1.0.0; check the adapter's compatibility before
-  selecting an extension or changing its public dependency range.
-- Remove all four PHP 8.0-only advisory exceptions from the runtime manifest
-  when patched dependencies resolve. Update `tests/tools/check-resolution.php`
-  to require fresh default consumer/runtime resolution on dev-php-8.1 with no
-  exceptions and clean advisory audits. Its current expected-failure checks
-  intentionally describe PHP 8.0 and must change with that remediation.
+- AWS SDK 3.401.5, MongoDB library 1.21.6 and driver 1.21.15 are selected.
+  Their four advisory exceptions are removed and fresh default consumer/runtime
+  resolution plus both lock audits pass. Continue Yasumi, PHPUnit, the retained
+  SDK/AMQP dependency graphs and RabbitMQ's refreshed digest separately.
+- Fix the newly demonstrated XML metadata field loss, KD-146, before exit.
 - Revisit PHPUnit (10 is now eligible), its configuration, data providers,
   fixtures and strict error handling as a separate tool upgrade. Do not lose
   warning, notice, deprecation, risky-test or coverage checks during migration.
@@ -72,5 +68,5 @@ separate command with privately supplied sandbox credentials.
 - Optional cleanup: untouched source headers still name older PHP versions.
 - The maintainer handles phase completion, versioning, releases and master.
 
-Work and push only on php-8.1. Next change: MOD-387. Next defect/question:
-KD-146 and Q73. Record consumer-visible changes in [consumer impact](CONSUMER-IMPACT.md).
+Work and push only on php-8.1. Next change: MOD-388. Next defect/question:
+KD-147 and Q73. Record consumer-visible changes in [consumer impact](CONSUMER-IMPACT.md).

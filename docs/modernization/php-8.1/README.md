@@ -17,6 +17,7 @@ coverage. Dependency refreshes and consumer integration remain in progress.
 - [Change log](CHANGELOG.md)
 - [Consumer impact](active/CONSUMER-IMPACT.md)
 - [API changes](notes/API-COMPARISON.md)
+- [Dependency audits](notes/DEPENDENCY-ALERTS.md)
 - [Mutation triage](history/MUTATION-TRIAGE.md)
 - [PHP 8.0 baseline](notes/BASELINE.md)
 - [Previous phase](../php-8.0/README.md)

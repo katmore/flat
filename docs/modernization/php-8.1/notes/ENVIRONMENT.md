@@ -103,5 +103,17 @@ PSR-7 3.6.0, JMESPath 2.11.0 and deprecation-contracts 3.8.1. Symfony filesystem
 6.4.50 and polyfill-php82 1.43.0 are newly required by that stack.
 
 PKSA-4t1p-xpk2-nsss and PKSA-dxyf-6n16-t87m are removed from the resolution
-exceptions. The runtime lock still reports the two MongoDB advisories until
-the independent library upgrade. Audits continue to expose them.
+exceptions. MOD-387 below removes the remaining two MongoDB advisories
+and their exceptions.
+
+## MongoDB library refresh
+
+MOD-387 selects 1.21.6, the newest stable library in the adapter's supported
+1.x range. Root and runtime requirements now start at ^1.21.6. The obsolete
+polyfill-php81 dependency is removed. No advisory exceptions remain; fresh
+consumer/runtime resolutions and both committed lock audits are checked by
+docker/bin/check-resolution. [Security and abandonment details](DEPENDENCY-ALERTS.md).
+
+PHPUnit runs with a bounded 512 MB heap through bin/test. Current SDKs make
+coverage serialization exceed the image's normal 128 MB default; the default
+image limit and diagnostic policy are unchanged.
