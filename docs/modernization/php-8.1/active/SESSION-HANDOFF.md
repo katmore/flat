@@ -68,14 +68,8 @@ separate command with privately supplied sandbox credentials.
 - Sample-app release-lock update and real HTTP integration on its matching PHP
   runtime remain outstanding. Do not claim the prior static scan proves them.
 - Private-consumer compatibility checks still require the owner's environment.
-- Close the [PHP 7.3 mutation survivors](../../php-7.3/history/MUTATION-PROBE.md):
-  a PHP 8.1 rerun selects 13 mutations on their eight source lines; four die
-  and nine survive. Two CLI boundary mutations and the structure metadata's
-  URI flag appear equivalent. Add focused regressions for no-cookie settings,
-  exact-limit image identity, first-match non-resolver routing, rejecting
-  non-design classes, and metadata indentation; rerun the planted bugs.
 - Optional cleanup: untouched source headers still name older PHP versions.
 - The maintainer handles phase completion, versioning, releases and master.
 
-Work and push only on php-8.1. Next change: MOD-385. Next defect/question:
+Work and push only on php-8.1. Next change: MOD-386. Next defect/question:
 KD-146 and Q73. Record consumer-visible changes in [consumer impact](CONSUMER-IMPACT.md).

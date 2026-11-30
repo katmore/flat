@@ -33,6 +33,14 @@ class DimTest extends TestCase
         $d->scale($this->size(40, 40), $this->size(100, 100)); $this->assertSame('80x40', (string) $d);
         $d->scale(); $this->assertSame('80x40', (string) $d);
     }
+    public function testExactMaximumDimensionsKeepTheOriginalObject()
+    {
+        $max = $this->size(100, 100);
+        foreach ([[100, 50], [50, 100], [100, 100]] as [$width, $height]) {
+            $image = $this->size($width, $height);
+            $this->assertSame($image, dim::scale_down($image, $max));
+        }
+    }
     /** @dataProvider invalidSizes */
     public function testInvalidSizes($value, $message)
     {

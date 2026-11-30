@@ -125,6 +125,14 @@ namespace flat\test\Unit\Core\Route {
             $unmatched = $this->controller('Vanilla/Missing', [['ns' => 'flat\\test\\Unit\\RouteApps', 'iterate' => false, 'traverse' => false, 'weight' => 0]]);
             $this->assertSame(0, $unmatched->get_resolve_count());
         }
+        public function testAnExactRoutableMatchDoesNotNeedTheResolverInterface()
+        {
+            $controller = $this->controller('Vanilla', [['ns'=>'flat\\test\\Unit\\RouteApps', 'weight'=>0]]);
+            $this->assertSame(1, $controller->get_resolve_count());
+            $collection = $controller->get_collection();
+            $collection->rewind();
+            $this->assertInstanceOf(\flat\test\Unit\RouteApps\Vanilla::class, $collection->current());
+        }
         public function testResourceTransformsAndNullTransformFallback()
         {
             $controller = $this->controller('unmatched', [['ns' => 'flat\\test\\Unit\\RouteApps', 'weight' => 0, 'transform' => function ($resource) { $this->assertSame('unmatched', $resource); return 'Leaf'; }]]);

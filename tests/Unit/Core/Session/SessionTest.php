@@ -166,6 +166,16 @@ namespace flat\test\Unit\Core\Session {
             $this->expectException(\flat\core\session\exception\bad_config::class);
             session::start(['no-cookies']);
         }
+        public function testNoCookieStartDisablesBothNativeCookieSettings()
+        {
+            ini_set('session.use_cookies', '1');
+            ini_set('session.use_only_cookies', '1');
+            ini_set('session.cache_limiter', 'nocache');
+            $this->assertSame('explicit-no-cookie-id', session::start(['no-cookies'], 'explicit-no-cookie-id'));
+            $this->assertSame('0', ini_get('session.use_cookies'));
+            $this->assertSame('0', ini_get('session.use_only_cookies'));
+            $this->assertSame('', ini_get('session.cache_limiter'));
+        }
         public function testDestroyNotifiesListenersAndCanRestart()
         {
             session::start(); session::set('key', 'old'); $calls = [];

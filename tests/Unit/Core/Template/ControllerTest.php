@@ -41,6 +41,7 @@ class ResolvedDesign implements \flat\tmpl\resolvable_design
 {
     public function resolvable_design_output(data $data): void { echo 'resolved:'.$data['title']; }
 }
+class UnrelatedDesign {}
 class DisplayClass extends \flat\tmpl\display
 {
     public $checkOnly;
@@ -248,6 +249,12 @@ class ControllerTest extends TestCase
         TemplateController::display($design);
     }
     public function invalidDesigns() { return [[42], [null], [new \stdClass], ['absent']]; }
+    public function testAnExistingClassMustImplementTheDesignInterface()
+    {
+        tmpl::set_design_class_prefix(__NAMESPACE__);
+        $this->expectException(\flat\core\controller\tmpl\exception\bad_design::class);
+        TemplateController::display('tmplUnrelatedDesign');
+    }
     public function testDesignBasesPrefixesAndSeparators()
     {
         $this->file('base/item.php', '<?php echo "based";');

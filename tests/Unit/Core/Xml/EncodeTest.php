@@ -76,6 +76,14 @@ class EncodeTest extends TestCase
         $root = $this->document($input,['meta'=>[]])->documentElement;
         $this->assertSame('extxs:structure',$root->getAttributeNS(encode::xmlns,'meta'));
     }
+    public function testStructureMetadataUsesTheConfiguredRootChildIndentation()
+    {
+        foreach ([1, 2, 4] as $size) {
+            $xml = encode::serialize((object) ['value'=>'text'], ['checksum'=>[], 'indent_size'=>$size]);
+            $this->assertStringContainsString("\n".str_repeat(' ', $size).'<s:structure ', $xml);
+            $this->assertStringContainsString("\n".str_repeat(' ', $size * 2).'<s:type ', $xml);
+        }
+    }
     public function testNestedArrayAndObjectTypeDetection()
     {
         $root = $this->document([range(1,12),new NamedXmlFixture,null])->documentElement;

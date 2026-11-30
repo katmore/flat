@@ -1,0 +1,32 @@
+ Network flat-mutate-364942_default  Creating
+ Network flat-mutate-364942_default  Created
+baseline run...
+[1/13] killed   src/flat/core/cli.php:154  0  ->  1
+[2/13] killed   src/flat/core/util/image/dim.php:79  >  ->  >=
+[3/13] SURVIVED src/flat/core/cli.php:154  0  ->  1
+[4/13] SURVIVED src/flat/core/xml/encode.php:297  true  ->  false
+[5/13] killed   src/flat/core/controller/route.php:185  false  ->  true
+[6/13] killed   src/flat/core/util/image/dim.php:79  ||  ->  &&
+[7/13] killed   src/flat/core/cli.php:154  -  ->  +
+[8/13] SURVIVED src/flat/core/cli.php:154  <  ->  <=
+[9/13] killed   src/flat/core/session.php:302  0  ->  1
+[10/13] killed   src/flat/core/session.php:303  0  ->  1
+[11/13] killed   src/flat/core/controller/tmpl.php:351  &&  ->  ||
+[12/13] killed   src/flat/core/xml/encode.php:254  1  ->  0
+[13/13] killed   src/flat/core/controller/tmpl.php:351  true  ->  false
+# Mutation probe
+
+- Source files: 275; candidate mutants: 13; run: 13 (seed 1, limit 13); invalid (did not compile): 0.
+- Killed: 10; timed out (counted as killed): 0; **survived: 3** of 13 valid mutants (76.9% caught).
+
+## Survivors
+
+Each needs triage: a missing assertion (add a test) or an equivalent change (no observable effect).
+
+| File | Line | Mutation | Source line |
+| --- | --- | --- | --- |
+| `src/flat/core/cli.php` | 154 | `0` to `1` | `if (($cmdarg = $param_start_idx-3)<0) $cmdarg = 0;` |
+| `src/flat/core/xml/encode.php` | 297 | `true` to `false` | `'anyURI'=>true,` |
+| `src/flat/core/cli.php` | 154 | `<` to `<=` | `if (($cmdarg = $param_start_idx-3)<0) $cmdarg = 0;` |
+ Network flat-mutate-364942_default  Removing
+ Network flat-mutate-364942_default  Removed

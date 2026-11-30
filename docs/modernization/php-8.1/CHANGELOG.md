@@ -211,3 +211,19 @@ classes, 1,108 methods and 8,906 lines. Documentation checks report no problems.
 The environment note records unchanged pins rechecked upstream and the PHP 8.1
 probe proving the SDK still needs annotations. Security package upgrades follow
 separately; a scratch graph without exceptions resolves and audits advisory-free.
+
+## MOD-385 — Close the inherited mutation findings (2026-11-29)
+
+Retest the eight PHP 7.3 source lines rather than carrying their untriaged
+status forward. Five new tests pin native no-cookie settings, exact-size
+image identity, first-match non-resolver routing, non-design class rejection
+and XML metadata indentation. No source behavior or public API changes.
+
+The targeted cases pass with 16 assertions. The probe's full unmutated unit
+baseline passes, and the same 13 mutations improve from four killed/nine
+surviving to ten killed/three surviving. All six observable former survivors
+are caught; the remaining three are demonstrated equivalents. No invalid
+mutants or timeouts. Inventory regenerated to 1,771 cases.
+
+[Completed triage](history/MUTATION-TRIAGE.md) and raw before/after logs are
+archived immediately; the inherited follow-up is removed from the handoff.

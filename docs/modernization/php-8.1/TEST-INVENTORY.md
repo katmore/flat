@@ -6,7 +6,7 @@ Regenerate with `bin/test inventory [KNOWN-DEFECTS.md] > TEST-INVENTORY.md` (or
 PHPUnit's `--list-tests-xml` and converts it with
 `tests/tools/inventory.php`.
 
-- 954 test methods in 112 files, running 1766 test cases.
+- 959 test methods in 112 files, running 1771 test cases.
 - 150 methods use a data provider (one case per data set).
 - 0 methods still assert defective behavior (`@group known-defect`); KD IDs are from `docs/modernization/php-8.1/active/KNOWN-DEFECTS.md`.
 - Each entry is a test method with its line in the file; the method name is the test's claim.
@@ -636,7 +636,7 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testInvokeAndGenerateMatchBounds` (line 88)
 - `testInvocationWithoutArgumentsUsesTheConstructedBounds` (line 100)
 
-### `tests/Unit/Core/Route/ControllerTest.php` (14)
+### `tests/Unit/Core/Route/ControllerTest.php` (15)
 
 - `testResolutionInjectsInputsLifecycleAndStatus` (line 63)
 - `testSameWeightIsSkippedAndLaterWeightsResolve` (line 76)
@@ -644,16 +644,17 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testRulesIterateOverTheRouteByDefault` (line 90)
 - `testEmptyPathSegmentsResolveLikeTheCleanResource` (line 100): 5 data-provider cases
 - `testResolverCanConsumeUnmatchedSuffix` (line 120)
-- `testResourceTransformsAndNullTransformFallback` (line 128)
-- `testCyclesAndDemands` (line 136): 4 data-provider cases
-- `testIgnoredOrAbstractClassesDoNotResolve` (line 142): 4 data-provider cases
-- `testUnresolvedAndProviderClassesDoNotStopIteration` (line 147)
-- `testDebugSuppressInterface` (line 153)
-- `testStringFactoryAndBaseInterface` (line 158)
-- `testReservedNodesAndCustomSetsAreCachedSeparately` (line 163)
-- `testInvalidControllerParameters` (line 172): 4 data-provider cases
+- `testAnExactRoutableMatchDoesNotNeedTheResolverInterface` (line 128)
+- `testResourceTransformsAndNullTransformFallback` (line 136)
+- `testCyclesAndDemands` (line 144): 4 data-provider cases
+- `testIgnoredOrAbstractClassesDoNotResolve` (line 150): 4 data-provider cases
+- `testUnresolvedAndProviderClassesDoNotStopIteration` (line 155)
+- `testDebugSuppressInterface` (line 161)
+- `testStringFactoryAndBaseInterface` (line 166)
+- `testReservedNodesAndCustomSetsAreCachedSeparately` (line 171)
+- `testInvalidControllerParameters` (line 180): 4 data-provider cases
 
-### `tests/Unit/Core/Session/SessionTest.php` (19)
+### `tests/Unit/Core/Session/SessionTest.php` (20)
 
 - `testStartRefreshIdAndSnapshot` (line 33)
 - `testNonStringFlagsPreserveExistingSessionWithoutRefreshing` (line 49)
@@ -670,10 +671,11 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testInvalidSessionKey` (line 153)
 - `testInvalidRefreshKey` (line 159): 2 data-provider cases
 - `testNoCookieStartRequiresExplicitId` (line 164)
-- `testDestroyNotifiesListenersAndCanRestart` (line 169)
-- `testCookieSessionDestroyReportsCookieCleanup` (line 179)
-- `testMissingSessionGlobalIsRejectedEvenWhenActive` (line 189)
-- `testFailedStorageRetriesAndReturnsNoId` (line 197)
+- `testNoCookieStartDisablesBothNativeCookieSettings` (line 169)
+- `testDestroyNotifiesListenersAndCanRestart` (line 179)
+- `testCookieSessionDestroyReportsCookieCleanup` (line 189)
+- `testMissingSessionGlobalIsRejectedEvenWhenActive` (line 199)
+- `testFailedStorageRetriesAndReturnsNoId` (line 207)
 
 ### `tests/Unit/Core/ShutdownTest.php` (11)
 
@@ -744,28 +746,29 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testInvalidPidUsesTheLegacyCompatibleParameterException` (line 50)
 - `testTheParameterExceptionAutoloadsInAFreshRuntime` (line 54)
 
-### `tests/Unit/Core/Template/ControllerTest.php` (20)
+### `tests/Unit/Core/Template/ControllerTest.php` (21)
 
-- `testNonStringFlagsDoNotSilenceMissingDesigns` (line 85)
-- `testNonStringFlagsDoNotTransformTemplateOutput` (line 97)
-- `testFailingTemplatesCloseTheirOutputBuffers` (line 107)
-- `testDesignRootUsesConfigurationOrItsDocumentedFallback` (line 119)
-- `testMarkdownReadFailureIsCaughtByTemplateResolver` (line 144)
-- `testAbsolutePhpFileAndDisplayClass` (line 149)
-- `testFileReadFailuresReportLibraryExceptions` (line 157): 4 data-provider cases
-- `testPhpAndPlainHtmlFilesRenderAndCheckWithoutOutput` (line 171)
-- `testUnusablePhpDesignsFallBackToHtml` (line 187)
-- `testCheckingADesignNeverPrintsIt` (line 199)
-- `testTemplatesWrittenByTheDeveloperKeepTheirRawHtml` (line 207)
-- `testMarkdownAndGeneratedMarkdownFiles` (line 215)
-- `testObjectAndClassDesignsReceiveDataAndCheckOnlyFlag` (line 231)
-- `testInvalidDesignsAreRejected` (line 245): 4 data-provider cases
-- `testDesignBasesPrefixesAndSeparators` (line 251)
-- `testFormattingFlagsReplacementsAndOutput` (line 259)
-- `testHtmlFormattingEncodesQuotesAndReplacesInvalidUtf8` (line 268)
-- `testLoggerWritesDesignKindAndNormalizedName` (line 273)
-- `testConstructorAndPreparedInterfacesControlDisplayTiming` (line 284)
-- `testDefaultDisplayCallbackDelegatesToTemplateRendering` (line 303)
+- `testNonStringFlagsDoNotSilenceMissingDesigns` (line 86)
+- `testNonStringFlagsDoNotTransformTemplateOutput` (line 98)
+- `testFailingTemplatesCloseTheirOutputBuffers` (line 108)
+- `testDesignRootUsesConfigurationOrItsDocumentedFallback` (line 120)
+- `testMarkdownReadFailureIsCaughtByTemplateResolver` (line 145)
+- `testAbsolutePhpFileAndDisplayClass` (line 150)
+- `testFileReadFailuresReportLibraryExceptions` (line 158): 4 data-provider cases
+- `testPhpAndPlainHtmlFilesRenderAndCheckWithoutOutput` (line 172)
+- `testUnusablePhpDesignsFallBackToHtml` (line 188)
+- `testCheckingADesignNeverPrintsIt` (line 200)
+- `testTemplatesWrittenByTheDeveloperKeepTheirRawHtml` (line 208)
+- `testMarkdownAndGeneratedMarkdownFiles` (line 216)
+- `testObjectAndClassDesignsReceiveDataAndCheckOnlyFlag` (line 232)
+- `testInvalidDesignsAreRejected` (line 246): 4 data-provider cases
+- `testAnExistingClassMustImplementTheDesignInterface` (line 252)
+- `testDesignBasesPrefixesAndSeparators` (line 258)
+- `testFormattingFlagsReplacementsAndOutput` (line 266)
+- `testHtmlFormattingEncodesQuotesAndReplacesInvalidUtf8` (line 275)
+- `testLoggerWritesDesignKindAndNormalizedName` (line 280)
+- `testConstructorAndPreparedInterfacesControlDisplayTiming` (line 291)
+- `testDefaultDisplayCallbackDelegatesToTemplateRendering` (line 310)
 
 ### `tests/Unit/Core/Template/ValidateControllerTest.php` (3)
 
@@ -788,12 +791,13 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testSerializeNonPrintableString` (line 53)
 - `testUnserializeThrowsFeatureNotReady` (line 60)
 
-### `tests/Unit/Core/Util/Image/DimTest.php` (4)
+### `tests/Unit/Core/Util/Image/DimTest.php` (5)
 
 - `testAliasesRatioAndString` (line 8)
 - `testScalingMaintainsRatioAndReturnsOriginalWhenUnnecessary` (line 18)
 - `testInstanceScalingModes` (line 28)
-- `testInvalidSizes` (line 37): 2 data-provider cases
+- `testExactMaximumDimensionsKeepTheOriginalObject` (line 36)
+- `testInvalidSizes` (line 45): 2 data-provider cases
 
 ### `tests/Unit/Core/Util/Image/ImageTest.php` (6)
 
@@ -895,7 +899,7 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testObjectConversionUsesNameAndIndexAttributes` (line 133)
 - `testObjectConversionCanPreserveMixedParentText` (line 139)
 
-### `tests/Unit/Core/Xml/EncodeTest.php` (21)
+### `tests/Unit/Core/Xml/EncodeTest.php` (22)
 
 - `testScalarDocuments` (line 15): 8 data-provider cases
 - `testObjectAndArrayTypes` (line 23)
@@ -904,20 +908,21 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testMetaOptionsCustomRootChecksumsAndIndentation` (line 54)
 - `testNamedNestedStructureAndRealFloatValues` (line 67)
 - `testStructureMetadataFallbackForNonScalarMetaOption` (line 73)
-- `testNestedArrayAndObjectTypeDetection` (line 79)
-- `testDateAndBinaryLookingStringsGetTheirSchemaTypes` (line 85)
-- `testIsoDatesAndTimesAreTypedAsDateTime` (line 93): 6 data-provider cases
-- `testOtherTextIsAStringEvenWhenStrtotimeParsesIt` (line 102): 9 data-provider cases
-- `testSingleLettersInAListAreStrings` (line 112)
-- `testOnlyWholeBytesOfHexDigitsAreTypedAsHexBinary` (line 119): 7 data-provider cases
-- `testArrayTypeDetectionInspectsTheFirstTenKeys` (line 127)
-- `testDumpEnabledEmptyAndNumericStringObjectKeys` (line 136)
-- `testResourceFallbackWithAndWithoutDumpRaisesNoWarnings` (line 143)
-- `testLegacyIndexAndScalarTypeDecoding` (line 157)
-- `testInstanceAndCompatibilityAlias` (line 163)
-- `testRoundTripsValuesWithExplicitMetadata` (line 171): 18 data-provider cases
-- `testAssocDecodingConvertsObjectsWithoutChangingScalarTypes` (line 187)
-- `testLegacyXmlWithoutNewMetadataCanStillBeRead` (line 193)
+- `testStructureMetadataUsesTheConfiguredRootChildIndentation` (line 79)
+- `testNestedArrayAndObjectTypeDetection` (line 87)
+- `testDateAndBinaryLookingStringsGetTheirSchemaTypes` (line 93)
+- `testIsoDatesAndTimesAreTypedAsDateTime` (line 101): 6 data-provider cases
+- `testOtherTextIsAStringEvenWhenStrtotimeParsesIt` (line 110): 9 data-provider cases
+- `testSingleLettersInAListAreStrings` (line 120)
+- `testOnlyWholeBytesOfHexDigitsAreTypedAsHexBinary` (line 127): 7 data-provider cases
+- `testArrayTypeDetectionInspectsTheFirstTenKeys` (line 135)
+- `testDumpEnabledEmptyAndNumericStringObjectKeys` (line 144)
+- `testResourceFallbackWithAndWithoutDumpRaisesNoWarnings` (line 151)
+- `testLegacyIndexAndScalarTypeDecoding` (line 165)
+- `testInstanceAndCompatibilityAlias` (line 171)
+- `testRoundTripsValuesWithExplicitMetadata` (line 179): 18 data-provider cases
+- `testAssocDecodingConvertsObjectsWithoutChangingScalarTypes` (line 195)
+- `testLegacyXmlWithoutNewMetadataCanStillBeRead` (line 201)
 
 ### `tests/Unit/Data/ErrorDetailsTest.php` (6)
 
