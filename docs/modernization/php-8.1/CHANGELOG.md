@@ -308,3 +308,15 @@ reports no security advisories; annotations abandonment remains visible.
 A strict offline probe using the refreshed graph also loads all six SDK
 sensitive-field configuration tags, exercising its annotation-based JSON
 metadata instead of relying only on wrapper test doubles.
+
+## MOD-391 — Refresh AMQP's compatible crypto dependencies (2026-11-29)
+
+Keep php-amqplib at its newest PHP 8.1-compatible release, 3.7.5, and
+upgrade its supported phpseclib dependency from 3.0.59 to 4.0.4. Remove
+the obsolete random_compat package; set the isolated test requirement to
+^3.7.5. No new mandatory framework dependency or source API change.
+
+All 1,772 tests, including live RabbitMQ integration, pass with 8,530
+assertions and no errors/failures/skips. Reports finish; configured coverage
+remains 100% (332 classes, 1,108 methods, 8,906 lines). The runtime lock's
+package versions now exactly match a fresh newest-compatible PHP 8.1 graph.

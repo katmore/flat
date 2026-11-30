@@ -133,3 +133,10 @@ and Symfony YAML 6.4.51. The old doctrine/deprecations package is removed.
 JMS Serializer 3.32.9, Metadata 2.9.0 and annotations 2.0.2 are already the
 newest eligible versions. The YAML vulnerable-version conflicts remain.
 This also aligns the shared Instantiator API before the PHPUnit 10 upgrade.
+
+## AMQP dependency graph
+
+MOD-391 keeps the latest PHP 8.1-compatible php-amqplib, 3.7.5, and upgrades
+its compatible phpseclib dependency to 4.0.4. The obsolete random_compat
+package is removed. The test manifest starts at ^3.7.5; this does not add
+a new mandatory AMQP package to the framework's root manifest.
