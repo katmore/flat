@@ -75,8 +75,9 @@ separate command with privately supplied sandbox credentials.
 
 ## Inherited project follow-ups
 
-- flat-webapp has no php-8.1 branch yet; its agent instructions still name
-  php-8.0. The application is not advanced by this framework migration.
+- flat-webapp now has a php-8.1 branch at its PHP 8.0 baseline; its instructions
+  still name php-8.0. The [current static scan](../notes/CONSUMER-CHECK.md) finds
+  no call-site changes for either collection proposal. Runtime integration is pending.
 - Sample-app release-lock update and real HTTP integration on its matching PHP
   runtime remain outstanding. Do not claim the prior static scan proves them.
 - Private-consumer compatibility checks still require the owner's environment.
@@ -84,5 +85,5 @@ separate command with privately supplied sandbox credentials.
 - Optional cleanup: untouched source headers still name older PHP versions.
 - The maintainer handles phase completion, versioning, releases and master.
 
-Work and push only on php-8.1. Next change: MOD-375. Next defect/question:
+Work and push only on php-8.1. Next change: MOD-376. Next defect/question:
 KD-142 and Q72. Record consumer-visible changes in [consumer impact](CONSUMER-IMPACT.md).

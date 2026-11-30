@@ -31,10 +31,9 @@ Fixed in MOD-374; [verification record](../history/DIAGNOSTIC-HARNESS.md).
 
 ## KD-136 — Positional property mapping order (R4; category A)
 
-The data constructor derives argument order from an object cast; inherited
-private state precedes data fields on PHP 8.1. Preserve data-field declaration
-order independently of object storage, including inherited fields and defaults.
-Verify the validation-factory pair failures share this cause.
+Fixed in MOD-375. Positional defaults now preserve PHP 8.0 declaration order
+independently of PHP 8.1 object storage. Multi-level and overridden fields,
+non-public slots, static fields and uninitialized fields are covered.
 
 ## KD-137 — Reflection access (R4; compatibility work)
 

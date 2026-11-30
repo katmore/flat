@@ -45,3 +45,21 @@ The new review's remaining findings are in the current work list, including its
 previously missing test doubles, silent behavior changes and adapter decision.
 The owner authorized continuing implementation beyond the review; AGENTS.md
 records that explicit step authorization and keeps later steps gated.
+
+## MOD-375 — Preserve positional data mapping across PHP versions (2026-11-29)
+
+Fix R4/KD-136 in source before the runtime step. Constructor defaults are ordered
+by child-to-parent declarations, retaining the PHP 8.0 positions of overridden,
+non-public and inherited properties. Static/uninitialized properties remain
+absent and dynamic slots keep their existing placement. No public signature changes.
+
+The same strict PHP 8.1 probe maps five positional fields incorrectly before
+the fix and correctly afterwards. PHP 8.0 mapper/factory checks pass, followed
+by all 1,741 tests without errors/failures/skips and 100% configured coverage.
+The new inheritance regression is included in the regenerated inventory.
+Consumer impact records the preserved constructor behavior.
+
+A current scan of flat-webapp's newly existing php-8.1 branch at 6325d8b found
+no application Iterator guards/type hints or overrides of the affected template
+data/DOM methods. This corrects the earlier no-branch observation; runtime
+integration and private-consumer checks remain outstanding.

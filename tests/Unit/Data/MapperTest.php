@@ -21,6 +21,23 @@ class UnstringableFixture extends DataFixture implements \flat\data\not_stringab
 class EmptyStringFixture extends DataFixture implements \flat\data\stringify, \flat\data\stringify\empty_string {}
 class WebFixture extends DataFixture implements \flat\data\webview {}
 class OtherFieldsFixture extends \flat\data { public $alpha; }
+class PositionalParentFixture extends \flat\data
+{
+    private $internal = 'internal';
+    public $inherited = 'parent';
+    protected $guarded = 'guarded';
+    public $tail = 'tail';
+    public $overridden = 'parent';
+}
+class PositionalChildFixture extends PositionalParentFixture
+{
+    public $first = 'first';
+    public $overridden = 'child';
+    private $internalChild = 'internal child';
+    public $second = 'second';
+    public static $staticField = 'static';
+    public string $uninitialized;
+}
 class RulesFixture extends DataFixture implements \flat\data\rules\consumer
 {
     public $rules;
@@ -86,6 +103,15 @@ class MapperTest extends TestCase
         $this->assertSame('a', $b->first); $this->assertSame('b', $b->second);
         $this->assertSame(['first' => 42, 'second' => 'two', 'nil' => null], $a->get_as_assoc());
         $this->assertEquals((object) $a->get_as_assoc(), $a->get_as_stdClass());
+    }
+    public function testPositionalMappingKeepsPhp80DeclarationOrderAcrossInheritance()
+    {
+        $data = new PositionalChildFixture('a', 'b', 'ignored private', 'd', 'ignored parent private', 'f', 'ignored protected', 'h');
+        $this->assertSame(['a', 'b', 'd', 'f', 'h'], [$data->first, $data->overridden, $data->second, $data->inherited, $data->tail]);
+        $this->assertSame('static', PositionalChildFixture::$staticField);
+        $this->assertFalse((new \ReflectionProperty($data, 'uninitialized'))->isInitialized($data));
+        $defaults = new PositionalChildFixture('only first');
+        $this->assertSame(['only first', 'child', 'second', 'parent', 'tail'], [$defaults->first, $defaults->overridden, $defaults->second, $defaults->inherited, $defaults->tail]);
     }
     public function testFieldInspectionAndCallbacks()
     {
