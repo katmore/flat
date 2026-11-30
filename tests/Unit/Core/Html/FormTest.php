@@ -4,6 +4,27 @@ use PHPUnit\Framework\TestCase;
 use flat\core\html\encode\form;
 class FormTest extends TestCase
 {
+    public function testNullFieldsRenderAsEmptyTextAndTextarea()
+    {
+        $text = form::keyval_to_input(null, null);
+        $this->assertStringContainsString('name="" type="text" value=""', $text);
+        $this->assertStringContainsString('<textarea name=""></textarea>', form::keyval_to_input(null, null, 'textarea'));
+        $this->assertStringContainsString('name="empty" type="text" value=""', form::serialize(['nested'=>['empty'=>null]]));
+    }
+    public function testEveryFormContextEscapesMarkupQuotesAndInvalidUtf8()
+    {
+        $input = "--><script>alert(\"'\")</script>\xc3(";
+        $escaped = '--&gt;&lt;script&gt;alert(&quot;&#039;&quot;)&lt;/script&gt;' . "\xef\xbf\xbd(";
+        foreach (['text', 'textarea'] as $type) {
+            $html = form::data_to_form([$input=>$input], [$input=>$type]);
+            $this->assertStringNotContainsString('<script>', $html);
+            $this->assertStringNotContainsString("\xc3(", $html);
+            $this->assertStringContainsString('name="'.$escaped.'"', $html);
+            $this->assertStringContainsString('input-label">'.$escaped.'</div>', $html);
+            $this->assertStringContainsString($type === 'text' ? 'value="'.$escaped.'"' : '>'.$escaped.'</textarea>', $html);
+            $this->assertSame(3, substr_count($html, '-->'), 'Only the three form comments may close.');
+        }
+    }
     public function testTextAndTextareaInputsEscapeNamesAndValues()
     {
         $html = form::keyval_to_input('field"name','<value>&');

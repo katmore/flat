@@ -45,7 +45,9 @@ class form implements \flat\core\serializer {
    
    public static function keyval_to_input($key,$val,$type=NULL) {
       if (empty($type) || !is_string($type)) $type = "text";
-      $label = $key;
+      $key = $key ?? '';
+      $val = $val ?? '';
+      $label = htmlentities($key, ENT_QUOTES | ENT_SUBSTITUTE);
       $class_name = preg_replace("/[^a-zA-Z]/", "", $key);
       $input_class = "flat-html-encode-form-input flat-html-encode-form-input-$type flat-html-encode-form-input-name-$class_name";
       $label_class = "flat-html-encode-form-input-label";
@@ -54,7 +56,7 @@ class form implements \flat\core\serializer {
          ?>
 <div class="<?=$input_class?>">
    <div class="<?=$label_class?>"><?=$label?></div>
-   <input name="<?=htmlentities($key)?>" type="text" value="<?=htmlentities($val)?>">
+   <input name="<?=htmlentities($key, ENT_QUOTES | ENT_SUBSTITUTE)?>" type="text" value="<?=htmlentities($val, ENT_QUOTES | ENT_SUBSTITUTE)?>">
 </div>
          <?php
          return trim(ob_get_clean());
@@ -64,7 +66,7 @@ class form implements \flat\core\serializer {
          ?>
 <div class="<?=$input_class?>">
    <div class="<?=$label_class?>"><?=$label?></div>
-   <textarea name="<?=htmlentities($key)?>"><?=htmlentities($val)?></textarea>
+   <textarea name="<?=htmlentities($key, ENT_QUOTES | ENT_SUBSTITUTE)?>"><?=htmlentities($val, ENT_QUOTES | ENT_SUBSTITUTE)?></textarea>
 </div>
          <?php
          return trim(ob_get_clean());
@@ -77,7 +79,7 @@ class form implements \flat\core\serializer {
       $form .= "<!--data\n";
       ob_start();
       var_dump($data);
-      $form .= ob_get_clean();
+      $form .= htmlentities(ob_get_clean(), ENT_QUOTES | ENT_SUBSTITUTE);
       $form .= "-->";
       //if (is_object($type_map)) $type_map = (array) $type_map;
       if (is_object($data) || is_array($data)) {

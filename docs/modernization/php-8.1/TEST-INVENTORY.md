@@ -6,7 +6,7 @@ Regenerate with `bin/test inventory [KNOWN-DEFECTS.md] > TEST-INVENTORY.md` (or
 PHPUnit's `--list-tests-xml` and converts it with
 `tests/tools/inventory.php`.
 
-- 947 test methods in 112 files, running 1759 test cases.
+- 953 test methods in 112 files, running 1765 test cases.
 - 150 methods use a data provider (one case per data set).
 - 0 methods still assert defective behavior (`@group known-defect`); KD IDs are from `docs/modernization/php-8.1/active/KNOWN-DEFECTS.md`.
 - Each entry is a test method with its line in the file; the method name is the test's claim.
@@ -86,38 +86,39 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testFormattingUsesTheCodeClassMetadata` (line 46)
 - `testUnknownCodeNumberFormatsAsAnEmptyString` (line 61)
 
-### `tests/Unit/Asset/AssetTest.php` (30)
+### `tests/Unit/Asset/AssetTest.php` (31)
 
-- `testSocialProfileAssetsResolveUserBasesAndIgnoreResources` (line 71)
-- `testUrlsResourcesHashesAndInvocation` (line 85)
-- `testExplicitHashesAndInlineScriptSource` (line 105)
-- `testFilesystemPathsExistenceAndDataUris` (line 120)
-- `testAbsoluteSystemPathsAreCanonicalized` (line 131)
-- `testAHtmlCallbackAloneIsRegisteredAsOutput` (line 139)
-- `testFilesystemPathFailures` (line 145): 5 data-provider cases
-- `testLinkedTagsFileContentsAndDeprecatedAliases` (line 161)
-- `testInvalidFileContentTypeIsRejected` (line 174)
-- `testDirectoryFlagsRequireDirectoriesAndAcceptRealDirectories` (line 181)
-- `testOverriddenSystemPathsAndReadFailuresRemainGuarded` (line 190): 2 data-provider cases
-- `testAFileThatPassesTheChecksButCannotBeOpenedFailsClearly` (line 198)
-- `testExplicitCssContentAndExtensionFallbackTags` (line 217)
-- `testHtmlSpecialAcceptsImplicitPositionAndSingleItemsWithoutExecutingCycles` (line 222)
-- `testUnsupportedContentRequestsFailClearly` (line 234)
-- `testExplicitOutputAssetsResourcesAndCallbacksAreRegistered` (line 244)
-- `testRegistrationsDeduplicateAndRespectResourceAndPositionFilters` (line 254)
-- `testInvalidRegistrationPositionFails` (line 270): 2 data-provider cases
-- `testDependenciesRunBeforeParentsAndAreOnlyEmittedOnce` (line 276)
-- `testHtmlCallbacksAndArraysAreRegistered` (line 289)
-- `testMultipleHtmlItemsPrintInOrderWithoutASelfDependency` (line 300)
-- `testRegisteringOutputForAnExistingAssetKeepsTheFirstWithoutASelfDependency` (line 307)
-- `testOutputAssetsGetAnOutputHashUnlessTheCallerChoosesOne` (line 315)
-- `testDependencyGroupsWithoutUsableNestedDependenciesRegisterOnlyThemselves` (line 325)
-- `testDependsTakesAnyNumberOfDependencies` (line 332)
-- `testFileAssetHasNoInlineSourceToPrint` (line 341)
-- `testInlineSourcePrintsWithoutAFilePath` (line 346)
-- `testBuiltinDependenciesAreRegisteredOncePerAssetClass` (line 351)
-- `testResolvedHandlerCanRewriteResources` (line 357)
-- `testStringConversionReportsUrlFailureAsNotice` (line 364)
+- `testAssetTagsEncodeQuotesAndReplaceInvalidUtf8` (line 72)
+- `testSocialProfileAssetsResolveUserBasesAndIgnoreResources` (line 81)
+- `testUrlsResourcesHashesAndInvocation` (line 95)
+- `testExplicitHashesAndInlineScriptSource` (line 115)
+- `testFilesystemPathsExistenceAndDataUris` (line 130)
+- `testAbsoluteSystemPathsAreCanonicalized` (line 141)
+- `testAHtmlCallbackAloneIsRegisteredAsOutput` (line 149)
+- `testFilesystemPathFailures` (line 155): 5 data-provider cases
+- `testLinkedTagsFileContentsAndDeprecatedAliases` (line 171)
+- `testInvalidFileContentTypeIsRejected` (line 184)
+- `testDirectoryFlagsRequireDirectoriesAndAcceptRealDirectories` (line 191)
+- `testOverriddenSystemPathsAndReadFailuresRemainGuarded` (line 200): 2 data-provider cases
+- `testAFileThatPassesTheChecksButCannotBeOpenedFailsClearly` (line 208)
+- `testExplicitCssContentAndExtensionFallbackTags` (line 227)
+- `testHtmlSpecialAcceptsImplicitPositionAndSingleItemsWithoutExecutingCycles` (line 232)
+- `testUnsupportedContentRequestsFailClearly` (line 244)
+- `testExplicitOutputAssetsResourcesAndCallbacksAreRegistered` (line 254)
+- `testRegistrationsDeduplicateAndRespectResourceAndPositionFilters` (line 264)
+- `testInvalidRegistrationPositionFails` (line 280): 2 data-provider cases
+- `testDependenciesRunBeforeParentsAndAreOnlyEmittedOnce` (line 286)
+- `testHtmlCallbacksAndArraysAreRegistered` (line 299)
+- `testMultipleHtmlItemsPrintInOrderWithoutASelfDependency` (line 310)
+- `testRegisteringOutputForAnExistingAssetKeepsTheFirstWithoutASelfDependency` (line 317)
+- `testOutputAssetsGetAnOutputHashUnlessTheCallerChoosesOne` (line 325)
+- `testDependencyGroupsWithoutUsableNestedDependenciesRegisterOnlyThemselves` (line 335)
+- `testDependsTakesAnyNumberOfDependencies` (line 342)
+- `testFileAssetHasNoInlineSourceToPrint` (line 351)
+- `testInlineSourcePrintsWithoutAFilePath` (line 356)
+- `testBuiltinDependenciesAreRegisteredOncePerAssetClass` (line 361)
+- `testResolvedHandlerCanRewriteResources` (line 367)
+- `testStringConversionReportsUrlFailureAsNotice` (line 374)
 
 ### `tests/Unit/Asset/CascadeTest.php` (4)
 
@@ -524,12 +525,14 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testResourcesUseDumpAndUnknownType` (line 52)
 - `testUnserializationIsExplicitlyNotReady` (line 60)
 
-### `tests/Unit/Core/Html/FormTest.php` (4)
+### `tests/Unit/Core/Html/FormTest.php` (6)
 
-- `testTextAndTextareaInputsEscapeNamesAndValues` (line 7)
-- `testNestedFormsApplyNestedTypeMaps` (line 18)
-- `testSerializeReturnsTheConstructedForm` (line 27)
-- `testDecodeExplicitlyReportsFeatureNotReady` (line 33)
+- `testNullFieldsRenderAsEmptyTextAndTextarea` (line 7)
+- `testEveryFormContextEscapesMarkupQuotesAndInvalidUtf8` (line 14)
+- `testTextAndTextareaInputsEscapeNamesAndValues` (line 28)
+- `testNestedFormsApplyNestedTypeMaps` (line 39)
+- `testSerializeReturnsTheConstructedForm` (line 48)
+- `testDecodeExplicitlyReportsFeatureNotReady` (line 54)
 
 ### `tests/Unit/Core/LegacyErrorMessagesTest.php` (20)
 
@@ -741,7 +744,7 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testInvalidPidUsesTheLegacyCompatibleParameterException` (line 50)
 - `testTheParameterExceptionAutoloadsInAFreshRuntime` (line 54)
 
-### `tests/Unit/Core/Template/ControllerTest.php` (19)
+### `tests/Unit/Core/Template/ControllerTest.php` (20)
 
 - `testNonStringFlagsDoNotSilenceMissingDesigns` (line 85)
 - `testNonStringFlagsDoNotTransformTemplateOutput` (line 97)
@@ -759,9 +762,10 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testInvalidDesignsAreRejected` (line 245): 4 data-provider cases
 - `testDesignBasesPrefixesAndSeparators` (line 251)
 - `testFormattingFlagsReplacementsAndOutput` (line 259)
-- `testLoggerWritesDesignKindAndNormalizedName` (line 268)
-- `testConstructorAndPreparedInterfacesControlDisplayTiming` (line 279)
-- `testDefaultDisplayCallbackDelegatesToTemplateRendering` (line 298)
+- `testHtmlFormattingEncodesQuotesAndReplacesInvalidUtf8` (line 268)
+- `testLoggerWritesDesignKindAndNormalizedName` (line 273)
+- `testConstructorAndPreparedInterfacesControlDisplayTiming` (line 284)
+- `testDefaultDisplayCallbackDelegatesToTemplateRendering` (line 303)
 
 ### `tests/Unit/Core/Template/ValidateControllerTest.php` (3)
 
@@ -985,15 +989,17 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testInternationalNumbersGetTheirCountryCode` (line 47): 41 data-provider cases
 - `testInternationalDialingPrefixAndExistingFormattedMetadata` (line 68)
 
-### `tests/Unit/Data/ScalarTest.php` (7)
+### `tests/Unit/Data/ScalarTest.php` (9)
 
 - `testScalarValuesAndType` (line 9): 4 data-provider cases
 - `testNestedScalarAndUnserialization` (line 17)
 - `testArrayAndRuleInputForms` (line 25)
 - `testEmptyInputsUseFallbackAndUnsupportedInputsRemainNull` (line 32)
 - `testPlainDisplay` (line 40)
-- `testNonStringEncodingOptionsDoNotEnableHtmlOrComments` (line 45)
-- `testHtmlAndCommentDisplay` (line 50)
+- `testDefaultAndNullEncodingDisplayPlainText` (line 45)
+- `testHtmlDisplayEncodesQuotesAndReplacesInvalidUtf8` (line 51)
+- `testNonStringEncodingOptionsDoNotEnableHtmlOrComments` (line 57)
+- `testHtmlAndCommentDisplay` (line 62)
 
 ### `tests/Unit/Data/TypedTest.php` (6)
 

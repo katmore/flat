@@ -157,3 +157,16 @@ The old PHP 8.0 inheritance/visibility probe is the oracle; PHP 8.1 assigns the
 wrong fields before the fix and exactly matches it afterwards. Mapper/factory
 checks pass on both runtimes. Regressions cover inherited fields, private scope,
 anonymous classes and custom native iteration. Inventory regenerated.
+
+## MOD-382 — Repair rendering and adopt PHP 8.1 entity flags (2026-11-29)
+
+Fix KD-139/144/145 before the runtime step. Scalar display accepts its omitted
+or null option list. Form fields normalize null keys/values, escape labels,
+and encode debug dumps so supplied comment closers cannot introduce markup.
+Default-dependent scalar, form, asset and template rendering explicitly uses
+ENT_QUOTES | ENT_SUBSTITUTE, adopting PHP 8.1 escaping within the approved v2
+scope. Sites that already declare another policy remain unchanged.
+
+All 81 relevant cases pass on PHP 8.0 and PHP 8.1, including null fields,
+apostrophes, double quotes, malformed UTF-8 and hostile labels/debug comments.
+The inventory is regenerated and consumer impact records the output changes.

@@ -79,5 +79,17 @@ fresh consumer-resolution check.
 - Search positional params_to_properties calls on inherited mapper classes.
   No call-site change is required; this prevents assigning values to wrong fields.
 
+## MOD-382 — Safe forms and explicit PHP 8.1 HTML escaping
+
+- Scalar display() with omitted/null options now prints plain content rather
+  than throwing TypeError. HTML display of an unset value prints an empty string.
+- Null form keys/values render empty. Labels and debug dumps escape supplied
+  markup; values can no longer close a debug comment and insert page markup.
+- Default-dependent scalar/form/asset/template HTML encoding now escapes both
+  quote kinds and substitutes malformed UTF-8, matching PHP 8.1. Apostrophes
+  become &#039;; invalid bytes become the replacement character.
+- Search display(), form serialization, asset tags and template htmlescape
+  output assertions or signatures based on their exact rendered bytes.
+
 Prior consumer migrations remain in the
 [PHP 8.0 ledger](../../php-8.0/history/CONSUMER-IMPACT.md).

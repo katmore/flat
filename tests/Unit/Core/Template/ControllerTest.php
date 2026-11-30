@@ -265,6 +265,11 @@ class ControllerTest extends TestCase
         $this->assertSame("<b>safe</b>\n", tmpl::format($object, ['silent_fail','no_display'], ['data'=>['title'=>'safe']]));
         $this->assertSame('', TemplateController::format('missing', ['silent_fail','no_display']));
     }
+    public function testHtmlFormattingEncodesQuotesAndReplacesInvalidUtf8()
+    {
+        $this->assertSame('&lt;b&gt;&quot;&#039;' . "\xef\xbf\xbd(&lt;/b&gt;\n",
+            tmpl::format(new OutputDesign, ['no_display', 'htmlescape'], ['data'=>['title'=>"\"'\xc3("]]));
+    }
     public function testLoggerWritesDesignKindAndNormalizedName()
     {
         $path = $this->root.'/design.log';

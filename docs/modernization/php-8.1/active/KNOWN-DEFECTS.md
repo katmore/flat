@@ -35,9 +35,9 @@ cover both settings before adjusting existing assertions.
 
 ## KD-139 — Default HTML entity flags (R4; category B, Q70)
 
-PHP 8.1 defaults encode apostrophes and substitute invalid UTF-8. Recommendation:
-explicit ENT_COMPAT at flat's default-dependent sites preserves PHP 8.0 output.
-Cover apostrophes, double quotes and malformed UTF-8 before the runtime step.
+Fixed in MOD-382 within the approved v2 scope: default-dependent rendering
+sites explicitly adopt PHP 8.1 ENT_QUOTES | ENT_SUBSTITUTE. Apostrophes, double
+quotes, malformed UTF-8 and null inputs are covered on both runtimes.
 
 ## KD-140 — MongoId Serializable deprecation (R5; category B, Q71)
 
@@ -71,13 +71,13 @@ consumer-provided iterators retain the PHP 8.0 contract.
 
 ## KD-144 — Scalar display's optional encoding (category A)
 
-display() passes its default null to in_array and throws even on PHP 8.0.
-Normalize omitted/null encoding to an empty list and cover default display.
+Fixed in MOD-382: omitted/null encoding means no encoding, matching an empty
+option list. Regressions cover both calls and HTML display of an unset value.
 
 ## KD-145 — Form rendering diagnostics and unsafe markup (category A)
 
-Null field values reach htmlentities and deprecate on PHP 8.1. Field labels and
-debug comments also interpolate raw input, allowing markup outside the intended
-form elements. Normalize null and escape each rendering context, with regressions.
+Fixed in MOD-382: null keys/values render as empty strings. Labels, attributes,
+textarea content and debug comments escape supplied markup, quotes and invalid
+UTF-8. A comment-closure regression prevents input escaping into page markup.
 
 Next identifiers: KD-146 and Q73.

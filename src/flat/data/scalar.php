@@ -45,8 +45,9 @@ class scalar extends \flat\data implements \flat\core\serializer {
       return gettype($this->value);
    }
    public function display(array $encoding=NULL) {
+      $encoding = $encoding ?? [];
       $value = $this->value;
-      if (in_array('html',$encoding,true)) $value = htmlentities($value);
+      if (in_array('html',$encoding,true)) $value = htmlentities($value ?? '', ENT_QUOTES | ENT_SUBSTITUTE);
       if (in_array('html_comment',$encoding,true)) echo "<!-- begin display ".get_called_class();
       echo $value;
       if (in_array('html_comment',$encoding,true)) echo " end display -->\n";

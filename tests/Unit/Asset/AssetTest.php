@@ -35,6 +35,7 @@ class BuiltinAsset extends LocalAsset
 }
 class UnknownTypeAsset extends LocalAsset { public function get_resource_type(): int { return asset::RESOURCE_UNKNOWN; } }
 class BrokenUrlAsset extends asset { public function get_url() { throw new \RuntimeException('broken url'); } }
+class EscapingUrlAsset extends asset { public function get_url() { return "https://example.com/O'Reilly?quote=\"&bad=\xc3("; } }
 class FacebookProfileAsset extends \flat\asset\facebook { protected function _get_facebook_username() { return 'local-user'; } }
 class TwitterProfileAsset extends \flat\asset\twitter { protected function _get_twitter_username() { return 'local-user'; } }
 class AssetTest extends TestCase
@@ -68,6 +69,15 @@ class AssetTest extends TestCase
         rmdir($this->root);
     }
     private function output(callable $callback) { ob_start(); $callback(); return ob_get_clean(); }
+    public function testAssetTagsEncodeQuotesAndReplaceInvalidUtf8()
+    {
+        $url = 'https://example.com/O&#039;Reilly?quote=&quot;&amp;bad=' . "\xef\xbf\xbd(";
+        foreach (['app.js'=>'src', 'app.css'=>'href'] as $resource=>$attribute) {
+            $asset = new EscapingUrlAsset($resource);
+            $html = $this->output(function () use ($asset) { $asset->print_tag(); });
+            $this->assertStringContainsString($attribute.'="'.$url.'"', $html);
+        }
+    }
     public function testSocialProfileAssetsResolveUserBasesAndIgnoreResources()
     {
         $facebook = new FacebookProfileAsset('ignored'); $twitter = new TwitterProfileAsset('ignored');

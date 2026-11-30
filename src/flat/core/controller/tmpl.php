@@ -213,7 +213,7 @@ abstract class tmpl implements \flat\core\controller, \flat\core\resolver\prepar
          */
         if ($flags && in_array('nl2br', $flags, true)) $ob = nl2br($ob);
 
-        if ($flags && in_array('htmlescape', $flags, true)) $ob = htmlentities($ob);
+        if ($flags && in_array('htmlescape', $flags, true)) $ob = htmlentities($ob, ENT_QUOTES | ENT_SUBSTITUTE);
 
         if ($params && isset($params['replace']) && is_array($params['replace'])) {
             foreach ($params['replace'] as $find => $replace) {

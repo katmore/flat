@@ -1171,7 +1171,7 @@ class asset extends core\controller\asset implements core\app
     protected function print_js_script_tag(): void
     {
         echo "<!--js script asset tag: " . static::class . "-->\n";
-        echo '<script src="' . trim(htmlentities($this->get_url())) . '"></script>' . "\n";
+        echo '<script src="' . trim(htmlentities($this->get_url(), ENT_QUOTES | ENT_SUBSTITUTE)) . '"></script>' . "\n";
     }
 
     /**
@@ -1183,7 +1183,7 @@ class asset extends core\controller\asset implements core\app
     protected function print_css_link_tag(): void
     {
         echo "<!--css link asset tag: " . static::class . "-->\n";
-        echo '<link href="' . trim(htmlentities($this->get_url())) . '" rel="stylesheet">' . "\n";
+        echo '<link href="' . trim(htmlentities($this->get_url(), ENT_QUOTES | ENT_SUBSTITUTE)) . '" rel="stylesheet">' . "\n";
     }
 
     /**

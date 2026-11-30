@@ -42,6 +42,18 @@ class ScalarTest extends TestCase
         $this->expectOutputString('<text>');
         (new scalar('<text>'))->display([]);
     }
+    public function testDefaultAndNullEncodingDisplayPlainText()
+    {
+        $this->expectOutputString('<default><null>');
+        (new scalar('<default>'))->display();
+        (new scalar('<null>'))->display(null);
+    }
+    public function testHtmlDisplayEncodesQuotesAndReplacesInvalidUtf8()
+    {
+        $this->expectOutputString('&quot;&#039;&lt;&amp;' . "\xef\xbf\xbd(");
+        (new scalar("\"'<&\xc3("))->display(['html']);
+        (new scalar(new \stdClass))->display(['html']);
+    }
     public function testNonStringEncodingOptionsDoNotEnableHtmlOrComments()
     {
         $this->expectOutputString('<text>');
