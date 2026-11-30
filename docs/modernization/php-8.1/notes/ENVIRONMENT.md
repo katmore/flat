@@ -70,6 +70,7 @@ Stable tags and registry digests rechecked on 2026-11-29:
 | PHP SSH2 | 1.6.1 |
 | Node | 26.13.1 |
 | Alpine | 3.24.4 |
+| OpenSSH server | 10.3_p1-r2 |
 | MongoDB server | 9.0.8 |
 | WireMock | 3.13.2 |
 | S3Mock | 5.2.3 |

@@ -29,7 +29,7 @@ class data implements \ArrayAccess
         array_walk($mappableProperty, function (&$val, string $prop) {
             $val = $this->$prop;
         });
-        return array_merge($this->data, $mappableProperty);
+        return [...$this->data, ...$mappableProperty];
     }
 
     public function getAsObject(): \stdClass

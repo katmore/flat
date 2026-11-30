@@ -17,6 +17,7 @@ newly counted empty methods. Dependency refreshes and consumer integration remai
 
 - [Change log](CHANGELOG.md)
 - [Consumer impact](active/CONSUMER-IMPACT.md)
+- [Collection migration](notes/COLLECTION-MIGRATION.md)
 - [API changes](notes/API-COMPARISON.md)
 - [Dependency audits](notes/DEPENDENCY-ALERTS.md)
 - [Mutation triage](history/MUTATION-TRIAGE.md)

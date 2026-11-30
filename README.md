@@ -2,6 +2,10 @@
 
 **An experimental framework for php**
 
+The `php-8.1` branch prepares **v2.81.0** and requires PHP 8.1. Consumers and
+fork maintainers should review the [migration ledger](docs/modernization/php-8.1/active/CONSUMER-IMPACT.md)
+and [collection examples](docs/modernization/php-8.1/notes/COLLECTION-MIGRATION.md) before updating.
+
 It was created to allow a project to be organized in a hierarchical manner similar to a REST service.
 
 Architecturally, it facilitates a broad swathe of design patterns using a client-server process flow.

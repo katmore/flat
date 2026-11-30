@@ -12,7 +12,7 @@ AWS SDK 3.401.5, MongoDB library 1.21.6 and driver 1.21.15 are selected.
 All four advisory exceptions are removed; the new resolution checker requires
 fresh default consumer/runtime graphs and advisory-free lock audits.
 Runtime dependencies and PHPUnit 10.5.67 are validated. Finish RabbitMQ
-index refresh, syntax assessment and the final verification. The updated
+index refresh and the final verification. The updated
 [coverage measurement](../notes/TEST-COVERAGE.md) exposes five empty legacy
 methods; all previously measured methods remain covered.
 

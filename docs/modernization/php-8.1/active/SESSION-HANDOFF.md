@@ -22,13 +22,12 @@ The [review](../history/ADVERSARIAL-REVIEW.md) and
 - Audit both committed locks again and rerun default consumer/runtime resolution.
   Annotations abandonment stays visible; GitHub alert reads return HTTP 403.
 
-## PHP 8.1 syntax
+## Final verification
 
-After runtime and dependency checks pass, assess first-class callables and
-readonly internal state for concrete simplifications. Prove initialization and
-callback behavior before changing them. Keep syntax work in separate commits
-with an unchanged API comparison; introducing public enums, intersection types
-or readonly properties requires a consumer-compatibility decision first.
+The native syntax assessment uses PHP 8.1 string-key array unpacking in
+template export with unchanged output/API metadata. The new collection
+guide and root v2 notice are verified. Refresh RabbitMQ's index, then finish
+the complete suite and final documentation/archive check.
 
 ## Verification and exit
 
@@ -60,5 +59,5 @@ separate command with privately supplied sandbox credentials.
 - Optional cleanup: untouched source headers still name older PHP versions.
 - The maintainer handles phase completion, versioning, releases and master.
 
-Work and push only on php-8.1. Next change: MOD-393. Next defect/question:
+Work and push only on php-8.1. Next change: MOD-394. Next defect/question:
 KD-147 and Q73. Record consumer-visible changes in [consumer impact](CONSUMER-IMPACT.md).

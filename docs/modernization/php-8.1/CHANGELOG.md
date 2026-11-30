@@ -349,3 +349,23 @@ Inventory regenerated to 961 methods, 112 files and 1,783 cases.
 The JavaScript bridge now autoloads its fixture class and calls the converted
 static providers directly, avoiding construction of a PHPUnit test object.
 All 45 original/minified programs preserve their JavaScript results.
+
+## MOD-393 — Use PHP 8.1 array unpacking and document collection migration (2026-11-29)
+
+Use string-key array unpacking in template data export, retaining the same
+merge precedence and numeric-key behaviour. The existing 35 template cases
+pass with 120 assertions. All 602 API entries load and match the reviewed
+PHP 8.1 snapshot byte-for-byte; there is no additional API metadata change.
+
+Add a root README v2.81.0 notice and a complete collection example using a
+native Iterator parameter and the standard IteratorAggregate hook. Execute
+the documented v2 example through the real autoloader: first/Alpha and
+second/Beta are printed as expected. The guide covers the v1 call-site
+difference, ordinary/nested iteration, direct cursor results and subclasses.
+
+The final JavaScript check passes all 45 programs. Fresh consumer/runtime
+resolution and both lock audits have no security advisories or exceptions;
+required annotations abandonment stays visible. All 745 source/test PHP
+files pass syntax checks. The OpenSSH fixture's installed 10.3_p1-r2 package
+matches the current Alpine repository index. RabbitMQ index validation and
+the final whole-suite run follow separately.
