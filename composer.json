@@ -19,7 +19,7 @@
        "GPL-3.0-or-later"
     ],
     "require": {
-        "php" : ">=8.0.0",
+        "php" : ">=8.1.0",
         "mongodb/mongodb": "^1.0.0",
         "alcaeus/mongo-php-adapter": "^1.0",
         "authorizenet/authorizenet": "^1.9",

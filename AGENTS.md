@@ -30,10 +30,6 @@ are: do not "fix", copy or extend them.
 
 - `src/flat/asset.php`, absolute system path: notices and warnings are masked around
   `realpath()` (approved 2026-11-20; original code of 2019).
-- `tests/Unit/Cloud/AwsConfigTest.php` and `tests/Unit/Cloud/S3MultipartTest.php`: the AWS SDK's
-  PHP deprecation notice (`E_USER_DEPRECATED`, emitted for PHP below 8.1) is switched off with
-  `AWS_SUPPRESS_PHP_DEPRECATION_WARNING` (approved 2026-11-21). It cannot be fixed before the
-  php-8.1 phase, which must remove it.
 - `tests/Support/LegacyAuthorizeSdk.php`: the Authorize.Net SDK's `E_USER_DEPRECATED` notice,
   raised from its `lib/deprecated/` files when a legacy class loads, is discarded (approved
   2026-11-21). It stays until flat's Authorize.Net wrappers are removed (v2.X).
@@ -95,8 +91,7 @@ The framework is being modernized one PHP version at a time. Read
 complete; their records remain in the corresponding phase folders.
 The current phase is PHP 8.1 implementation (owner authorized continuing beyond
 the review on 2026-11-29). Start with `docs/modernization/php-8.1/README.md` and
-its active handoff. The executable harness still uses PHP 8.0.30 until the
-runtime migration is implemented.
+its active handoff. The executable harness uses PHP 8.1.34.
 
 ## Reproducibility
 
@@ -113,7 +108,7 @@ repository broke this, and had to be replaced.)
   private container names to executable tooling; accept generic explicit inputs.
 - Run PHP, Composer, unit tests and their external services through Docker.
   Do not depend on host PHP or an agent-private virtual environment.
-- `bin/test` holds the test logic and runs natively where PHP 8.0 and PHPUnit are
+- `bin/test` holds the test logic and runs natively where PHP 8.1 and PHPUnit are
   installed; `docker/bin/test` runs that same script in the repository's
   container and only manages Docker. Agents run tests with `docker/bin/test`.
 - Placement: `bin/` holds scripts that run natively on the host given the tools.

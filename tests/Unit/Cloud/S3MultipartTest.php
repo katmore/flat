@@ -21,25 +21,14 @@ class S3MultipartTest extends TestCase
 {
     private $mock;
     private $files = [];
-    private $deprecationSetting;
     protected function setUp(): void
     {
-        $this->deprecationSetting = getenv('AWS_SUPPRESS_PHP_DEPRECATION_WARNING');
-        /*
-         * APPROVED EXCEPTION to prime directive 2 (AGENTS.md, "Approved exceptions"; approved
-         * 2026-11-21). The locked AWS SDK emits an E_USER_DEPRECATED notice whenever a client is
-         * built on a PHP version below 8.1. That cause cannot be fixed before the php-8.1 phase,
-         * so this test switches the notice off with the SDK's own variable. Remove it in the
-         * php-8.1 phase. Do not copy this pattern.
-         */
-        putenv('AWS_SUPPRESS_PHP_DEPRECATION_WARNING=true');
         $this->mock = new \flat\test\Support\S3Mock;
     }
     protected function tearDown(): void
     {
         $this->mock->close();
         foreach ($this->files as $file) { if (is_file($file)) { chmod($file,0600); unlink($file); } }
-        putenv($this->deprecationSetting === false ? 'AWS_SUPPRESS_PHP_DEPRECATION_WARNING' : 'AWS_SUPPRESS_PHP_DEPRECATION_WARNING='.$this->deprecationSetting);
     }
     private function file($contents)
     {

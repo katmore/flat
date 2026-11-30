@@ -1,3 +1,7 @@
+> Archived at MOD-383 after the PHP 8.1 runtime suite passed.
+> Current work: [work list](../active/KNOWN-DEFECTS.md) and
+> [handoff](../active/SESSION-HANDOFF.md). Original findings and resolved details follow.
+
 # Adversarial review
 
 Independent review of php-8.1 at c69adab (MOD-373, 2026-11-30). The handoff was

@@ -1,6 +1,6 @@
 # Consumer impact
 
-The package minimum and test harness remain PHP 8.0 until the runtime step.
+The package minimum is PHP 8.1; the test harness runs PHP 8.1.34.
 
 ## MOD-375 — Preserve positional data construction on PHP 8.1
 
@@ -90,6 +90,17 @@ fresh consumer-resolution check.
   become &#039;; invalid bytes become the replacement character.
 - Search display(), form serialization, asset tags and template htmlescape
   output assertions or signatures based on their exact rendered bytes.
+
+## MOD-383 — PHP 8.1 runtime and native PDO numbers
+
+- Composer now requires PHP >=8.1.0. Test images, locks and the runtime guard
+  agree on PHP 8.1.34. Consumers must update their PHP runtime/platform pins.
+- PDO SQLite/MySQL numeric result columns follow the PHP 8.1 native policy:
+  integers/floats are numbers; text and null retain their types. No implicit
+  stringification is added by flat. Explicit ATTR_STRINGIFY_FETCHES=true
+  remains available through connection options and is covered by real SQLite.
+- Search strict comparisons with numeric strings, JSON encodings of result
+  rows, and connection options. Bound input types are not changed by this step.
 
 Prior consumer migrations remain in the
 [PHP 8.0 ledger](../../php-8.0/history/CONSUMER-IMPACT.md).

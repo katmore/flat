@@ -48,14 +48,14 @@ class StatementTest extends TestCase
         $this->assertStringContainsString('i.name DESC', $this->pdo->last->queryString);
         $this->assertStringContainsString('LIMIT :skip,:limit', $this->pdo->last->queryString);
         $this->pdo->last->execute();
-        $this->assertSame([['i_identifier'=>'1','i_name'=>'one']], $this->pdo->last->fetchAll(\PDO::FETCH_ASSOC));
+        $this->assertSame([['i_identifier'=>1,'i_name'=>'one']], $this->pdo->last->fetchAll(\PDO::FETCH_ASSOC));
     }
     public function testLimitsDefaultSkipAndStringCriteria()
     {
         foreach ([['limit'=>1], ['skip'=>0], ['limit'=>1,'skip'=>0]] as $changes) {
             new statement($this->pdo, $this->rules($changes + ['criteria'=>['id'=>'1'], 'order'=>['i'=>['id'=>'anything']]]));
             $this->pdo->last->execute();
-            $this->assertSame('1', $this->pdo->last->fetchColumn());
+            $this->assertSame(1, $this->pdo->last->fetchColumn());
             $this->assertStringContainsString('i.id ASC', $this->pdo->last->queryString);
         }
     }
@@ -68,11 +68,11 @@ class StatementTest extends TestCase
             'join_hash'=>['l'=>' LEFT JOIN labels l ON i.id=l.item_id '],
         ]));
         $this->pdo->last->execute();
-        $this->assertSame('1', $this->pdo->last->fetchColumn());
+        $this->assertSame(1, $this->pdo->last->fetchColumn());
         new statement($this->pdo, $this->rules(['join'=>['l'=>['LEFT'=>['labels'=>['item_id'=>['i'=>'id']]]]]]));
         $this->assertStringContainsString('l.item_id=i.id', $this->pdo->last->queryString);
         $this->pdo->last->execute();
-        $this->assertSame('1', $this->pdo->last->fetchColumn());
+        $this->assertSame(1, $this->pdo->last->fetchColumn());
     }
     public function testDecimalCriteriaSelectTheExactValue()
     {
@@ -80,12 +80,12 @@ class StatementTest extends TestCase
         $this->pdo->exec('UPDATE items SET price = CASE id WHEN 1 THEN 1.25 ELSE 1.0 END');
         new statement($this->pdo, $this->rules(['criteria'=>['price'=>1.25], 'criteria_hash'=>['price'=>'i.price']]));
         $this->pdo->last->execute();
-        $this->assertSame(['1'], $this->pdo->last->fetchAll(\PDO::FETCH_COLUMN));
+        $this->assertSame([1], $this->pdo->last->fetchAll(\PDO::FETCH_COLUMN));
     }
     public function testInnerJoinExcludesUnmatchedRowsAndLeftJoinKeepsThem()
     {
         $this->pdo->exec('CREATE TABLE labels (item_id INTEGER)');
-        foreach (['LEFT'=>['1'], 'INNER'=>[]] as $direction=>$expected) {
+        foreach (['LEFT'=>[1], 'INNER'=>[]] as $direction=>$expected) {
             new statement($this->pdo, $this->rules(['join'=>['l'=>[$direction=>['labels'=>['item_id'=>['i'=>'id']]]]]]));
             $this->pdo->last->execute();
             $this->assertSame($expected, $this->pdo->last->fetchAll(\PDO::FETCH_COLUMN));
@@ -120,13 +120,13 @@ class StatementTest extends TestCase
         $this->assertEquals('one', $generic->current()->i_name);
         $data = new statement($this->pdo, $this->rules(['options'=>['fetch'=>AliasedRow::class]]));
         $data->rewind(); $this->assertInstanceOf(AliasedRow::class, $data->current());
-        $this->assertEquals(['1','one'], [$data->current()->i_id, $data->current()->i_name]);
+        $this->assertSame([1,'one'], [$data->current()->i_id, $data->current()->i_name]);
         $plain = new statement($this->pdo, $this->rules(['options'=>['fetch'=>PlainAliasedRow::class]]));
         $plain->rewind(); $this->assertInstanceOf(PlainAliasedRow::class, $plain->current());
-        $this->assertEquals(['1','one'], [$plain->current()->i_id, $plain->current()->i_name]);
+        $this->assertSame([1,'one'], [$plain->current()->i_id, $plain->current()->i_name]);
         $seen = [];
         $callback = new statement($this->pdo, $this->rules(['options'=>['fetch'=>function ($row) use (&$seen) { $seen[] = $row; }]]));
-        $this->assertEquals([['i_id'=>1,'i_name'=>'one']], $seen); $this->assertSame(0, $callback->count());
+        $this->assertSame([['i_id'=>1,'i_name'=>'one']], $seen); $this->assertSame(0, $callback->count());
         $none = new statement($this->pdo, $this->rules(['options'=>['fetch'=>false,'execute'=>true]]));
         $this->assertSame(0, $none->count());
     }
@@ -156,7 +156,7 @@ class StatementTest extends TestCase
     {
         $this->pdo->setAttribute(\PDO::ATTR_STATEMENT_CLASS,[BufferedSqliteStatement::class]); $seen=[];
         $result=new statement($this->pdo,$this->rules(['options'=>['fetch_callback'=>function ($row) use (&$seen) { $seen[]=$row; }]]));
-        $this->assertEquals([['i_id'=>1,'i_name'=>'one']],$seen); $this->assertSame(0,$result->count());
+        $this->assertSame([['i_id'=>1,'i_name'=>'one']],$seen); $this->assertSame(0,$result->count());
     }
     public function testExecutedRowsWithoutAFetchOptionAreAddedAsGenericData()
     {

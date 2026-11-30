@@ -2,30 +2,15 @@
 
 ## Runtime migration
 
-The owner has authorized implementation beyond the review. Work through the
-[review work list](KNOWN-DEFECTS.md) first, beginning with discovery diagnostics.
-A full PHP 8.1 result is impossible until its load-time return errors are fixed.
+The package requires PHP 8.1 and Docker runs PHP 8.1.34. MOD-383 passes all
+1,766 tests with 100% configured coverage (332 classes, 1,108 methods, 8,906
+lines), plus 45 JavaScript checks. E_ALL and discovery diagnostics remain
+strict; the obsolete AWS exception is removed. All 602 API entries load.
+The approved IteratorAggregate/native-type changes target v2.81.0.
 
-1. Implement the approved [KD-134 / Q67–Q68](KNOWN-DEFECTS.md) design:
-   IteratorAggregate with independent native iterators and unchanged direct
-   cursor results; native types for the other internal-interface methods.
-   The owner approved v2.81.0 and incrementing the major for later breaks.
-2. Pin the verified PHP 8.1.34 image in `docker/Dockerfile`, update both
-   Composer platform pins and the image's version assertion, then update
-   `tests/Unit/PhpVersionTest.php`. Rename the default image to flat-tests-php81
-   everywhere, including JavaScript and mutation wrappers. Keep E_ALL and
-   strict diagnostic failures; do not use ReturnTypeWillChange.
-3. Fix PHP 8.1 diagnostics at their source, including internal-interface
-   return types, null passed to nonnullable internal parameters, lossy
-   float-to-int conversions and affected third-party code. Review reserved
-   names such as enum in generated-class-name helpers. A source scan is not
-   a substitute for loading all framework entries and exercising the suite.
-4. Remove the AWS minimum-PHP deprecation setup/restoration from
-   `tests/Unit/Cloud/AwsConfigTest.php` and
-   `tests/Unit/Cloud/S3MultipartTest.php`, its stale support-file guidance and
-   the approved exception in `AGENTS.md`. Retain the other approved exceptions.
-5. Run the full suite with coverage before separate dependency refreshes.
-   Document runtime compatibility separately from deliberate behavior changes.
+The [review](../history/ADVERSARIAL-REVIEW.md) and
+[resolved defects](../history/KNOWN-DEFECTS.md) are archived. Continue with
+the dependency refresh below; the phase is not release-ready.
 
 ## Dependencies and security
 
@@ -87,5 +72,5 @@ separate command with privately supplied sandbox credentials.
 - Optional cleanup: untouched source headers still name older PHP versions.
 - The maintainer handles phase completion, versioning, releases and master.
 
-Work and push only on php-8.1. Next change: MOD-383. Next defect/question:
+Work and push only on php-8.1. Next change: MOD-384. Next defect/question:
 KD-146 and Q73. Record consumer-visible changes in [consumer impact](CONSUMER-IMPACT.md).

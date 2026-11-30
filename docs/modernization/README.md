@@ -35,7 +35,7 @@ approved this phase's interface changes for `v2.81.0`.
  * php-7.4: complete, released as `v1.74.0` and `v1.74.1`, and merged to `master`; the `php-7.4` branch is kept permanently. Status: [php-7.4/README.md](php-7.4/README.md); changes: [CHANGELOG.md](php-7.4/CHANGELOG.md)
 
  * php-8.0: complete, tagged `v1.80.0` and merged to `master`; the branch is kept as its phase record. Status: [php-8.0/README.md](php-8.0/README.md).
- * php-8.1: implementation on branch `php-8.1`; the harness still runs PHP 8.0.30. Status: [php-8.1/README.md](php-8.1/README.md).
+ * php-8.1: implementation on branch `php-8.1`; the harness runs PHP 8.1.34. Status: [php-8.1/README.md](php-8.1/README.md).
 
 ### Rules for every phase
  * Advance one PHP minor version at a time and skip none: 7.2, 7.3, 7.4, 8.0, 8.1, and onward.
@@ -90,4 +90,4 @@ phase release or an owner reminder.
 
 [PHP 8.1 implementation](php-8.1/README.md) records the migration work and pending
 compatibility decision. The [test workflow](TESTING.md) describes the current
-PHP 8.0 harness until the runtime step lands.
+PHP 8.1 harness.

@@ -64,16 +64,16 @@ class PdoTest extends TestCase
     {
         $statement = $this->pdo->prepare_map(['stmt'=>'SELECT :a AS a, :b AS b', 'bindParam'=>[':a'=>11, ':b'=>22]]);
         $statement->execute();
-        $this->assertSame(['a'=>'11', 'b'=>'22'], $statement->fetch(\PDO::FETCH_ASSOC));
+        $this->assertSame(['a'=>11, 'b'=>22], $statement->fetch(\PDO::FETCH_ASSOC));
         $statement->execute();
-        $this->assertSame(['a'=>'11', 'b'=>'22'], $statement->fetch(\PDO::FETCH_ASSOC));
+        $this->assertSame(['a'=>11, 'b'=>22], $statement->fetch(\PDO::FETCH_ASSOC));
     }
     public function testBothBindingModesPreserveScalarTypes()
     {
         foreach (['bindValue', 'bindParam'] as $mode) {
             $statement = $this->pdo->prepare_map(['stmt'=>'SELECT :yes AS yes, :no AS no, :decimal AS decimal, :nil AS nil',
                 $mode=>[':yes'=>true, ':no'=>false, ':decimal'=>1.25, ':nil'=>null], 'execute'=>true]);
-            $this->assertSame(['yes'=>'1', 'no'=>'0', 'decimal'=>'1.25', 'nil'=>null], $statement->fetch(\PDO::FETCH_ASSOC));
+            $this->assertSame(['yes'=>1, 'no'=>0, 'decimal'=>'1.25', 'nil'=>null], $statement->fetch(\PDO::FETCH_ASSOC));
         }
     }
     /** @dataProvider invalidParameters */
@@ -128,12 +128,12 @@ class PdoTest extends TestCase
     public function testRecordsAndCallbacksUseNativeSqliteResults()
     {
         $rows = $this->pdo->prepare_map(['stmt'=>'SELECT id, name FROM items ORDER BY id', 'record'=>'array']);
-        $this->assertSame([['id'=>'1','name'=>'first'], ['id'=>'2','name'=>'second']], $rows);
+        $this->assertSame([['id'=>1,'name'=>'first'], ['id'=>2,'name'=>'second']], $rows);
         foreach ([RowFixture::class, new RowFixture, true] as $record) {
             $rows = $this->pdo->prepare_map(['stmt'=>'SELECT id, name FROM items ORDER BY id', 'record'=>$record]);
             $this->assertCount(2, $rows);
             $this->assertSame('first', $rows[0]->name);
-            $this->assertSame('2', $rows[1]->id);
+            $this->assertSame(2, $rows[1]->id);
         }
         $seen = [];
         $result = $this->pdo->prepare_map(['stmt'=>'SELECT name FROM items ORDER BY id', 'callback'=>function ($row) use (&$seen) { $seen[] = $row['name']; }]);

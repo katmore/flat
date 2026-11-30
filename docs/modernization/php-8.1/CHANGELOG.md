@@ -170,3 +170,29 @@ scope. Sites that already declare another policy remain unchanged.
 All 81 relevant cases pass on PHP 8.0 and PHP 8.1, including null fields,
 apostrophes, double quotes, malformed UTF-8 and hostile labels/debug comments.
 The inventory is regenerated and consumer impact records the output changes.
+
+## MOD-383 — Run the complete PHP 8.1 harness (2026-11-29)
+
+Pin PHP 8.1.34 and its official digest, require PHP >=8.1.0, regenerate both
+Composer platform locks without package upgrades, and select flat-tests-php81
+through the executable tooling. Native extension versions and E_ALL are verified
+in the rebuilt image. Remove the AWS deprecation environment setup/restoration
+and its approved exception, now that its runtime cause is gone.
+
+Adopt PHP 8.1 native PDO numeric results within the approved v2 scope. Exact
+assertions now distinguish integer, real, text and null; real SQLite proves
+explicit ATTR_STRINGIFY_FETCHES remains effective through flat's options.
+No casts or loose comparisons hide the runtime change.
+
+Validation: all 1,766 tests, 8,503 assertions, no errors/failures/skips; 100%
+configured coverage (332 classes, 1,108 methods, 8,906 lines). All 45 JavaScript
+checks pass. The generated PHP 8.1 API snapshot loads all 602 entries; its 19
+changed entries include native reflection's required-parameter default metadata.
+Inventory regenerated. Dependency/advisory remediation remains a separate step.
+
+Archive path map:
+- active/ADVERSARIAL-REVIEW.md → history/ADVERSARIAL-REVIEW.md
+- active/KNOWN-DEFECTS.md → history/KNOWN-DEFECTS.md (resolved KD details)
+
+The new active work list retains dependency/security work and the unanswered
+Authorize.Net release-scope question. Other completed-phase active folders are empty.

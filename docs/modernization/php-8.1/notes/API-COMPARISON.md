@@ -1,9 +1,12 @@
 # Public API comparison
 
-The MOD-377 preparation dump loads all 602 framework entries on PHP 8.0.30.
-Compared with the frozen PHP 8.0 snapshot, exactly 17 entries change, all from
-the approved iterator/interface work. No other public/protected metadata changes.
-The final PHP 8.1 snapshot is generated after the runtime transition.
+The [PHP 8.1 snapshot](API-PHP81.json) loads all 602 framework entries.
+Compared with the frozen PHP 8.0 snapshot, 19 entries differ: the 17 approved
+iterator/interface changes, the reserved-name constant, and flat\\lib metadata.
+PHP 8.1 reflection no longer exposes the null default on the first parameter
+of require_array_param, require_nonempty_param and require_scalar_param,
+because each precedes a required parameter. Source signatures and call behavior
+are unchanged; both arguments were already required. There are no load failures.
 
 ## Collection
 

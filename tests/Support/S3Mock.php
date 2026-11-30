@@ -3,8 +3,7 @@ namespace flat\test\Support;
 
 /**
  * The S3 emulator of the test stack (Adobe's S3Mock, Compose service s3mock, address in FLAT_TEST_S3_ENDPOINT) and a real AWS SDK client
- * for it. Each instance creates its own buckets under random names and removes them, with their objects, in close(). The callers set
- * AWS_SUPPRESS_PHP_DEPRECATION_WARNING first (the approved exception in AGENTS.md): the SDK raises a deprecation notice when it builds a client.
+ * for it. Each instance creates its own buckets under random names and removes them, with their objects, in close().
  */
 class S3Mock
 {

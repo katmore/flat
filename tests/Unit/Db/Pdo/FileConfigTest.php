@@ -21,10 +21,10 @@ class FileConfigTest extends TestCase
     {
         $pdo = new pdo('sqlite::memory:'); $options = [\PDO::ATTR_CURSOR=>\PDO::CURSOR_FWDONLY];
         $statement = $pdo->prepare_from_file('query.sql'); $this->assertTrue($statement->execute());
-        $this->assertSame('7',$statement->fetchColumn());
+        $this->assertSame(7,$statement->fetchColumn());
         $statement = $pdo->prepare_from_file('query.sql',$options); $this->assertTrue($statement->execute());
-        $this->assertSame('7',$statement->fetchColumn());
+        $this->assertSame(7,$statement->fetchColumn());
         $statement = $pdo->prepare_map(['path'=>'query.sql','driver_options'=>$options,'execute'=>true]);
-        $this->assertSame('7',$statement->fetchColumn());
+        $this->assertSame(7,$statement->fetchColumn());
     }
 }

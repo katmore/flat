@@ -9,7 +9,7 @@ RUN --mount=type=secret,id=proxy_ca \
     composer install --working-dir=tools --no-interaction --no-progress --prefer-dist --no-plugins --no-scripts && \
     composer install --working-dir=runtime --ignore-platform-req=ext-sockets --no-interaction --no-progress --prefer-dist --no-plugins --no-scripts
 
-FROM php:8.0.30-cli@sha256:0569e384b9064c04dec55dc6e41be41b494a878dfbb6577a7d76bd50cfd5bc00
+FROM php:8.1.34-cli@sha256:76e563191d1ade120313a8736df24154d21da5155c0756f147c0b01bd19d9087
 # Build pinned sources in one layer: VFS Docker otherwise copies the full runtime
 # for every extension. Proxy trust stays a build secret. No source artifacts remain.
 RUN --mount=type=secret,id=proxy_ca <<'BUILD'
@@ -91,6 +91,6 @@ COPY --from=dependencies /opt/flat-test /opt/flat-test
 COPY src/MongoId.php /app/src/MongoId.php
 # Bind SSH's static crypto internally; leave PHP's original libcrypto untouched.
 # The framework's standalone OpenSSL command uses the current pinned build.
-RUN ln -sf /opt/openssl/bin/openssl /usr/bin/openssl && /usr/bin/openssl version | grep -F 'OpenSSL 4.1.0 ' && chmod -R a+rX /opt/flat-test && php -r 'if (PHP_VERSION !== "8.0.30") { throw new RuntimeException("Unexpected PHP version"); } foreach (["imagick"=>"3.8.1", "xdebug"=>"3.5.3", "ssh2"=>"1.6.1", "mongodb"=>"1.20.1"] as $extension=>$version) { if (phpversion($extension) !== $version) { throw new RuntimeException("Unexpected extension version: ".$extension); } } if (error_reporting() !== E_ALL) { throw new RuntimeException("error_reporting is not E_ALL"); } foreach (["curl","dom","imagick","mongodb","pdo_sqlite","sockets","ssh2","xdebug"] as $extension) { if (!extension_loaded($extension)) { throw new RuntimeException("Missing extension: ".$extension); } } require "/opt/flat-test/tools/vendor/autoload.php"; require "/opt/flat-test/runtime/vendor/autoload.php"; echo "Verified PHP ".PHP_VERSION." and locked test dependencies\n";'
+RUN ln -sf /opt/openssl/bin/openssl /usr/bin/openssl && /usr/bin/openssl version | grep -F 'OpenSSL 4.1.0 ' && chmod -R a+rX /opt/flat-test && php -r 'if (PHP_VERSION !== "8.1.34") { throw new RuntimeException("Unexpected PHP version"); } foreach (["imagick"=>"3.8.1", "xdebug"=>"3.5.3", "ssh2"=>"1.6.1", "mongodb"=>"1.20.1"] as $extension=>$version) { if (phpversion($extension) !== $version) { throw new RuntimeException("Unexpected extension version: ".$extension); } } if (error_reporting() !== E_ALL) { throw new RuntimeException("error_reporting is not E_ALL"); } foreach (["curl","dom","imagick","mongodb","pdo_sqlite","sockets","ssh2","xdebug"] as $extension) { if (!extension_loaded($extension)) { throw new RuntimeException("Missing extension: ".$extension); } } require "/opt/flat-test/tools/vendor/autoload.php"; require "/opt/flat-test/runtime/vendor/autoload.php"; echo "Verified PHP ".PHP_VERSION." and locked test dependencies\n";'
 WORKDIR /app
 ENTRYPOINT ["php", "/opt/flat-test/tools/vendor/bin/phpunit", "--bootstrap", "/opt/flat-test/bootstrap.php"]

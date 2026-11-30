@@ -6,7 +6,7 @@ Regenerate with `bin/test inventory [KNOWN-DEFECTS.md] > TEST-INVENTORY.md` (or
 PHPUnit's `--list-tests-xml` and converts it with
 `tests/tools/inventory.php`.
 
-- 953 test methods in 112 files, running 1765 test cases.
+- 954 test methods in 112 files, running 1766 test cases.
 - 150 methods use a data provider (one case per data set).
 - 0 methods still assert defective behavior (`@group known-defect`); KD IDs are from `docs/modernization/php-8.1/active/KNOWN-DEFECTS.md`.
 - Each entry is a test method with its line in the file; the method name is the test's claim.
@@ -247,7 +247,7 @@ PHPUnit's `--list-tests-xml` and converts it with
 
 ### `tests/Unit/Cloud/AwsConfigTest.php` (1)
 
-- `testS3ClientConfigurationUsesRealSdkWithoutMakingRequests` (line 26)
+- `testS3ClientConfigurationUsesRealSdkWithoutMakingRequests` (line 15)
 
 ### `tests/Unit/Cloud/AwsTest.php` (6)
 
@@ -270,13 +270,13 @@ PHPUnit's `--list-tests-xml` and converts it with
 
 ### `tests/Unit/Cloud/S3MultipartTest.php` (7)
 
-- `testBodyUploadCanonicalizesKeysAndWaitsForTheUploadedObject` (line 57): 5 data-provider cases; groups: services, s3
-- `testSmallFileUploadUsesFileAndOptionalContentType` (line 66): groups: services, s3
-- `testS3ObjectMapsItsParametersAndUploadsThroughTheExplicitClient` (line 75): groups: services, s3
-- `testThresholdFileIsUploadedInPartsAndKeepsTheContentType` (line 88): groups: services, s3
-- `testInitiationFailureDoesNotAttemptAbortWithoutAnUploadId` (line 100): groups: services, s3
-- `testPartFailureAbortsTheStartedUploadAndWrapsSdkFailure` (line 112): groups: services, s3
-- `testAFailedAbortDoesNotReplaceTheUploadFailure` (line 131): groups: services, s3
+- `testBodyUploadCanonicalizesKeysAndWaitsForTheUploadedObject` (line 46): 5 data-provider cases; groups: services, s3
+- `testSmallFileUploadUsesFileAndOptionalContentType` (line 55): groups: services, s3
+- `testS3ObjectMapsItsParametersAndUploadsThroughTheExplicitClient` (line 64): groups: services, s3
+- `testThresholdFileIsUploadedInPartsAndKeepsTheContentType` (line 77): groups: services, s3
+- `testInitiationFailureDoesNotAttemptAbortWithoutAnUploadId` (line 89): groups: services, s3
+- `testPartFailureAbortsTheStartedUploadAndWrapsSdkFailure` (line 101): groups: services, s3
+- `testAFailedAbortDoesNotReplaceTheUploadFailure` (line 120): groups: services, s3
 
 ### `tests/Unit/Cloud/TwitterUserInfoTest.php` (2)
 
@@ -1105,15 +1105,16 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testDirectLegacySerializationMethodsRetainTheirContract` (line 35)
 - `testMalformedNativePayloadsFailWithoutChangingTheIdentifier` (line 46): 4 data-provider cases
 
-### `tests/Unit/Db/Pdo/ConnectionTest.php` (7)
+### `tests/Unit/Db/Pdo/ConnectionTest.php` (8)
 
 - `testEquivalentParametersReuseTheConnectionAndForceNewIsIsolated` (line 25)
 - `testConnectReturnsAnIsolatedConnectionOnlyWhenForced` (line 41)
 - `testInterfaceSuppliesConnectionParameters` (line 56)
-- `testInvalidDriverDsnIsWrappedAsConnectError` (line 62)
-- `testMissingConnectionParametersAreReported` (line 68)
-- `testLoadStatementMapsRuleArrays` (line 74)
-- `testIncompleteMultipleArgumentRulesAreRejected` (line 82)
+- `testNativeNumericFetchesAndExplicitStringOptions` (line 62)
+- `testInvalidDriverDsnIsWrappedAsConnectError` (line 73)
+- `testMissingConnectionParametersAreReported` (line 79)
+- `testLoadStatementMapsRuleArrays` (line 85)
+- `testIncompleteMultipleArgumentRulesAreRejected` (line 93)
 
 ### `tests/Unit/Db/Pdo/FileConfigTest.php` (1)
 
@@ -1217,7 +1218,7 @@ PHPUnit's `--list-tests-xml` and converts it with
 
 ### `tests/Unit/PhpVersionTest.php` (1)
 
-- `testSuiteRunsOnPhp80` (line 10)
+- `testSuiteRunsOnPhp81` (line 10)
 
 ### `tests/Unit/Tmpl/DataTest.php` (4)
 

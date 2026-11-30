@@ -57,7 +57,18 @@ class ConnectionTest extends TestCase
     {
         $driver = new SuppliedDriver;
         $this->assertInstanceOf(pdo\pdo::class, $driver->get_pdo());
-        $this->assertSame('42', $driver->get_pdo()->query('SELECT 42')->fetchColumn());
+        $this->assertSame(42, $driver->get_pdo()->query('SELECT 42')->fetchColumn());
+    }
+    public function testNativeNumericFetchesAndExplicitStringOptions()
+    {
+        foreach ([false, true] as $stringify) {
+            $driver = new DriverFixture(['dsn'=>'sqlite::memory:', 'options'=>[\PDO::ATTR_STRINGIFY_FETCHES=>$stringify]]);
+            $connection = $driver->get_pdo();
+            $row = $connection->query("SELECT 42 AS number, 1.25 AS decimal, '042' AS text, NULL AS empty_value")->fetch(\PDO::FETCH_ASSOC);
+            $this->assertSame($stringify
+                ? ['number'=>'42', 'decimal'=>'1.25', 'text'=>'042', 'empty_value'=>null]
+                : ['number'=>42, 'decimal'=>1.25, 'text'=>'042', 'empty_value'=>null], $row);
+        }
     }
     public function testInvalidDriverDsnIsWrappedAsConnectError()
     {
