@@ -6,7 +6,7 @@ Regenerate with `bin/test inventory [KNOWN-DEFECTS.md] > TEST-INVENTORY.md` (or
 PHPUnit's `--list-tests-xml` and converts it with
 `tests/tools/inventory.php`.
 
-- 959 test methods in 112 files, running 1771 test cases.
+- 960 test methods in 112 files, running 1772 test cases.
 - 150 methods use a data provider (one case per data set).
 - 0 methods still assert defective behavior (`@group known-defect`); KD IDs are from `docs/modernization/php-8.1/active/KNOWN-DEFECTS.md`.
 - Each entry is a test method with its line in the file; the method name is the test's claim.
@@ -899,7 +899,7 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testObjectConversionUsesNameAndIndexAttributes` (line 133)
 - `testObjectConversionCanPreserveMixedParentText` (line 139)
 
-### `tests/Unit/Core/Xml/EncodeTest.php` (22)
+### `tests/Unit/Core/Xml/EncodeTest.php` (23)
 
 - `testScalarDocuments` (line 15): 8 data-provider cases
 - `testObjectAndArrayTypes` (line 23)
@@ -909,20 +909,21 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testNamedNestedStructureAndRealFloatValues` (line 67)
 - `testStructureMetadataFallbackForNonScalarMetaOption` (line 73)
 - `testStructureMetadataUsesTheConfiguredRootChildIndentation` (line 79)
-- `testNestedArrayAndObjectTypeDetection` (line 87)
-- `testDateAndBinaryLookingStringsGetTheirSchemaTypes` (line 93)
-- `testIsoDatesAndTimesAreTypedAsDateTime` (line 101): 6 data-provider cases
-- `testOtherTextIsAStringEvenWhenStrtotimeParsesIt` (line 110): 9 data-provider cases
-- `testSingleLettersInAListAreStrings` (line 120)
-- `testOnlyWholeBytesOfHexDigitsAreTypedAsHexBinary` (line 127): 7 data-provider cases
-- `testArrayTypeDetectionInspectsTheFirstTenKeys` (line 135)
-- `testDumpEnabledEmptyAndNumericStringObjectKeys` (line 144)
-- `testResourceFallbackWithAndWithoutDumpRaisesNoWarnings` (line 151)
-- `testLegacyIndexAndScalarTypeDecoding` (line 165)
-- `testInstanceAndCompatibilityAlias` (line 171)
-- `testRoundTripsValuesWithExplicitMetadata` (line 179): 18 data-provider cases
-- `testAssocDecodingConvertsObjectsWithoutChangingScalarTypes` (line 195)
-- `testLegacyXmlWithoutNewMetadataCanStillBeRead` (line 201)
+- `testStructureMetadataRetainsEveryObjectAndArrayField` (line 87)
+- `testNestedArrayAndObjectTypeDetection` (line 109)
+- `testDateAndBinaryLookingStringsGetTheirSchemaTypes` (line 115)
+- `testIsoDatesAndTimesAreTypedAsDateTime` (line 123): 6 data-provider cases
+- `testOtherTextIsAStringEvenWhenStrtotimeParsesIt` (line 132): 9 data-provider cases
+- `testSingleLettersInAListAreStrings` (line 142)
+- `testOnlyWholeBytesOfHexDigitsAreTypedAsHexBinary` (line 149): 7 data-provider cases
+- `testArrayTypeDetectionInspectsTheFirstTenKeys` (line 157)
+- `testDumpEnabledEmptyAndNumericStringObjectKeys` (line 166)
+- `testResourceFallbackWithAndWithoutDumpRaisesNoWarnings` (line 173)
+- `testLegacyIndexAndScalarTypeDecoding` (line 187)
+- `testInstanceAndCompatibilityAlias` (line 193)
+- `testRoundTripsValuesWithExplicitMetadata` (line 201): 18 data-provider cases
+- `testAssocDecodingConvertsObjectsWithoutChangingScalarTypes` (line 217)
+- `testLegacyXmlWithoutNewMetadataCanStillBeRead` (line 223)
 
 ### `tests/Unit/Data/ErrorDetailsTest.php` (6)
 

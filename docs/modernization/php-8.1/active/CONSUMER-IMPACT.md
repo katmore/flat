@@ -128,5 +128,13 @@ consumer resolution and both committed lock audits are advisory-free.
 - The SDK's required abandoned annotations package remains explicitly
   reported. [Audit details](../notes/DEPENDENCY-ALERTS.md).
 
+## MOD-388 — Preserve all XML structural fields
+
+- XML structure metadata previously retained only the last field at each
+  object/array level. It now describes every field in input order. Actual
+  data elements, scalar labels and empty-structure shapes retain their values.
+- Search fx:meta=extxs:structure consumers and exact byte assertions, signatures
+  or stored metadata snapshots. The corrected description contains more fields.
+
 Prior consumer migrations remain in the
 [PHP 8.0 ledger](../../php-8.0/history/CONSUMER-IMPACT.md).

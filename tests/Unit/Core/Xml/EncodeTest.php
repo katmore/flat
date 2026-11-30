@@ -84,6 +84,28 @@ class EncodeTest extends TestCase
             $this->assertStringContainsString("\n".str_repeat(' ', $size * 2).'<s:type ', $xml);
         }
     }
+    public function testStructureMetadataRetainsEveryObjectAndArrayField()
+    {
+        $document = $this->document((object) [
+            'first'=>1,
+            'nested'=>(object) ['alpha'=>true, 'empty'=>[]],
+            'list'=>['left'=>1, 'right'=>2],
+            'last'=>'text',
+        ]);
+        $xpath = new \DOMXPath($document);
+        $xpath->registerNamespace('s', encode::xmlns.'-structure');
+        $names = static function (\DOMNodeList $nodes): array {
+            $result = [];
+            foreach ($nodes as $node) $result[] = $node->localName;
+            return $result;
+        };
+        $this->assertSame(['first', 'nested', 'list', 'last'], $names($xpath->query('/*/s:structure/s:node/*')));
+        $this->assertSame(['alpha', 'empty'], $names($xpath->query('/*/s:structure/s:node/s:nested/s:node/*')));
+        $this->assertSame(['left', 'right'], $names($xpath->query('/*/s:structure/s:node/s:list/s:node/*')));
+        $this->assertSame('scalar', $xpath->evaluate('string(/*/s:structure/s:node/s:first)'));
+        $this->assertSame('array', $xpath->evaluate('string(/*/s:structure/s:node/s:nested/s:node/s:empty/s:type)'));
+        $this->assertSame(0, $xpath->query('/*/s:structure/s:node/s:nested/s:node/s:empty/s:node')->length);
+    }
     public function testNestedArrayAndObjectTypeDetection()
     {
         $root = $this->document([range(1,12),new NamedXmlFixture,null])->documentElement;

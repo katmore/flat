@@ -1,0 +1,13 @@
+PHP Fatal error:  Uncaught RuntimeException: Structure metadata lost fields in Command line code:1
+Stack trace:
+#0 {main}
+  thrown in Command line code on line 1
+["second"]
+
+Fatal error: Uncaught RuntimeException: Structure metadata lost fields in Command line code on line 1
+
+RuntimeException: Structure metadata lost fields in Command line code on line 1
+
+Call Stack:
+    0.0001     392752   1. {main}() Command line code:0
+

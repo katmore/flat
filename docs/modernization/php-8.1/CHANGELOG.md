@@ -267,3 +267,15 @@ or changed. The dependency-alert note records what the maintainer can revisit.
 A separate strict probe confirms KD-146 beyond the review: XML structure
 metadata for first/second fields contains only second. The active work list
 retains that source fix for the next commit.
+
+## MOD-388 — Preserve every XML structural field (2026-11-29)
+
+Fix the independently demonstrated KD-146: initialize the structure's node
+object once, rather than replacing it for each input field. Existing scalar
+and empty structure shapes remain. No public signature changes.
+
+The strict before probe retains only second from first/second input. A public
+encoder regression now verifies all root/nested object/array fields and empty
+shapes. All 66 encoder cases pass with 189 assertions. Inventory regenerated
+to 1,772 cases. Consumer impact records the corrected metadata bytes; completed
+evidence is immediately archived in history/XML-METADATA.md and XML-BEFORE.log.

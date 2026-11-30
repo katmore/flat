@@ -193,7 +193,7 @@ class encode implements \flat\core\serializer,\flat\core\status\beta {
       if ('scalar'!=($structure->type = self::_get_type($input))) {
          if (is_array($input) || is_object($input))
          foreach ($input as $key=>$val) {
-            $structure->node = new \stdClass();
+            $structure->node ??= new \stdClass();
             if ('scalar'!=($structure->node->$key = self::_get_type($val))) {
                $structure->node->$key = self::_get_structure($val);
             }

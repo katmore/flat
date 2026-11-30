@@ -22,7 +22,6 @@ the dependency refresh below; the phase is not release-ready.
   Their four advisory exceptions are removed and fresh default consumer/runtime
   resolution plus both lock audits pass. Continue Yasumi, PHPUnit, the retained
   SDK/AMQP dependency graphs and RabbitMQ's refreshed digest separately.
-- Fix the newly demonstrated XML metadata field loss, KD-146, before exit.
 - Revisit PHPUnit (10 is now eligible), its configuration, data providers,
   fixtures and strict error handling as a separate tool upgrade. Do not lose
   warning, notice, deprecation, risky-test or coverage checks during migration.
@@ -68,5 +67,5 @@ separate command with privately supplied sandbox credentials.
 - Optional cleanup: untouched source headers still name older PHP versions.
 - The maintainer handles phase completion, versioning, releases and master.
 
-Work and push only on php-8.1. Next change: MOD-388. Next defect/question:
+Work and push only on php-8.1. Next change: MOD-389. Next defect/question:
 KD-147 and Q73. Record consumer-visible changes in [consumer impact](CONSUMER-IMPACT.md).

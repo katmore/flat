@@ -12,13 +12,6 @@ All four advisory exceptions are removed; the new resolution checker requires
 fresh default consumer/runtime graphs and advisory-free lock audits.
 Continue the remaining tooling/dependency refresh one component at a time.
 
-## KD-146 — XML structure metadata loses fields (category A)
-
-_get_structure recreates its node object inside every field iteration. A strict
-PHP 8.1 probe of first/second properties reports only second in the metadata.
-Initialize the node object once, preserve all fields and nested structures,
-and retain empty/scalar behavior. No purpose decision is needed for this loss.
-
 ## Release scope — Q72
 
 The owner is deciding whether the existing deferred Authorize.Net retirement
