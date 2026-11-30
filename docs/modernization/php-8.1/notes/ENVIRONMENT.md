@@ -20,9 +20,16 @@ Verify PHP_VERSION and E_ALL in the rebuilt complete harness, not only in this
 base image. The base change also changes native libraries; rebuild and validate
 the pinned extension sources and SSH crypto isolation.
 
+PHP 8.1 security support ended on 2025-12-31. This phase is a stepping stone
+toward current PHP; it is not the final production runtime target.
+
 ## Refresh work
 
 The PHP 8.0 ceilings on AWS, MongoDB and PHPUnit are not PHP 8.1 decisions.
+The [independent review](../active/ADVERSARIAL-REVIEW.md) resolved AWS SDK
+3.401.5 and MongoDB library 1.21.6 with a clean audit. AWS 3.409.0 requires PHP
+8.2, so the newest PHP 8.1-compatible AWS stream is 3.401.x. The adapter still
+requires the MongoDB library and extension's 1.x APIs.
 Resolve current supported releases online, record their exact versions and
 checksums, and test each upgrade independently. Check both root consumer
 constraints and the isolated test manifests. A newer MongoDB major is not

@@ -2,7 +2,11 @@
 
 ## Runtime migration
 
-1. Resolve [KD-134 / Q67](KNOWN-DEFECTS.md) before changing public return
+The owner has authorized implementation beyond the review. Work through the
+[review work list](KNOWN-DEFECTS.md) first, beginning with discovery diagnostics.
+A full PHP 8.1 result is impossible until its load-time return errors are fixed.
+
+1. Resolve [KD-134 / Q67–Q68](KNOWN-DEFECTS.md) before changing public return
    contracts. Preserve direct-call behavior until that decision is recorded.
 2. Pin the verified PHP 8.1.34 image in `docker/Dockerfile`, update both
    Composer platform pins and the image's version assertion, then update
@@ -71,6 +75,8 @@ separate command with privately supplied sandbox credentials.
 
 ## Inherited project follow-ups
 
+- flat-webapp has no php-8.1 branch yet; its agent instructions still name
+  php-8.0. The application is not advanced by this framework migration.
 - Sample-app release-lock update and real HTTP integration on its matching PHP
   runtime remain outstanding. Do not claim the prior static scan proves them.
 - Private-consumer compatibility checks still require the owner's environment.
@@ -78,5 +84,5 @@ separate command with privately supplied sandbox credentials.
 - Optional cleanup: untouched source headers still name older PHP versions.
 - The maintainer handles phase completion, versioning, releases and master.
 
-Work and push only on php-8.1. Next change: MOD-374. Next defect/question:
-KD-135 and Q68. Record consumer-visible changes in [consumer impact](CONSUMER-IMPACT.md).
+Work and push only on php-8.1. Next change: MOD-375. Next defect/question:
+KD-142 and Q72. Record consumer-visible changes in [consumer impact](CONSUMER-IMPACT.md).

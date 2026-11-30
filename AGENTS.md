@@ -91,11 +91,12 @@ RabbitMQ stayed years old until the owner asked.)
 
 The framework is being modernized one PHP version at a time. Read
 `docs/modernization/README.md` (plan and phase rules), then the current phase's
-`README.md` for status and how to resume work. The php-7.2 phase is complete
-(`docs/modernization/php-7.2/README.md`), and so is php-7.3 (`docs/modernization/php-7.3/README.md`).
-The current phase is PHP 8.1 preparation (owner requested 2026-11-29). Start with
-`docs/modernization/php-8.1/README.md` and its active handoff. The executable harness
-still uses PHP 8.0.30 until the runtime migration is implemented.
+`README.md` for status and how to resume work. PHP 7.2, 7.3, 7.4 and 8.0 are
+complete; their records remain in the corresponding phase folders.
+The current phase is PHP 8.1 implementation (owner authorized continuing beyond
+the review on 2026-11-29). Start with `docs/modernization/php-8.1/README.md` and
+its active handoff. The executable harness still uses PHP 8.0.30 until the
+runtime migration is implemented.
 
 ## Reproducibility
 
@@ -123,9 +124,9 @@ repository broke this, and had to be replaced.)
 - Do not archive agent-private harnesses, vendor trees, or scratch environments
   inside the repository, even as ignored files. Discard obsolete scratch setup.
 - Keep test dependencies separate from the framework's application dependencies.
-- The owner requested preparation for the PHP 8.0 to 8.1 step on php-8.1. Keep the
-  executable harness at PHP 8.0.30 during preparation; resolve the documented
-  public return-contract decision before implementing the PHP 8.1 migration.
+- A PHP minor-version step requires explicit owner approval. The owner has
+  authorized the PHP 8.0 to 8.1 implementation on php-8.1. Resolve the separately
+  documented consumer-breaking decisions before changing those contracts.
   Do not merge, publish, or change release branches on your own.
 - Keep code changes, test findings, compatibility decisions, and deferred work
   documented in the current phase folder under `docs/modernization/`. Ask the maintainer about unknown method/class purposes;

@@ -29,3 +29,19 @@ Validation: 1,729 PHP 8.0 tests pass without errors/failures/skips and retain
 both lock audits reproduce the inherited four-advisory runtime policy, with
 the tools lock clean. PHP 8.1.34 class-loading probes confirm the return-type
 deprecations recorded in KD-134. Documentation checks report no problems.
+
+## MOD-374 — Fail test discovery on PHP diagnostics (2026-11-29)
+
+Fix R2/KD-135 before advancing PHP. Native and Docker bootstraps install a shared
+strict diagnostic handler before autoloading and test discovery. E_ALL remains
+enabled, with only the existing approved exceptions. Eleven canary cases verify
+failing discovery in unit/inventory/service selection, clean controls and a
+failing execution warning. No framework source or dependency change is included.
+
+Validation: all 1,740 PHP 8.0 tests pass without errors/failures/skips and retain
+100% configured coverage. The inventory is regenerated for this phase.
+[Completed verification](history/DIAGNOSTIC-HARNESS.md) is archived immediately.
+The new review's remaining findings are in the current work list, including its
+previously missing test doubles, silent behavior changes and adapter decision.
+The owner authorized continuing implementation beyond the review; AGENTS.md
+records that explicit step authorization and keeps later steps gated.
