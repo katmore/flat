@@ -55,6 +55,9 @@ trait mapper  {
       }
       
       foreach ($prop as $rp) {
+         if (!$rp->isPublic()) {
+            throw new \ReflectionException('Cannot access non-public property '.$rp->getDeclaringClass()->getName().'::$'.$rp->getName());
+         }
          $ret = $callback($rp->getValue($this),$rp->getName());
          if ($ret!==null) {
       /*
@@ -132,6 +135,9 @@ trait mapper  {
                "is private"
             );
          }
+      }
+      if ($rp->isProtected()) {
+         throw new \ReflectionException('Cannot access non-public property '.$rp->getDeclaringClass()->getName().'::$'.$rp->getName());
       }
       return $rp->getValue($this);
    }

@@ -22,9 +22,8 @@ non-public slots, static fields and uninitialized fields are covered.
 
 ## KD-137 — Reflection access (R4; compatibility work)
 
-PHP 8.1 makes non-public reflected properties accessible by default. Preserve
-flat's already documented public-only mapper contract and its existing protected
-visit ReflectionException explicitly. Do not silently enable non-public access.
+Fixed in MOD-378: explicit public-only access checks preserve ReflectionException
+and prevent protected callbacks/mutations on PHP 8.1. Supported writes are unchanged.
 
 ## KD-138 — PDO native numeric fetches (R4; category B, Q69)
 

@@ -100,3 +100,15 @@ Validation: 1,747 PHP 8.0 tests pass without errors/failures/skips and retain
 independent iteration, original direct next results and repaired factory pairs.
 The inventory is regenerated. [Completed evidence](history/NATIVE-CONTRACTS.md)
 is archived; the complete PHP 8.1 runtime suite remains part of the next step.
+
+## MOD-378 — Preserve public-only mapper reflection access (2026-11-29)
+
+Fix R4/KD-137. PHP 8.1's accessible-by-default reflection no longer silently
+enables protected reads or callbacks. Explicit guards retain ReflectionException
+and reject non-public access before callbacks or mutation. Supported property
+writes remain unchanged. Consumer impact covers explicit ReflectionProperty callers.
+
+Validation: all 33 mapper cases pass on PHP 8.0 and PHP 8.1; a strict PHP 8.1 before/after
+probe demonstrates the former access regression and the restored read/visit
+failure contract. The regression now also asserts that callbacks do not run and
+protected state is unchanged. Inventory regenerated with the new read case.

@@ -38,5 +38,15 @@ PHP 8.0's accepted advisory exceptions remain necessary with the inherited
 dependencies; their removal is pending patched PHP 8.1 dependencies and a
 fresh consumer-resolution check.
 
+## MOD-378 — Enforce the mapper's public-only reflection contract
+
+- PHP 8.0 rejects protected reflection reads/visits with ReflectionException.
+  PHP 8.1's default accessibility would silently allow them and invoke callbacks.
+- The mapper now rejects them explicitly before access or callbacks. The
+  existing public-only contract and protected-write option behavior remain.
+- Search for non-public properties passed to mapper read/visit helpers,
+  including ReflectionProperty objects made accessible by a caller. Public
+  fields and supported write paths need no change.
+
 Prior consumer migrations remain in the
 [PHP 8.0 ledger](../../php-8.0/history/CONSUMER-IMPACT.md).

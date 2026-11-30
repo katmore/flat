@@ -45,6 +45,7 @@ class MapperTest extends TestCase
         return [
             ['missing', cannot_get_property::class],
             ['secret', cannot_get_property::class],
+            ['guarded', \ReflectionException::class],
             [12, \flat\core\mappable\exception\bad_property_name::class],
         ];
     }
@@ -204,8 +205,17 @@ class MapperTest extends TestCase
 
     public function testProtectedVisitPreservesReflectionFailure()
     {
+        $mapper = new MapperFixture;
+        $calls = 0;
         $this->expectException(\ReflectionException::class);
-        (new MapperFixture)->visit(function () { return 'changed'; }, ['guarded']);
+        try {
+            $mapper->visit(function () use (&$calls) { $calls++; return 'changed'; }, ['guarded']);
+        } finally {
+            $this->assertSame(0, $calls);
+            $property = new \ReflectionProperty($mapper, 'guarded');
+            $property->setAccessible(true);
+            $this->assertSame('protected', $property->getValue($mapper));
+        }
     }
 
     public function testPrivateVisitIsIgnoredEvenWithObsoleteFlags()
