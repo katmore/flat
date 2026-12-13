@@ -20,6 +20,25 @@ The owner is deciding whether Authorize.Net retirement belongs in v2.81.0
 or a later major. Keep the wrappers until that answer arrives. SDK 1.9.9
 is required by their legacy classes; 2.0.4 removes them.
 
+## Vendored MongoId fidelity — Q73
+
+`MongoId::__set_state()` in `src/MongoId.php` has an empty body, so it
+returns NULL, while its docblock promises "a new id with the value
+000000000000000000000000". MOD-396 added a test that asserts the current
+NULL result and is named for it.
+
+This is not a defect introduced by flat. `alcaeus/mongo-php-adapter` 1.2.5
+carries the identical empty body and the identical docblock, which the
+adapter in turn inherited from the PECL extension's documentation. The copy
+in `src/MongoId.php` is deliberately minimal and tracks upstream.
+
+Recommendation: leave it as it is. Implementing the docblock would make the
+copy diverge from the upstream it exists to mirror, for a method flat does
+not call, and the approved exception for this file limits it to removing the
+serialization deprecation. If the maintainer would rather match the
+documented PECL behaviour, it becomes a defect with its own entry and the
+MOD-396 test is rewritten to assert the new result.
+
 ## Release and consumer verification
 
 The [handoff](SESSION-HANDOFF.md) retains application/private-consumer
@@ -30,4 +49,4 @@ CodeCoverage 10 now counts five empty legacy methods omitted by the old
 analyser. Their [measurement](../notes/TEST-COVERAGE.md) is recorded; all
 previously measured methods retain hits.
 
-Next identifiers: KD-148 and Q73.
+Next identifiers: KD-148 and Q74.

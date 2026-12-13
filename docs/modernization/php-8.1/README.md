@@ -9,9 +9,12 @@ PHP 8.1.34. Start with the [current handoff](active/SESSION-HANDOFF.md) and
 The runtime is PHP 8.1.34; the [environment note](notes/ENVIRONMENT.md)
 records its verified official image reference and current tooling. PHP 8.1
 is a migration step toward current PHP, rather than a production deployment target.
-All 1,783 PHP tests and 45 JavaScript checks pass. CodeCoverage 10 reports
-99.94% line coverage; the [comparison](notes/TEST-COVERAGE.md) explains its
-newly counted empty methods. Consumer integration and the maintainer's release decisions remain.
+All 1,791 PHP tests pass; 45 JavaScript checks passed at MOD-394. CodeCoverage 10
+reports 1,141/1,146 methods and 99.94% line coverage; the
+[comparison](notes/TEST-COVERAGE.md) explains its newly counted empty methods and
+the measured MongoId patch. The second review's findings F1 to F4 are resolved
+(MOD-395 to MOD-398); F5, F6 and F7 need the maintainer, as does ratifying the
+AGENTS.md MongoId entry. Consumer integration and the maintainer's release decisions remain.
 
 ## Records
 

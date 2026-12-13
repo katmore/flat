@@ -4,6 +4,21 @@ Independent review of php-8.1 at 0b9629f (MOD-374 to MOD-394), 2026-11-30.
 The handoff was read but not trusted. Everything below was rerun from this
 checkout with the repository's own Docker harness.
 
+## Resolution status (2026-12-13)
+
+The findings below are the review's original text and are not rewritten.
+
+- F1: fixed, MOD-395, recorded as KD-147. The PHP 8.0 placement was confirmed
+  against a real PHP 8.0.30 runtime for the reported case and for the broader
+  rule the fix adopts; see MOD-398.
+- F2: fixed, MOD-396. Counting the file exposed a genuine gap (MongoId was
+  9/19 methods, 19/41 lines); tests now cover it fully. Nothing was excluded.
+- F3: AGENTS.md entry added, MOD-397. **Awaiting the maintainer's ratification**,
+  as that list is the maintainer's.
+- F4: recorded as an accepted exception, MOD-397, for the maintainer to confirm.
+- F5, F6, F7: open, and each needs the maintainer. They are carried in
+  [the handoff](SESSION-HANDOFF.md) and [the work list](KNOWN-DEFECTS.md).
+
 ## Results rerun
 
 - `docker/bin/test all --coverage`: 1,783 tests, 8,577 assertions, OK, exit 0.

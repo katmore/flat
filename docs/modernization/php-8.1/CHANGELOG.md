@@ -455,3 +455,43 @@ ordering was not followed. It is recorded here as an accepted exception, for
 the maintainer to confirm. MOD-383 and MOD-388 are unchanged.
 
 Verified: docker/bin/check-docs. Undo: revert this commit.
+
+## MOD-398 — Validate the merged review fixes and confirm the 8.0 slot layout (2026-12-13)
+
+Kind: verification and records. MOD-395, MOD-396 and MOD-397 were prepared
+separately and are merged here; no source, test or configuration changed in
+this entry.
+
+The PHP 8.0 property layout that MOD-395 restores was confirmed against a real
+PHP 8.0.30 runtime rather than taken from the review's description. Eight
+hierarchies were observed through `array_keys((array) $obj)` on 8.0.30 and the
+fixed `_positional_defaults()` reproduces all eight orders on 8.1.34: the
+reported case, the five shapes the review found already correct (three levels,
+a redeclared public, a protected middle slot, an uninitialized typed property,
+a protected child property) and two the fix generalizes to, which the review
+did not cover and MOD-395 could not verify. PHP 8.0 places a parent-private
+slot last whenever any descendant redeclares that name, including a
+child-private redeclaration (`|C|z, w, q, |P|z`) and a redeclaration by a
+middle class (`w, z, q, |P|z`), so the broader rule is the 8.0 behaviour and
+not an over-generalization.
+
+Merged validation (Docker, PHP 8.1.34): the complete suite passes with 1,791
+tests and 8,590 assertions and no errors, failures, warnings, deprecations,
+risky results or skips. Coverage reports 1,141/1,146 methods and 8,968/8,973
+lines (99.94%); the five misses remain the empty legacy definitions recorded
+in notes/TEST-COVERAGE.md. The Clover project metrics carry no covered-class
+count, so no class figure is claimed here. TEST-INVENTORY.md is regenerated
+from the merged suite (969 test methods in 112 files, 1,791 cases).
+Documentation checked: 114 Markdown files, 423 links and 387 repository paths,
+0 problems, with the agent worktrees removed first so they were not scanned.
+
+Q73 is recorded: `MongoId::__set_state()` returns NULL against its docblock,
+which `alcaeus/mongo-php-adapter` 1.2.5 does identically, so it is upstream
+behaviour faithfully copied rather than a defect introduced here. The
+recommendation is to leave it; the maintainer decides.
+
+The second review's findings F1 to F4 are marked resolved in its own document
+without rewriting its text. F5, F6 and F7 stay open and need the maintainer,
+as does ratification of the MOD-397 AGENTS.md entry.
+
+Undo: revert the three merges; this entry records verification only.
