@@ -36,6 +36,12 @@ are: do not "fix", copy or extend them.
 - `tests/tools/apidump.php`: the same notice, raised when flat's `AuthorizeNetARB` and `AuthorizeNetCIM`
   wrappers load, is discarded so the API comparison can describe them (approved 2026-11-27). Nothing else
   is discarded, and `tests/Unit/Tools/ApiDumpTest.php` proves it. It goes with the wrappers (v2.X).
+- `src/MongoId.php`: declares the global class `MongoId`, a minimal copy of the one in
+  `alcaeus/mongo-php-adapter` 1.2.5, loaded through Composer `files` autoloading. It exists because
+  the adapter's class raises a PHP 8.1 deprecation when serialized; the copy fixes that cause with
+  native serialization hooks and hides nothing (approved 2026-12-13, pending the maintainer's
+  confirmation; MOD-379). It is the only third-party class name allowed in `src`: no other file may
+  copy the pattern. It goes when `alcaeus/mongo-php-adapter` is retired or the issue is fixed upstream.
 
 ## Error reporting
 
