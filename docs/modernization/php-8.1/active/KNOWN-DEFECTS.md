@@ -39,6 +39,29 @@ serialization deprecation. If the maintainer would rather match the
 documented PECL behaviour, it becomes a defect with its own entry and the
 MOD-396 test is rewritten to assert the new result.
 
+## The src/flat/vendor folder — Q74
+
+`src/flat/vendor` holds four different kinds of thing under one name: a patched
+copy of a required dependency (alcaeus), flat's own code filed as a third
+party's (`dateQuery`), two cleanly re-namespaced library copies (forceutf8,
+JShrink), and one library wrapped in four loader shims that break the class
+rules (erusev). Every one of those libraries was available on Packagist years
+before it was copied in. The full audit, with evidence, is
+[VENDOR-AUDIT.md](../notes/VENDOR-AUDIT.md).
+
+Part of it can be done in this phase without touching any flat class name:
+move the alcaeus override to `shim/`, drop upstream's `composer.json`,
+`phpunit.xml.dist` and `README.md` from the erusev copies, settle where the old
+plan file belongs, and narrow `CodingRulesTest`'s vendor exemption so
+flat-authored files there are checked.
+
+The rest retires public class names (`flat\vendor\erusev\*`,
+`flat\vendor\neitanod\*`, `flat\vendor\tedious\*`) and so needs the
+owner's decision and a major version. The phase already targets v2.81.0, so
+that window is open now. Also to settle: `dateQuery` depends on
+`azuyalabs/yasumi`, which flat does not require, so consumers calling it get a
+fatal error; and nothing in flat's `src` calls JShrink any more.
+
 ## Release and consumer verification
 
 The [handoff](SESSION-HANDOFF.md) retains application/private-consumer
@@ -49,4 +72,4 @@ CodeCoverage 10 now counts five empty legacy methods omitted by the old
 analyser. Their [measurement](../notes/TEST-COVERAGE.md) is recorded; all
 previously measured methods retain hits.
 
-Next identifiers: KD-148 and Q74.
+Next identifiers: KD-148 and Q75.

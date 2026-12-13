@@ -590,3 +590,36 @@ asserted path), AGENTS.md and the phase's live documents. Printed paths in
 earlier entries and in `history/` stay as written.
 
 Undo: move the file back and reverse the six reference updates.
+
+## MOD-402 — Audit src/flat/vendor and record Q74 (2026-12-13)
+
+Kind: investigation and records, at the owner's request. No code, test or
+configuration change.
+
+Moving the MongoId patch raised the question of what else sits in flat's source
+under a third party's name. [notes/VENDOR-AUDIT.md](notes/VENDOR-AUDIT.md)
+records the result: 22 files, about 4,167 lines, holding four different kinds of
+thing. One is a shim in the same sense as MongoId (a patched copy of the
+required alcaeus package, declared in that package's own namespace and PSR-4
+mapped to override it). One is flat's own code filed as a third party's
+(`dateQuery`, camel case, depending on a package flat does not require). Two are
+clean re-namespaced library copies. One library carries four flat-authored
+loader shims, two of which `require_once` a class file and redeclare its class
+under a second name, which the class rules forbid; `tests/Unit/CodingRulesTest.php`
+skips `/src/flat/vendor/`, so the test that enforces those rules cannot see them.
+
+Every vendored library was on Packagist years before it was copied in, from 2012
+to 2015. The Parsedown copies include upstream's own `composer.json`, and
+ParsedownExtra's manifest declares a Composer dependency on Parsedown that flat
+satisfies by hand with `require_once`. A previous phase hand-updated the copies
+from Parsedown 1.5.0 and ParsedownExtra 0.6.x, and the suite records that 1.5.0
+carried an attribute-injection cross-site scripting bug, which an ordinary
+dependency update would have fixed.
+
+The audit separates what can be done in this phase from what retires public
+class names and needs the owner and a major version. Q74 carries the decision.
+
+Verified: documentation checked, 116 files, 426 links, 404 repository paths, 0
+problems. Nothing was moved or deleted by this entry.
+
+Undo: revert this commit.
