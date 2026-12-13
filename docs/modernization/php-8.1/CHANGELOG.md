@@ -495,3 +495,27 @@ without rewriting its text. F5, F6 and F7 stay open and need the maintainer,
 as does ratification of the MOD-397 AGENTS.md entry.
 
 Undo: revert the three merges; this entry records verification only.
+
+## MOD-399 — Mark the MongoId exception in its file and record the slot-layout evidence (2026-12-13)
+
+Kind: rules marker and evidence. No behaviour, test or configuration change.
+
+Two gaps against AGENTS.md from the MOD-395 to MOD-398 work, found by auditing
+the result against the file rather than by a review:
+
+- "Approved exceptions" states that each approved place carries a comment block
+  marking it as an approved exception. MOD-397 added the `src/MongoId.php` entry
+  to that list but left the file unmarked. The file now carries the block, in the
+  form the other approved places use, including the removal condition and the
+  guard's residual risk. It remains pending the maintainer's confirmation.
+- MOD-398 rested its PHP 8.0 claim on a probe that existed only in the agent's
+  scratch directory, which the reproducibility rule forbids. The method, the
+  script and the observed PHP 8.0.30 output are recorded in
+  [history/SLOT-LAYOUT.md](history/SLOT-LAYOUT.md) so the measurement can be
+  re-run from this repository alone.
+
+Verified: `php -l` on the marked file, and the documentation check over the
+merged tree. The suite was not re-run: a comment block and a new document change
+no executable code, and MOD-398 records the full merged run.
+
+Undo: revert this commit; the AGENTS.md entry and MOD-398 stand on their own.

@@ -13,6 +13,15 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+/*
+ * APPROVED EXCEPTION to the class-name rules (AGENTS.md, "Approved exceptions"; approved 2026-12-13, pending the
+ * maintainer's confirmation; MOD-379). This declares the global class MongoId, a minimal copy of the one in
+ * alcaeus/mongo-php-adapter 1.2.5, loaded through Composer `files` autoloading. The adapter's own class raises a PHP 8.1
+ * deprecation when serialized; this copy fixes that cause with native serialization hooks and hides nothing. It is the only
+ * third-party class name allowed in src: no other file may copy this pattern. It goes when alcaeus/mongo-php-adapter is
+ * retired or the issue is fixed upstream. If anything loads the adapter's MongoId first, the guard below keeps the upstream
+ * class and the deprecation reappears visibly.
+ */
 if (class_exists('MongoId', false)) {
     return;
 }
