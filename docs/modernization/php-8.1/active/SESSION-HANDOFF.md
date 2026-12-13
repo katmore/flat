@@ -34,6 +34,16 @@ Findings F1 to F4 of [the second review](ADVERSARIAL-REVIEW-2.md) are resolved
 - Q72: decide whether to retire the deprecated Authorize.Net wrappers in
   v2.81.0 or retain them for a later major. They remain, with SDK 1.9.9 and
   required annotations. No feature deletion is inferred from the v2 target.
+- Q74 to Q78: the `src/flat/vendor` folder. The part that retires no class name
+  is done (MOD-403, MOD-404). The rest waits on four decisions, each with a
+  recommendation in [KNOWN-DEFECTS.md](KNOWN-DEFECTS.md): the two dependencies
+  flat uses but does not require, the markdown parser, JShrink, and
+  `dateQuery`'s name. The plan and the order of work are in
+  [VENDOR-WORK.md](VENDOR-WORK.md).
+- Two AGENTS.md "Approved exceptions" entries are marked pending the
+  maintainer's confirmation: `shim/MongoId.php` (MOD-379) and
+  `shim/alcaeus/mongo-php-adapter/Helper/ReadPreference.php` (MOD-403). That
+  list is the maintainer's alone, so both need ratifying or striking.
 - The maintainer decides phase completion, release/tag creation and master.
   There is no publication, release or master-merge authorization.
 
@@ -60,4 +70,12 @@ method lost coverage. Review their intended role before assigning/removing
 behaviour. Optional cleanup of untouched source PHP-version headers remains.
 The [inherited mutation findings](../history/MUTATION-TRIAGE.md) are triaged.
 
-Work only on php-8.1. Next change: MOD-399; next defect/question: KD-148/Q74.
+The suite's assertion count moves between runs on identical code: 8,564 to
+8,601 over six runs of the same 1,791 tests, including two runs that changed no
+PHP at all. The test count and the result never vary. A filtered rerun of the
+file-walking tests was stable, so the variance is in the service-backed tests,
+where some assertions run only on a retry path. Nothing is hidden by it, but an
+assertion count that cannot be compared between runs is worth settling; it is
+not yet investigated.
+
+Work only on php-8.1. Next change: MOD-406; next defect/question: KD-148/Q79.

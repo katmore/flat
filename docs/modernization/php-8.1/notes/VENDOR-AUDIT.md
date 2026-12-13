@@ -5,14 +5,15 @@ Audit of 2026-12-13, prompted by moving the MongoId patch to `shim/` (MOD-401).
 kinds of thing under one name, which is why it reads as a single mistake and
 is not one.
 
-An old plan of the owner's sits in the folder itself
-(src/flat/vendor/github-publishing-plan.txt): move every vendored library out
-of flat into a separate `flat-vendor` repository. It names
-`\flat\deploy\minify` as JShrink's consumer; that class no longer exists.
+An old plan of the owner's sat in the folder itself, as a text file named
+github-publishing-plan.txt: move every vendored library out of flat into a
+separate `flat-vendor` repository. It names `\flat\deploy\minify` as JShrink's
+consumer; that class no longer exists. MOD-404 moved it, unchanged, to
+[../history/VENDOR-PLAN.md](../history/VENDOR-PLAN.md).
 
 ## 1. A shim: a patched copy of a required dependency
 
-- `src/flat/vendor/alcaeus/mongo-php-adapter/Helper/ReadPreference.php`
+- `shim/alcaeus/mongo-php-adapter/Helper/ReadPreference.php`
 
 Declares `Alcaeus\MongoDbAdapter\Helper\ReadPreference`, the third party's own
 namespace, and `composer.json` PSR-4-maps that namespace here so this copy
@@ -20,8 +21,9 @@ overrides the installed package. `alcaeus/mongo-php-adapter` is a real Composer
 requirement, so this is the same category as the MongoId patch: a workaround for
 someone else's code, not flat's code.
 
-This belongs in `shim/`. Moving it changes no flat class name, because the class
-name is not flat's.
+It belonged in `shim/` and is there now: MOD-403 moved it, with the upstream
+license, out of flat's own source tree. The move changed no flat class name,
+because the class name is not flat's.
 
 ## 2. flat's own code, filed as if it were someone else's
 
@@ -74,13 +76,14 @@ second name. `tests/Unit/CodingRulesTest.php` skips every path containing
 `/src/flat/vendor/`, so the test that enforces those rules cannot see the only
 place in the repository that breaks them.
 
-The folder also ships upstream's own `composer.json`, `phpunit.xml.dist` and
-`README.md` for both packages. The `LICENSE` files must stay; those three serve
-nothing here.
+The folder also shipped upstream's own `composer.json`, `phpunit.xml.dist` and
+`README.md` for both packages, which served nothing here; MOD-404 deleted the
+six files and kept both `LICENSE.txt` files beside the code.
 
 ## 5. Not code
 
-- `src/flat/vendor/github-publishing-plan.txt`
+The owner's old plan note, now
+[../history/VENDOR-PLAN.md](../history/VENDOR-PLAN.md) (MOD-404).
 
 ## Were they available through Composer?
 

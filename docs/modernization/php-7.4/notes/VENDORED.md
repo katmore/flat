@@ -6,8 +6,10 @@ This note covers the one file that is not a bundled library but a corrected copy
 
 ## The adapter's read-preference trait
 
-- File: `src/flat/vendor/alcaeus/mongo-php-adapter/Helper/ReadPreference.php`, from
+- File: src/flat/vendor/alcaeus/mongo-php-adapter/Helper/ReadPreference.php, from
   `alcaeus/mongo-php-adapter` 1.2.5, `lib/Alcaeus/MongoDbAdapter/Helper/ReadPreference.php`.
+  The path above is where the file stood in this phase; the php-8.1 phase moved it to
+  `shim/alcaeus/mongo-php-adapter/Helper/ReadPreference.php` (MOD-403).
 - Why: the adapter is archived and its newest release uses what ext-mongodb 1.20 deprecates (Q53): the integer
   `ReadPreference::RP_*` constants, an integer mode in the constructor and `getMode()`. Every database object
   raised the deprecations.

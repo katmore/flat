@@ -49,18 +49,73 @@ rules (erusev). Every one of those libraries was available on Packagist years
 before it was copied in. The full audit, with evidence, is
 [VENDOR-AUDIT.md](../notes/VENDOR-AUDIT.md).
 
-Part of it can be done in this phase without touching any flat class name:
-move the alcaeus override to `shim/`, drop upstream's `composer.json`,
-`phpunit.xml.dist` and `README.md` from the erusev copies, settle where the old
-plan file belongs, and narrow `CodingRulesTest`'s vendor exemption so
-flat-authored files there are checked.
+The part that touches no flat class name is done: MOD-403 moved the alcaeus
+override to `shim/` with its license, and MOD-404 dropped upstream's
+`composer.json`, `phpunit.xml.dist` and `README.md` from the erusev copies and
+moved the old plan note out of `src/`. Narrowing `CodingRulesTest`'s vendor
+exemption cannot follow yet: it turns the suite red while the erusev wrappers
+and JShrink are still there, so it is the last step.
 
 The rest retires public class names (`flat\vendor\erusev\*`,
 `flat\vendor\neitanod\*`, `flat\vendor\tedious\*`) and so needs the
 owner's decision and a major version. The phase already targets v2.81.0, so
-that window is open now. Also to settle: `dateQuery` depends on
-`azuyalabs/yasumi`, which flat does not require, so consumers calling it get a
-fatal error; and nothing in flat's `src` calls JShrink any more.
+that window is open now. The plan, the order of work and the names each step
+retires are in [VENDOR-WORK.md](VENDOR-WORK.md); the decisions it waits on are
+Q75 to Q78 below.
+
+## Undeclared dependencies — Q75
+
+flat's `composer.json` does not require two packages its own source uses:
+
+- `php-amqplib/php-amqplib`, used by `src/flat/db/driver/rabbitmq.php` and
+  `src/flat/event/alert.php`.
+- `azuyalabs/yasumi`, used by `src/flat/vendor/azuyalabs/yasumi/dateQuery.php`.
+
+A consumer who installs flat and reaches either gets a fatal error. Both are
+present in `tests/docker/runtime/composer.json`, which is why the suite never
+caught it. In the other direction, `doctrine/annotations` is required and is
+referenced by nothing in `src` or `tests`.
+
+Question: does each of the two go in `require` or in `suggest`, and is the
+annotations requirement dead? Recommendation: `require` for both, since the
+driver and the alert path are flat's own code and fail without them, and drop
+`doctrine/annotations` unless the maintainer knows a consumer that relies on
+flat pulling it in. Adding a requirement is additive for consumers, so this can
+land before the renames.
+
+## Markdown parser — Q76
+
+`flat\core\md\convert` reaches Parsedown Extra through four flat-authored
+wrapper files. The copies are Parsedown 1.8.0 and Parsedown Extra 0.9.0, both
+brought up by hand after a frozen 1.5.0 shipped an XSS that
+`tests/Unit/Vendor/MarkdownTest.php` still records.
+
+Question: require `erusev/parsedown-extra` from Composer, or move to a
+maintained parser? Recommendation: require the package. It is the smaller change
+and keeps safe mode, which is Parsedown's own feature and which
+`flat\core\md\convert` relies on. Upstream is quiet, so a later move stays on
+the table; doing both at once mixes a packaging fix with a behaviour change.
+
+## JShrink — Q77
+
+Nothing in flat's `src` calls it; the class that did, `flat\deploy\minify`, is
+gone. Its only exercise is `tests/Unit/Vendor/JsMinifierTest.php` and
+`tests/tools/minifier-cases.php`. The folder also misspells the author: the
+package is `tedivm/jshrink`, and `tedious/jshrink` does not exist.
+
+Question: delete it, or require `tedivm/jshrink` and keep a flat entry point?
+Recommendation: delete it. flat does not use it, and a consumer who wants a JS
+minifier can require one directly.
+
+## dateQuery's name and home — Q78
+
+`src/flat/vendor/azuyalabs/yasumi/dateQuery.php` is not vendored code at all. It
+is flat's own class, filed under a third party's folder, named in camel case
+against flat's own rule.
+
+Question: what is its new name and home under `src/flat/core`? Recommendation:
+`flat\core\date\holiday_query`, which says what it does and follows flat's
+lowercase-and-underscores rule. Its dependency is Q75.
 
 ## Release and consumer verification
 
@@ -72,4 +127,4 @@ CodeCoverage 10 now counts five empty legacy methods omitted by the old
 analyser. Their [measurement](../notes/TEST-COVERAGE.md) is recorded; all
 previously measured methods retain hits.
 
-Next identifiers: KD-148 and Q75.
+Next identifiers: KD-148 and Q79.

@@ -697,3 +697,46 @@ Consumer impact: none. No PHP file changed and the Composer autoload is
 untouched, so no class, method or behavior differs.
 
 Undo: revert this commit.
+
+## MOD-405 — Record the vendor plan and the decisions it waits on (2026-12-13)
+
+Kind: documentation. No code, test or configuration changed.
+
+[notes/VENDOR-AUDIT.md](notes/VENDOR-AUDIT.md) described the folder as MOD-402
+found it. It now says what MOD-403 and MOD-404 changed, so the note reads as
+what is true now: the alcaeus patch is in `shim/`, upstream's packaging files
+are gone from the erusev copies, and the owner's old plan note is in this
+phase's `history/`.
+
+[active/VENDOR-WORK.md](active/VENDOR-WORK.md) is new: the plan for the rest.
+It records what is done, why narrowing `CodingRulesTest`'s vendor exemption has
+to come last, the packaging defects that can be fixed without retiring a name,
+the four libraries one at a time, the order of work, and the class names each
+step retires.
+
+[active/KNOWN-DEFECTS.md](active/KNOWN-DEFECTS.md) gains four questions, each
+with a recommendation: Q75 the two dependencies flat's own source uses but does
+not require (`php-amqplib/php-amqplib`, `azuyalabs/yasumi`) and the
+`doctrine/annotations` requirement nothing references; Q76 whether the markdown
+parser comes from Composer or is replaced; Q77 whether JShrink is deleted or
+required; Q78 `dateQuery`'s new name and home. Q74's status is brought up to
+date.
+
+`docs/modernization/php-7.4/notes/VENDORED.md` records where the alcaeus patch
+stood in that phase. The recorded path stays as written, as the rule for past
+entries requires, and a line beside it points at the file's present location so
+the note stays navigable. The path is no longer in backticks, because
+`bin/check-docs` checks a backticked repository path against the working tree
+and that path is now historical, as was done for src/MongoId.php in MOD-401.
+
+[active/SESSION-HANDOFF.md](active/SESSION-HANDOFF.md) carries the vendor status
+and the two approved-exception entries awaiting the maintainer's ratification
+into the maintainer's decision list. It also records an observation not yet
+investigated: the suite's assertion count moves between runs on identical code,
+8,564 to 8,601 over six runs of the same 1,791 tests, two of which changed no
+PHP. The test count and the result never vary, and a filtered rerun of the
+file-walking tests was stable, so the variance is in the service-backed tests.
+
+Consumer impact: none; no behavior changed.
+
+Undo: revert this commit.
