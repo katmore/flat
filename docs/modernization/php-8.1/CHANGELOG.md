@@ -396,3 +396,28 @@ maintainer-only publication/master decisions. Optional legacy header cleanup
 and the newly measured empty definitions remain recorded. Prior phases'
 active folders contain only their placeholders. No release is published and
 master is unchanged.
+
+## MOD-397 — Record two review findings: MongoId rule and KD-146 timing (2026-12-13)
+
+Kind: documentation and rules only. No code, test or configuration changes.
+
+F3 of the second adversarial review: AGENTS.md "Approved exceptions" now names
+`src/MongoId.php` (the MOD-379 replacement of the adapter's global MongoId
+class). Its class rules allowed third-party class names only in test support
+files, so the file looked like a violation that a later agent might remove or
+copy. The entry states why it exists, that nothing else may copy it, and its
+removal condition: the adapter is retired or fixed upstream. The residual risk
+(anything that loads the adapter's MongoId before Composer's files autoload
+makes the class_exists guard keep the upstream class, so the deprecation
+reappears visibly) stays in the review record, as it is not a rule. This entry
+is new and awaits the maintainer's ratification or rewording.
+
+F4: AGENTS.md requires a phase's known defects to be fixed before its PHP
+version step, so bug fixes and runtime upgrades never mix. KD-146 (XML
+structure metadata, MOD-388) is not caused by PHP 8.1 and landed after the
+runtime pin (MOD-383). The fix itself was verified (MOD-388, MOD-389: full
+suite passes) and is not in question; it has its consumer-impact entry. The
+ordering was not followed. It is recorded here as an accepted exception, for
+the maintainer to confirm. MOD-383 and MOD-388 are unchanged.
+
+Verified: docker/bin/check-docs. Undo: revert this commit.
