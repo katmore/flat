@@ -660,3 +660,40 @@ the phase's live notes. Printed paths in earlier entries, in earlier phases and
 in `history/` stay as written. `src/flat/vendor/alcaeus/` no longer exists.
 
 Undo: move the folder back and reverse the six reference updates.
+## MOD-404 — Remove inert upstream files from the erusev copies; move the vendor plan out of src (2026-12-13)
+
+Kind: cleanup of files, from [notes/VENDOR-AUDIT.md](notes/VENDOR-AUDIT.md). No PHP
+file, autoload mapping, test or configuration changed.
+
+Two independent changes:
+
+- The Parsedown and ParsedownExtra copies carried the upstream projects' own
+  `composer.json`, `phpunit.xml.dist` and `README.md`. Composer ignores a nested
+  `composer.json`, PHPUnit ignores a nested `phpunit.xml.dist`, and each README
+  documents the upstream project, not flat. Nothing in the repository refers to
+  them. The six files are deleted. Both `LICENSE.txt` files and both library
+  files stay.
+- `src/flat/vendor/github-publishing-plan.txt` was the maintainer's own old
+  planning note, not code, and `src/` holds flat's own code only. It moved to
+  [history/VENDOR-PLAN.md](history/VENDOR-PLAN.md) with an archive banner. The
+  original text is unchanged, inside a fenced block.
+
+The six deleted files are a third party's project files inside a vendored copy.
+They are not flat's own documents, so the rule against deleting documents, which
+protects flat's phase documents, does not send them to `history/`.
+
+### Path map for MOD-404
+
+- `src/flat/vendor/github-publishing-plan.txt` is now
+  `docs/modernization/php-8.1/history/VENDOR-PLAN.md`.
+- Deleted: `src/flat/vendor/erusev/src/Parsedown/composer.json`,
+  `src/flat/vendor/erusev/src/Parsedown/phpunit.xml.dist`,
+  `src/flat/vendor/erusev/src/Parsedown/README.md`.
+- Deleted: `src/flat/vendor/erusev/src/ParsedownExtra/composer.json`,
+  `src/flat/vendor/erusev/src/ParsedownExtra/phpunit.xml.dist`,
+  `src/flat/vendor/erusev/src/ParsedownExtra/README.md`.
+
+Consumer impact: none. No PHP file changed and the Composer autoload is
+untouched, so no class, method or behavior differs.
+
+Undo: revert this commit.
