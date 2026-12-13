@@ -24,6 +24,19 @@ These existing definitions contain no statements in their bodies. Their
 behaviour is unchanged. The percentage now exposes these unexercised
 legacy definitions; no previously measured method lost execution coverage.
 
+## Measured surface after MOD-396
+
+The source filter also lists src/MongoId.php, the Composer `files` patch
+that replaces the adapter's global MongoId class. Counting it adds one
+class, 19 methods and 41 lines, all covered after seven added tests. The
+numbers above are the src/flat-only comparison; the current run reports:
+
+- Classes: 333/336 (99.11%).
+- Methods: 1,141/1,146 (99.56%).
+- Lines: 8,960/8,965 (99.94%).
+
+The same five empty legacy methods remain the only misses.
+
 ## Diagnostics and subprocesses
 
 All 22 canaries pass: file/provider discovery diagnostics in unit, inventory

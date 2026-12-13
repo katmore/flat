@@ -6,7 +6,7 @@ Regenerate with `bin/test inventory [KNOWN-DEFECTS.md] > TEST-INVENTORY.md` (or
 PHPUnit's `--list-tests-xml` and converts it with
 `tests/tools/inventory.php`.
 
-- 962 test methods in 112 files, running 1784 test cases.
+- 968 test methods in 112 files, running 1790 test cases.
 - 152 methods use a data provider (one case per data set).
 - 0 methods still assert defective behavior (`@group known-defect`); KD IDs are from `docs/modernization/php-8.1/active/KNOWN-DEFECTS.md`.
 - Each entry is a test method with its line in the file; the method name is the test's claim.
@@ -934,35 +934,34 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testCliErrorExposesStatusUsageFlagAndData` (line 42)
 - `testCloudErrorsExposeParameterAndChildClass` (line 53)
 
-### `tests/Unit/Data/MapperTest.php` (27)
+### `tests/Unit/Data/MapperTest.php` (26)
 
-- `testBaseFieldListIsAbsentAndUnknownDumpTypesUseHumanFallback` (line 50)
-- `testOnlyLiteralFlagsTransformFieldValues` (line 62)
-- `testWebviewDataIsHtmlEncodedOnConstruction` (line 74)
-- `testRuleConsumerReceivesConstructedAndExplicitRules` (line 83)
-- `testFieldListUsesTheInstanceAndCachesPerClass` (line 91)
-- `testConstructorsMapNamedAndPositionalDataAndIgnoreUnknownFields` (line 99)
-- `testPositionalMappingKeepsPhp80DeclarationOrderAcrossInheritance` (line 109)
-- `testPositionalMappingPlacesShadowedParentPrivateSlotLast` (line 118)
-- `testFieldInspectionAndCallbacks` (line 126)
-- `testInvalidFieldName` (line 146)
-- `testMissingField` (line 151)
-- `testMagicFieldAccessStrippingAndFallbacks` (line 156)
-- `testEachFieldAndScalarConversions` (line 172)
-- `testRecursiveHtmlEncodingClonesTheData` (line 189)
-- `testTypeAndLifecycleInterfaces` (line 200)
-- `testStringRepresentations` (line 209)
-- `testInvalidStringifierThrows` (line 226): 3 data-provider cases
-- `testKeyPrefixMappingPreservesUnmatchedKeysAndExistingMap` (line 232)
-- `testInvalidPrefixThrows` (line 240)
-- `testEmptyMappingKeyThrows` (line 246)
-- `testNumericConversionPreservesNonNumericStrings` (line 253): 4 data-provider cases
-- `testDumpFormatsAndStringFailureRecovery` (line 261)
-- `testHtmlEncodingPlainObjectsAndUnsupportedResources` (line 279)
-- `testUtf8FixOnlyTouchesSelectedStringFields` (line 291)
-- `testMapAppliesMissingDefaultsAndOptionalEmptyDefaults` (line 299)
-- `testRuleObjectConstructorAndRemapping` (line 312)
-- `testInvalidMappingRules` (line 321): 3 data-provider cases
+- `testBaseFieldListIsAbsentAndUnknownDumpTypesUseHumanFallback` (line 48)
+- `testOnlyLiteralFlagsTransformFieldValues` (line 60)
+- `testWebviewDataIsHtmlEncodedOnConstruction` (line 72)
+- `testRuleConsumerReceivesConstructedAndExplicitRules` (line 81)
+- `testFieldListUsesTheInstanceAndCachesPerClass` (line 89)
+- `testConstructorsMapNamedAndPositionalDataAndIgnoreUnknownFields` (line 97)
+- `testPositionalMappingKeepsPhp80DeclarationOrderAcrossInheritance` (line 107)
+- `testFieldInspectionAndCallbacks` (line 116)
+- `testInvalidFieldName` (line 136)
+- `testMissingField` (line 141)
+- `testMagicFieldAccessStrippingAndFallbacks` (line 146)
+- `testEachFieldAndScalarConversions` (line 162)
+- `testRecursiveHtmlEncodingClonesTheData` (line 179)
+- `testTypeAndLifecycleInterfaces` (line 190)
+- `testStringRepresentations` (line 199)
+- `testInvalidStringifierThrows` (line 216): 3 data-provider cases
+- `testKeyPrefixMappingPreservesUnmatchedKeysAndExistingMap` (line 222)
+- `testInvalidPrefixThrows` (line 230)
+- `testEmptyMappingKeyThrows` (line 236)
+- `testNumericConversionPreservesNonNumericStrings` (line 243): 4 data-provider cases
+- `testDumpFormatsAndStringFailureRecovery` (line 251)
+- `testHtmlEncodingPlainObjectsAndUnsupportedResources` (line 269)
+- `testUtf8FixOnlyTouchesSelectedStringFields` (line 281)
+- `testMapAppliesMissingDefaultsAndOptionalEmptyDefaults` (line 289)
+- `testRuleObjectConstructorAndRemapping` (line 302)
+- `testInvalidMappingRules` (line 311): 3 data-provider cases
 
 ### `tests/Unit/Data/Orm/LegacyOrmTest.php` (4)
 
@@ -1104,13 +1103,20 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testSlaveOkayTogglesSecondaryPreferredAndReportsTheEarlierState` (line 109)
 - `testSlaveOkayKeepsTheTagSets` (line 120)
 
-### `tests/Unit/Db/MongoIdTest.php` (5)
+### `tests/Unit/Db/MongoIdTest.php` (12)
 
 - `testComposerLoadsThePatchedClass` (line 10)
 - `testNativeSerializationRoundTripsTheIdentifierAndJson` (line 15)
 - `testLegacyPhpPayloadsRemainReadable` (line 27)
 - `testDirectLegacySerializationMethodsRetainTheirContract` (line 35)
 - `testMalformedNativePayloadsFailWithoutChangingTheIdentifier` (line 46): 4 data-provider cases
+- `testIsValidAcceptsIdentifiersAndRejectsEverythingElse` (line 60)
+- `testIdentifierComponentsAreDecodedFromTheHexString` (line 72)
+- `testIdentifierIsCopiedFromAnotherIdentifierObject` (line 82)
+- `testInvalidIdentifierStringIsRejected` (line 89)
+- `testIdPropertyIsReadOnlyAndRaisesTheDocumentedDeprecation` (line 96)
+- `testHostnameIsTheMachinesHostname` (line 122)
+- `testSetStateReturnsNothingAsTheVendoredPatchDoes` (line 127)
 
 ### `tests/Unit/Db/Pdo/ConnectionTest.php` (8)
 
