@@ -396,3 +396,14 @@ maintainer-only publication/master decisions. Optional legacy header cleanup
 and the newly measured empty definitions remain recorded. Prior phases'
 active folders contain only their placeholders. No release is published and
 master is unchanged.
+
+## MOD-395 — Place shadowed parent-private slots last (2026-12-13)
+
+Fixes KD-147 (review finding F1). `_positional_defaults()` in
+`src/flat/core/mapper.php` now appends a parent-private slot that a subclass
+redeclares after every other slot, as PHP 8.0 did. Other shapes are unchanged.
+New regression `testPositionalMappingPlacesShadowedParentPrivateSlotLast`
+failed before the fix (`q` stayed 'q' instead of 3).
+
+Validation (Docker, PHP 8.1.34): full suite 1,784 tests, 8,538 assertions, no
+failures, errors, warnings, deprecations, risky results or skips.
