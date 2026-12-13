@@ -25,7 +25,8 @@ by MOD-401), outside flat's PSR-4 namespace and outside `src/` because it is a
 shim rather than flat's own code. Composer files autoloading selects it before
 the adapter's original PSR-0 fallback. This is a patched class, with no alias
 or forwarding include; the remaining adapter stays a Composer dependency.
-The upstream license is preserved beside the existing vendored helper.
+The upstream license block is kept inside the file; the adapter's patched
+ReadPreference trait and its LICENSE are in `shim/alcaeus/mongo-php-adapter/` (MOD-403).
 
 MOD-379 adds native serialization hooks, validates their identifier payload and
 declares jsonSerialize(): mixed instead of its suppression attribute. Legacy

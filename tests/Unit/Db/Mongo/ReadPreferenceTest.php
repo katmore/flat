@@ -38,7 +38,7 @@ class ReadPreferenceTest extends TestCase
     public function testFlatsCopyOfTheTraitIsTheOneThatLoads()
     {
         $file = (new \ReflectionClass(ReadPreference::class))->getFileName();
-        $this->assertSame(realpath(__DIR__.'/../../../../src/flat/vendor/alcaeus/mongo-php-adapter/Helper/ReadPreference.php'), realpath($file));
+        $this->assertSame(realpath(__DIR__.'/../../../../shim/alcaeus/mongo-php-adapter/Helper/ReadPreference.php'), realpath($file));
     }
 
     public function testTheDefaultIsPrimaryWithoutTags()

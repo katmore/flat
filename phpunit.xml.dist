@@ -21,6 +21,7 @@
         <include>
             <directory suffix=".php">src/flat</directory>
             <file>shim/MongoId.php</file>
+            <file>shim/alcaeus/mongo-php-adapter/Helper/ReadPreference.php</file>
         </include>
     </source>
     <coverage includeUncoveredFiles="false"/>

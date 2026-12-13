@@ -42,6 +42,13 @@ are: do not "fix", copy or extend them.
   native serialization hooks and hides nothing (approved 2026-12-13, pending the maintainer's
   confirmation; MOD-379). It is the only third-party class name allowed in `src`: no other file may
   copy the pattern. It goes when `alcaeus/mongo-php-adapter` is retired or the issue is fixed upstream.
+- `shim/alcaeus/mongo-php-adapter/Helper/ReadPreference.php`: declares the trait
+  `Alcaeus\MongoDbAdapter\Helper\ReadPreference`, in the adapter's own namespace, a copy of one trait of
+  `alcaeus/mongo-php-adapter` 1.2.5 that passes string modes instead of the integer constants and
+  `getMode()` that ext-mongodb 1.20 deprecates (flat's change, Q53). Composer `psr-4` maps that namespace
+  to this folder, so the copy overrides the installed package's trait; nothing is hidden (approved
+  2026-12-13, pending the maintainer's confirmation; MOD-403). No other file may copy the pattern. It goes
+  when `alcaeus/mongo-php-adapter` is retired, dropped or fixed upstream.
 
 ## Error reporting
 

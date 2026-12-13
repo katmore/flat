@@ -623,3 +623,40 @@ Verified: documentation checked, 116 files, 426 links, 404 repository paths, 0
 problems. Nothing was moved or deleted by this entry.
 
 Undo: revert this commit.
+
+## MOD-403 — Move the alcaeus ReadPreference patch to shim/ (2026-12-13)
+
+Kind: repository layout and documentation, following the MOD-402 audit. The
+trait body is unchanged apart from its header comment; no behaviour changed.
+
+`src/flat/vendor/alcaeus/` held a corrected copy of one trait of the required
+`alcaeus/mongo-php-adapter`, declared in that package's own namespace and
+PSR-4 mapped so it overrides the installed package. That is a shim in the sense
+AGENTS.md defines ("Compatibility shims live in `shim/`"), not vendored library
+code, and `src/` holds flat's own code only. It now lives in `shim/`, mirroring
+upstream's layout so the mapping still points at a folder holding the class
+file, with upstream's LICENSE beside it.
+
+The file now opens with a full explanation, as `shim/MongoId.php` does: what it
+is, why it exists (the adapter calls what ext-mongodb 1.20 deprecates; the
+adapter is archived, so the cause is fixed here, Q53), what it changes, how the
+`psr-4` mapping makes it take effect, that nothing is suppressed, that the
+pattern must not be copied, and the condition on which it goes away. The
+approved-exceptions list in AGENTS.md gains an entry for it, marked pending the
+maintainer's confirmation.
+
+Verified: see the verification note at the end of this entry.
+
+### Path map for MOD-403
+
+- `src/flat/vendor/alcaeus/mongo-php-adapter/Helper/ReadPreference.php` → `shim/alcaeus/mongo-php-adapter/Helper/ReadPreference.php`
+- `src/flat/vendor/alcaeus/mongo-php-adapter/LICENSE` → `shim/alcaeus/mongo-php-adapter/LICENSE`
+
+Updated with it: `composer.json` (`autoload.psr-4`), `docker/Dockerfile` (the
+image copy), `phpunit.xml.dist` (the coverage filter, as for MongoId),
+`tests/docker/runtime/composer.json` (the image's autoloader),
+`tests/Unit/Db/Mongo/ReadPreferenceTest.php` (the asserted path), AGENTS.md and
+the phase's live notes. Printed paths in earlier entries, in earlier phases and
+in `history/` stay as written. `src/flat/vendor/alcaeus/` no longer exists.
+
+Undo: move the folder back and reverse the six reference updates.

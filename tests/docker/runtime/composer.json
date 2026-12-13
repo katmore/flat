@@ -20,7 +20,7 @@
       "/app/shim/MongoId.php"
     ],
     "psr-4": {
-      "Alcaeus\\MongoDbAdapter\\Helper\\": "/app/src/flat/vendor/alcaeus/mongo-php-adapter/Helper/"
+      "Alcaeus\\MongoDbAdapter\\Helper\\": "/app/shim/alcaeus/mongo-php-adapter/Helper/"
     }
   },
   "conflict": {

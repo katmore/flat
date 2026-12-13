@@ -1,4 +1,58 @@
 <?php
+/**
+ * SHIM. This is not flat's code. It is a patched copy of one trait from a third party's package, carried
+ * only to work around breakage in a dependency, and it is meant to be deleted one day. See AGENTS.md,
+ * "Compatibility shims live in `shim/`" and "Approved exceptions".
+ *
+ * APPROVED EXCEPTION to flat's class-name rules (approved 2026-12-13, pending the maintainer's
+ * confirmation). It declares a trait in the third party's own namespace, `Alcaeus\MongoDbAdapter\Helper`,
+ * not in `flat\...`. Added by flat's change Q53, moved here from src/flat/vendor/alcaeus/ by MOD-403.
+ *
+ * WHY THIS FILE EXISTS
+ *
+ * 1. flat's Mongo driver, src/flat/db/driver/mongo.php, is written against the legacy ext-mongo API
+ *    (\MongoClient, \MongoCollection). PHP removed that extension in 7.0.
+ * 2. So flat requires alcaeus/mongo-php-adapter, which re-creates those classes on top of ext-mongodb.
+ * 3. The adapter's database, collection and GridFS classes all use its trait
+ *    Alcaeus\MongoDbAdapter\Helper\ReadPreference, so it loads in any real use of the driver.
+ * 4. That trait calls what ext-mongodb 1.20 deprecates: the integer `ReadPreference::RP_*` constants, an
+ *    integer mode in the ReadPreference constructor and `ReadPreference::getMode()`. Every database object
+ *    triggered the deprecation.
+ * 5. Prime directive 2 forbids hiding a PHP diagnostic, and the adapter is archived (its 1.x branch ends in
+ *    2023; 1.2.5 is its last release), so there is no upstream fix to wait for. The cause is fixed here
+ *    instead. Maintainer question Q53 records the decision.
+ *
+ * WHAT THIS COPY CHANGES, against upstream 1.2.5
+ *
+ * Only what is marked `flat (Q53)` below: the string modes (they equal the legacy `\MongoClient::RP_*`
+ * values, and the extension has always accepted them) replace the integer constants, and the mode is read
+ * back through `bsonSerialize()`, which works on every extension version, through the added
+ * getReadPreferenceModeString(). Everything else, the license block below included, is upstream's.
+ * Upstream path: lib/Alcaeus/MongoDbAdapter/Helper/ReadPreference.php. Provenance and earlier local
+ * changes: docs/modernization/php-7.4/notes/VENDORED.md.
+ *
+ * HOW IT TAKES EFFECT, and why that matters
+ *
+ * Through "autoload": {"psr-4": {"Alcaeus\\MongoDbAdapter\\Helper\\": "shim/alcaeus/mongo-php-adapter/Helper"}}
+ * in the repository's composer.json, which maps the adapter's own namespace to this folder. That entry is
+ * consulted ahead of the installed adapter's own mapping, so the adapter's copy of this trait is never
+ * loaded; this one is. The folder mirrors upstream's layout so the mapping resolves to this file.
+ * tests/Unit/Db/Mongo/ReadPreferenceTest.php asserts the loaded file is this one. If it ever is not, the
+ * deprecations return in plain sight, which is the intended failure mode. Nothing here suppresses them.
+ *
+ * DO NOT COPY THIS PATTERN
+ *
+ * Do not override another package's class by declaring it under that package's namespace. Vendored
+ * third-party code belongs under src/flat/vendor/<author>/, re-namespaced so the autoloader finds it by
+ * path; see src/flat/vendor/neitanod/forceutf8/Encoding.php. Do not add another file like this one.
+ *
+ * WHEN THIS FILE GOES AWAY
+ *
+ * It goes when alcaeus/mongo-php-adapter is retired, dropped or fixed upstream. The real exit is porting
+ * src/flat/db/driver/mongo.php off the legacy API onto mongodb/mongodb, which flat already requires: that
+ * removes the adapter, this shim and shim/MongoId.php together. Delete this file, its license and the
+ * composer.json mapping at the same time.
+ */
 /*
  * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
  * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
@@ -23,9 +77,6 @@ namespace Alcaeus\MongoDbAdapter\Helper;
  * database object triggered it. This copy passes the string modes the extension has always accepted (they equal the
  * legacy `\MongoClient::RP_*` values) and reads the mode back through `bsonSerialize()`, which works on every
  * extension version. Nothing else differs; each change is marked `flat (Q53)`.
- *
- * flat's composer.json maps this namespace to this folder, ahead of the adapter's own, so the adapter's copy of
- * this trait is never loaded. See docs/modernization/php-7.4/notes/VENDORED.md.
  *
  * @internal
  */
