@@ -4,19 +4,31 @@ trait mapper  {
    private function _positional_defaults() {
       $values = (array) $this;
       $ordered = [];
+      $shadowed = [];
+      $declared = [];
       // PHP 8.0 stored child declarations before parent declarations; PHP 8.1
       // reverses that layout. Preserve the established argument order explicitly,
       // including non-public slots that args_to_properties already ignores.
+      // A parent-private slot whose name a subclass redeclares came after every
+      // other slot in PHP 8.0, so it is collected apart and appended last.
       for ($class = new \ReflectionClass($this); $class; $class = $class->getParentClass()) {
+         $names = [];
          foreach ($class->getProperties() as $property) {
             if ($property->isStatic() || $property->getDeclaringClass()->getName() !== $class->getName()) continue;
+            $names[$property->getName()] = true;
             $prefix = $property->isPrivate() ? "\0".$class->getName()."\0" : ($property->isProtected() ? "\0*\0" : '');
             $key = $prefix.$property->getName();
-            if (array_key_exists($key, $values) && !array_key_exists($key, $ordered)) {
-               $ordered[$key] = $values[$key];
+            if (array_key_exists($key, $values) && !array_key_exists($key, $ordered) && !array_key_exists($key, $shadowed)) {
+               if ($property->isPrivate() && isset($declared[$property->getName()])) {
+                  $shadowed[$key] = $values[$key];
+               } else {
+                  $ordered[$key] = $values[$key];
+               }
             }
          }
+         $declared += $names;
       }
+      $ordered += $shadowed;
       return $ordered + $values;
    }
 

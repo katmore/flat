@@ -145,5 +145,14 @@ consumer resolution and both committed lock audits are advisory-free.
 - The subprocess coverage helper uses CodeCoverage 10's native runner/data API.
   No test cases are removed; eleven diagnostic cases are added.
 
+## MOD-395 — Positional order with a shadowed parent-private property
+
+- When a parent declared a private property and a subclass redeclared the same
+  name, PHP 8.1 builds before this change sent the third and later positional
+  constructor arguments one slot early, so a parent field kept its default.
+  PHP 8.0's order is restored: the shadowed private slot comes after all others.
+- Search subclasses redeclaring a name that a flat parent holds as private, and
+  constructed with positional arguments.
+
 Prior consumer migrations remain in the
 [PHP 8.0 ledger](../../php-8.0/history/CONSUMER-IMPACT.md).

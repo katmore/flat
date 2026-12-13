@@ -38,6 +38,8 @@ class PositionalChildFixture extends PositionalParentFixture
     public static $staticField = 'static';
     public string $uninitialized;
 }
+class ShadowedPrivateParentFixture extends \flat\data { private $z = 'pz'; public $q = 'q'; }
+class ShadowedPrivateChildFixture extends ShadowedPrivateParentFixture { public $z = 'cz'; public $w = 'w'; }
 class RulesFixture extends DataFixture implements \flat\data\rules\consumer
 {
     public $rules;
@@ -112,6 +114,14 @@ class MapperTest extends TestCase
         $this->assertFalse((new \ReflectionProperty($data, 'uninitialized'))->isInitialized($data));
         $defaults = new PositionalChildFixture('only first');
         $this->assertSame(['only first', 'child', 'second', 'parent', 'tail'], [$defaults->first, $defaults->overridden, $defaults->second, $defaults->inherited, $defaults->tail]);
+    }
+    public function testPositionalMappingPlacesShadowedParentPrivateSlotLast()
+    {
+        // PHP 8.0 slot layout: z, w, q, then the shadowed parent-private z.
+        $data = new ShadowedPrivateChildFixture(1, 2, 3);
+        $this->assertSame([1, 2, 3], [$data->z, $data->w, $data->q]);
+        $defaults = new ShadowedPrivateChildFixture(1);
+        $this->assertSame([1, 'w', 'q'], [$defaults->z, $defaults->w, $defaults->q]);
     }
     public function testFieldInspectionAndCallbacks()
     {
