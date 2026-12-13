@@ -1,4 +1,58 @@
 <?php
+/**
+ * SHIM. This is not flat's code. It is a patched copy of a third party's class, carried only to work
+ * around breakage in a dependency, and it is meant to be deleted one day. See AGENTS.md,
+ * "Compatibility shims live in `shim/`" and "Approved exceptions".
+ *
+ * APPROVED EXCEPTION to flat's class-name rules (approved 2026-12-13, pending the maintainer's
+ * confirmation). Added by MOD-379, moved here from src/MongoId.php by MOD-401.
+ *
+ * WHY THIS FILE EXISTS
+ *
+ * 1. flat's Mongo driver, src/flat/db/driver/mongo.php, is written against the legacy ext-mongo API
+ *    (\MongoClient, \MongoCollection). PHP removed that extension in 7.0.
+ * 2. So flat requires alcaeus/mongo-php-adapter, which re-creates those classes on top of ext-mongodb.
+ * 3. The adapter's own MongoCollection and MongoGridFS construct MongoId objects, so the class loads in
+ *    any real use of the driver. flat's own code never names MongoId; it arrives through the adapter.
+ * 4. The adapter's MongoId implements Serializable without __serialize()/__unserialize(). PHP 8.1 emits
+ *    "MongoId implements the Serializable interface, which is deprecated" when that class loads.
+ * 5. Prime directive 2 forbids hiding a PHP diagnostic, and alcaeus/mongo-php-adapter 1.2.5 is its last
+ *    release, so there is no upstream fix to wait for. The cause is fixed here instead.
+ *
+ * WHAT THIS COPY CHANGES, against upstream 1.2.5
+ *
+ * Exactly two things. Everything else, the license block below included, is byte-identical upstream:
+ *   - __serialize()/__unserialize() are added, so PHP 8.1 stops deprecating the class. The legacy
+ *     Serializable methods still read old C-format payloads; new writes use O format.
+ *   - jsonSerialize(): mixed replaces upstream's #[ReturnTypeWillChange] jsonSerialize().
+ * Upstream provenance and hashes: docs/modernization/php-8.1/notes/VENDORED.md.
+ *
+ * HOW IT LOADS, and why that matters
+ *
+ * Through "autoload": {"files": [...]} in the repository's composer.json, so it is loaded eagerly at
+ * bootstrap in every application that installs flat, whether or not that application uses Mongo. That
+ * is deliberate: it puts this class in place ahead of the adapter's lazily autoloaded original, so this
+ * patched version is the one that gets used. The class_exists() guard below stands this file down if
+ * the adapter's class somehow loaded first; the PHP 8.1 deprecation then reappears in plain sight,
+ * which is the intended failure mode. Nothing here suppresses it.
+ *
+ * DO NOT COPY THIS PATTERN
+ *
+ * This is the only class flat declares under a name it does not own. Vendored third-party code belongs
+ * under src/flat/vendor/<author>/, re-namespaced so the autoloader finds it by path; see
+ * src/flat/vendor/neitanod/forceutf8/Encoding.php. Do not add another file like this one.
+ *
+ * KNOWN QUIRK
+ *
+ * __set_state() has an empty body and returns NULL, though its docblock promises a new MongoId. Upstream
+ * 1.2.5 is identical, so this copy is faithful rather than broken. Recorded as Q73; the maintainer decides.
+ *
+ * WHEN THIS FILE GOES AWAY
+ *
+ * It goes when alcaeus/mongo-php-adapter is retired or the issue is fixed upstream. The real exit is
+ * porting src/flat/db/driver/mongo.php off the legacy API onto mongodb/mongodb, which flat already
+ * requires: that removes the adapter, the vendored Alcaeus helper and this shim together.
+ */
 /*
  * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
  * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
@@ -13,15 +67,6 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-/*
- * APPROVED EXCEPTION to the class-name rules (AGENTS.md, "Approved exceptions"; approved 2026-12-13, pending the
- * maintainer's confirmation; MOD-379). This declares the global class MongoId, a minimal copy of the one in
- * alcaeus/mongo-php-adapter 1.2.5, loaded through Composer `files` autoloading. The adapter's own class raises a PHP 8.1
- * deprecation when serialized; this copy fixes that cause with native serialization hooks and hides nothing. It is the only
- * third-party class name allowed in src: no other file may copy this pattern. It goes when alcaeus/mongo-php-adapter is
- * retired or the issue is fixed upstream. If anything loads the adapter's MongoId first, the guard below keeps the upstream
- * class and the deprecation reappears visibly.
- */
 if (class_exists('MongoId', false)) {
     return;
 }

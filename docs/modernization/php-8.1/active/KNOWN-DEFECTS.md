@@ -22,7 +22,7 @@ is required by their legacy classes; 2.0.4 removes them.
 
 ## Vendored MongoId fidelity — Q73
 
-`MongoId::__set_state()` in `src/MongoId.php` has an empty body, so it
+`MongoId::__set_state()` in `shim/MongoId.php` has an empty body, so it
 returns NULL, while its docblock promises "a new id with the value
 000000000000000000000000". MOD-396 added a test that asserts the current
 NULL result and is named for it.
@@ -30,7 +30,7 @@ NULL result and is named for it.
 This is not a defect introduced by flat. `alcaeus/mongo-php-adapter` 1.2.5
 carries the identical empty body and the identical docblock, which the
 adapter in turn inherited from the PECL extension's documentation. The copy
-in `src/MongoId.php` is deliberately minimal and tracks upstream.
+in `shim/MongoId.php` is deliberately minimal and tracks upstream.
 
 Recommendation: leave it as it is. Implementing the docblock would make the
 copy diverge from the upstream it exists to mirror, for a method flat does

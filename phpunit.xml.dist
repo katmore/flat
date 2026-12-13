@@ -20,7 +20,7 @@
     <source>
         <include>
             <directory suffix=".php">src/flat</directory>
-            <file>src/MongoId.php</file>
+            <file>shim/MongoId.php</file>
         </include>
     </source>
     <coverage includeUncoveredFiles="false"/>

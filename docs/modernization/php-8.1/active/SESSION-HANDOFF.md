@@ -12,7 +12,7 @@ PHPUnit 10.5.67 and the current service/base/native pins are validated.
 Findings F1 to F4 of [the second review](ADVERSARIAL-REVIEW-2.md) are resolved
 (MOD-395 to MOD-398). Still open, all needing the maintainer:
 
-- F3 follow-up: ratify or reword the `src/MongoId.php` entry added to
+- F3 follow-up: ratify or reword the `shim/MongoId.php` entry added to
   AGENTS.md "Approved exceptions"; that list is the maintainer's alone.
 - F4 follow-up: confirm the recorded KD-146 timing exception.
 - F5: decide the five empty legacy definitions. Two are live hooks and merely

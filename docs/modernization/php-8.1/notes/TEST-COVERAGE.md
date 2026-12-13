@@ -26,7 +26,7 @@ legacy definitions; no previously measured method lost execution coverage.
 
 ## Measured surface after MOD-396
 
-The source filter also lists src/MongoId.php, the Composer `files` patch
+The source filter also lists shim/MongoId.php, the Composer `files` patch
 that replaces the adapter's global MongoId class. Counting it adds one
 class, 19 methods and 41 lines, all covered after seven added tests. The
 numbers above are the src/flat-only comparison; the current run reports:

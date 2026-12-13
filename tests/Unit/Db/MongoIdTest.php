@@ -9,7 +9,7 @@ class MongoIdTest extends TestCase
 
     public function testComposerLoadsThePatchedClass()
     {
-        $this->assertStringEndsWith('/src/MongoId.php', (new \ReflectionClass(\MongoId::class))->getFileName());
+        $this->assertStringEndsWith('/shim/MongoId.php', (new \ReflectionClass(\MongoId::class))->getFileName());
     }
 
     public function testNativeSerializationRoundTripsTheIdentifierAndJson()

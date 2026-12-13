@@ -36,7 +36,7 @@ are: do not "fix", copy or extend them.
 - `tests/tools/apidump.php`: the same notice, raised when flat's `AuthorizeNetARB` and `AuthorizeNetCIM`
   wrappers load, is discarded so the API comparison can describe them (approved 2026-11-27). Nothing else
   is discarded, and `tests/Unit/Tools/ApiDumpTest.php` proves it. It goes with the wrappers (v2.X).
-- `src/MongoId.php`: declares the global class `MongoId`, a minimal copy of the one in
+- `shim/MongoId.php`: declares the global class `MongoId`, a minimal copy of the one in
   `alcaeus/mongo-php-adapter` 1.2.5, loaded through Composer `files` autoloading. It exists because
   the adapter's class raises a PHP 8.1 deprecation when serialized; the copy fixes that cause with
   native serialization hooks and hides nothing (approved 2026-12-13, pending the maintainer's
@@ -75,6 +75,26 @@ deprecation for two phases.)
 (Why: earlier sessions added five `class_alias` calls, and a forwarding file for most of them, to make mismatched classes
 loadable instead of renaming them. The maintainer had all five removed on 2026-11-27: MOD-306 to MOD-309 in
 `docs/modernization/php-7.4/CHANGELOG.md`.)
+
+## Compatibility shims live in `shim/`
+
+A shim is code flat carries only to work around a third party's breakage: a patched copy of someone
+else's class, or a declaration under a name flat does not own. It is not flat's framework code and it
+does not belong in `src/`.
+
+- `src/` holds flat's own code and nothing else. Everything under it is `flat\...`, named and placed
+  by flat's own rules.
+- `shim/` at the repository root holds compatibility shims. Each one carries a comment block saying
+  what it works around, that it is an approved exception, and the condition on which it goes away.
+- A shim is a liability, not a feature: it exists until the dependency is fixed or dropped, and the
+  removal condition is written down when the shim is added.
+- Vendored third-party code is different and stays where it is: it keeps its own source under
+  `src/flat/vendor/<author>/`, re-namespaced to `flat\vendor\<author>\...` so the autoloader
+  finds it by path, with no `require`, no second name for the same class and no forwarding file
+  (`src/flat/vendor/neitanod/forceutf8/Encoding.php` is the pattern to follow).
+
+(Why: `MongoId.php` sat loose in `src/`, declaring a third party's global class next to flat's own
+namespace, which said nothing about what it was or when it should go. It is `shim/MongoId.php`.)
 
 ## Keep everything current
 

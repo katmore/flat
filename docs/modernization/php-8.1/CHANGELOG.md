@@ -543,3 +543,50 @@ tests and 8,579 assertions, no errors, failures, warnings, deprecations, risky
 results or skips.
 
 Undo: revert this commit; the guards are independent of the image checks.
+
+## MOD-401 — Move the MongoId patch to shim/ and document the convention (2026-12-13)
+
+Kind: repository layout, rules and documentation, requested by the owner. The
+class body is unchanged apart from its header comment; no behaviour changed.
+
+MOD-379 placed a patched copy of the adapter's global `MongoId` class loose in
+`src/`, beside flat's own PSR-4 namespace, under a name that follows neither
+flat's class-naming style nor its path rule, and wired it into the repository's
+`composer.json`. Nothing said what it was or when it should go, and the
+reasoning lived only in the change log.
+
+The owner's rule, now in AGENTS.md as "Compatibility shims live in `shim/`":
+`src/` holds flat's own code and nothing else; a patched copy of a third
+party's class is a shim, belongs in `shim/` at the repository root, and carries
+its removal condition. Vendored third-party code is distinct and stays under
+`src/flat/vendor/<author>/`, re-namespaced for the autoloader, with no
+`require`, no second name and no forwarding file.
+
+The file now opens with a full explanation rather than a reference to this log:
+why it exists (flat's Mongo driver is written against the legacy ext-mongo API,
+so the adapter is required; the adapter's MongoCollection and MongoGridFS build
+MongoId objects; its MongoId implements Serializable without the native hooks,
+which PHP 8.1 deprecates; the adapter's last release is 1.2.5), exactly what it
+changes against upstream, how `autoload.files` loads it and why that is
+deliberate, that nothing is suppressed, that the pattern must not be copied,
+the `__set_state` quirk (Q73), and the removal condition.
+
+Verified: the complete suite passed after the move and the image rebuild, 1,791
+tests and 8,601 assertions, no errors, failures, warnings, deprecations, risky
+results or skips. `MongoIdTest` asserts the loaded class comes from the new
+path, so composer autoloading is covered by a test rather than by inspection.
+The explanatory header was added after that run and is comment-only; `php -l`
+and a rerun of MongoIdTest and CodingRulesTest (25 tests, 658 assertions) cover
+it. Documentation checked.
+
+### Path map for MOD-401
+
+- `src/MongoId.php` → `shim/MongoId.php`
+
+Updated with it: `composer.json` (`autoload.files`), `docker/Dockerfile` (the
+image copy), `tests/docker/runtime/composer.json` (the image's autoloader),
+`phpunit.xml.dist` (the coverage filter), `tests/Unit/Db/MongoIdTest.php` (the
+asserted path), AGENTS.md and the phase's live documents. Printed paths in
+earlier entries and in `history/` stay as written.
+
+Undo: move the file back and reverse the six reference updates.

@@ -20,8 +20,9 @@ Upstream source: alcaeus/mongo-php-adapter at
 1b1f183f9e7e06c156328c34ff3fd563d1156bf89b34e9fa46c2afee87a389aa
 ```
 
-The complete class lives at `src/MongoId.php`, matching its global class name
-outside flat's PSR-4 namespace. Composer files autoloading selects it before
+The complete class lives at `shim/MongoId.php` (moved there from src/MongoId.php
+by MOD-401), outside flat's PSR-4 namespace and outside `src/` because it is a
+shim rather than flat's own code. Composer files autoloading selects it before
 the adapter's original PSR-0 fallback. This is a patched class, with no alias
 or forwarding include; the remaining adapter stays a Composer dependency.
 The upstream license is preserved beside the existing vendored helper.

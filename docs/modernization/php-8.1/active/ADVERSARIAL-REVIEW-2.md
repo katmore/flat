@@ -6,7 +6,9 @@ checkout with the repository's own Docker harness.
 
 ## Resolution status (2026-12-13)
 
-The findings below are the review's original text and are not rewritten.
+The findings below are the review's original text and are not rewritten, except
+that the old src/MongoId.php path now reads `shim/MongoId.php`, where MOD-401 moved it,
+so the paths still resolve.
 
 - F1: fixed, MOD-395, recorded as KD-147. The PHP 8.0 placement was confirmed
   against a real PHP 8.0.30 runtime for the reported case and for the broader
@@ -82,14 +84,14 @@ consumer impact as a known difference.
 
 ### F2: the new MongoId code is outside the coverage gate
 
-`<source>` includes only `src/flat`, so `src/MongoId.php` never appears in
+`<source>` includes only `src/flat`, so `shim/MongoId.php` never appears in
 the coverage report. Its eight `MongoIdTest` cases run, but its lines are not
 measured. This is the only new runtime file in a new location. Add it to
 `<source>`, or record why it is excluded.
 
 ### F3: the MongoId pattern needs a written rule
 
-`src/MongoId.php` replaces a third party's global class through Composer
+`shim/MongoId.php` replaces a third party's global class through Composer
 `files` autoloading. That is deliberate and works, but AGENTS.md's class rules
 only allow third-party names in test support files. A future agent could
 "fix" it or copy the pattern. Add it to AGENTS.md as a named, approved case,
