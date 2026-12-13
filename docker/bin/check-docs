@@ -9,6 +9,12 @@ cd "$repo_dir"
 export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-flat-check-docs}"
 compose() { docker compose -f docker/docker-compose.yml "$@"; }
 image_ref=$(compose config --images php)
+# `docker image inspect` fails the same way whether the image is absent or the
+# daemon is unreachable, so the daemon is checked first and named as the cause.
+if ! docker info >/dev/null 2>&1; then
+    printf 'Cannot reach the Docker daemon: start Docker and run this again. Built test images are kept.\n' >&2
+    exit 1
+fi
 if ! docker image inspect "$image_ref" >/dev/null 2>&1; then
     printf 'Test image missing: %s\nBuild it once with docker/bin/test --build.\n' "$image_ref" >&2
     exit 1

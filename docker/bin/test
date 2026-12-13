@@ -68,6 +68,12 @@ for arg do
     fi
     set -- "$@" "$arg"
 done
+# Every action below needs the daemon. Checked here so that a stopped daemon is
+# named as such, instead of surfacing later as a missing image or a build error.
+if ! docker info >/dev/null 2>&1; then
+    printf 'Cannot reach the Docker daemon: start Docker and run this again. Built test images are kept.\n' >&2
+    exit 1
+fi
 if [ "$action" = down ]; then compose down --volumes --remove-orphans; exit; fi
 if [ "$action" = build ] && "$offline"; then
     echo '--build and --offline cannot be combined' >&2; exit 2

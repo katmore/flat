@@ -519,3 +519,27 @@ merged tree. The suite was not re-run: a comment block and a new document change
 no executable code, and MOD-398 records the full merged run.
 
 Undo: revert this commit; the AGENTS.md entry and MOD-398 stand on their own.
+
+## MOD-400 — Name a stopped Docker daemon instead of reporting a missing image (2026-12-13)
+
+Kind: test tooling. No framework, test-case or configuration change.
+
+`docker image inspect` fails identically whether an image is absent or the
+daemon cannot be reached, so `docker/bin/check-docs` and `docker/bin/mutate`
+answered a stopped daemon with "Test image missing ... Build it once with
+docker/bin/test --build". That sends a reader to rebuild an image that is
+already present, which on this project means recompiling ImageMagick and
+OpenSSL from source. `docker/bin/test` had the same ambiguity on its offline
+path. All three now check the daemon first and report it as the cause, saying
+that built images are kept, and exit 1. `docker/bin/test` checks once after
+argument parsing, so every action is covered and `--help` still works without
+a daemon.
+
+Verified: `sh -n` on all five scripts; with the daemon running `--help` and
+`check-docs` behave as before (115 Markdown files, 426 links, 388 repository
+paths, 0 problems); with the daemon stopped all three print the daemon message
+and exit 1. The complete suite then passed through the modified wrapper: 1,791
+tests and 8,579 assertions, no errors, failures, warnings, deprecations, risky
+results or skips.
+
+Undo: revert this commit; the guards are independent of the image checks.
