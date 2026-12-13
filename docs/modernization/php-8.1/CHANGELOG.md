@@ -396,3 +396,28 @@ maintainer-only publication/master decisions. Optional legacy header cleanup
 and the newly measured empty definitions remain recorded. Prior phases'
 active folders contain only their placeholders. No release is published and
 master is unchanged.
+
+## MOD-396 — Measure src/MongoId.php in the coverage gate (2026-12-13)
+
+Kind: test configuration and tests (adversarial review 2, finding F2). No
+runtime code changes.
+
+phpunit.xml.dist's source filter listed only src/flat, so the Composer
+`files`-loaded patch src/MongoId.php was never counted although its tests
+ran. The filter now also lists that file. With it counted and no new tests,
+the run reported 332/336 classes, 1,131/1,146 methods and 8,938/8,965 lines
+(99.70%): MongoId itself had 9/19 methods and 19/41 lines. Seven real tests
+now exercise isValid, the id property hooks and their read-only
+deprecation (captured by a scoped error handler that asserts it, not
+hidden), the timestamp, counter and process-id decoders, hostname,
+copy-construction, invalid input and __set_state's current empty result.
+
+Verified: 1,790 tests and 8,600 assertions pass in Docker (PHP 8.1.34) with
+no errors, warnings, deprecations, risky results or skips. Coverage is
+333/336 classes, 1,141/1,146 methods and 8,960/8,965 lines (99.94%);
+MongoId is 19/19 methods and 41/41 lines. The five misses are the same
+empty legacy definitions recorded in notes/TEST-COVERAGE.md. TEST-INVENTORY.md
+is regenerated (968 methods, 1,790 cases).
+
+Undo: remove the `<file>` line from phpunit.xml.dist and the seven added
+MongoIdTest methods.

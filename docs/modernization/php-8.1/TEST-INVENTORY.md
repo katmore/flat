@@ -6,7 +6,7 @@ Regenerate with `bin/test inventory [KNOWN-DEFECTS.md] > TEST-INVENTORY.md` (or
 PHPUnit's `--list-tests-xml` and converts it with
 `tests/tools/inventory.php`.
 
-- 961 test methods in 112 files, running 1783 test cases.
+- 968 test methods in 112 files, running 1790 test cases.
 - 152 methods use a data provider (one case per data set).
 - 0 methods still assert defective behavior (`@group known-defect`); KD IDs are from `docs/modernization/php-8.1/active/KNOWN-DEFECTS.md`.
 - Each entry is a test method with its line in the file; the method name is the test's claim.
@@ -1103,13 +1103,20 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testSlaveOkayTogglesSecondaryPreferredAndReportsTheEarlierState` (line 109)
 - `testSlaveOkayKeepsTheTagSets` (line 120)
 
-### `tests/Unit/Db/MongoIdTest.php` (5)
+### `tests/Unit/Db/MongoIdTest.php` (12)
 
 - `testComposerLoadsThePatchedClass` (line 10)
 - `testNativeSerializationRoundTripsTheIdentifierAndJson` (line 15)
 - `testLegacyPhpPayloadsRemainReadable` (line 27)
 - `testDirectLegacySerializationMethodsRetainTheirContract` (line 35)
 - `testMalformedNativePayloadsFailWithoutChangingTheIdentifier` (line 46): 4 data-provider cases
+- `testIsValidAcceptsIdentifiersAndRejectsEverythingElse` (line 60)
+- `testIdentifierComponentsAreDecodedFromTheHexString` (line 72)
+- `testIdentifierIsCopiedFromAnotherIdentifierObject` (line 82)
+- `testInvalidIdentifierStringIsRejected` (line 89)
+- `testIdPropertyIsReadOnlyAndRaisesTheDocumentedDeprecation` (line 96)
+- `testHostnameIsTheMachinesHostname` (line 122)
+- `testSetStateReturnsNothingAsTheVendoredPatchDoes` (line 127)
 
 ### `tests/Unit/Db/Pdo/ConnectionTest.php` (8)
 
