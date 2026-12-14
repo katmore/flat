@@ -14,11 +14,18 @@ Fixed in MOD-395; PHP 8.0's placement (last) is restored. Regression:
 `MapperTest::testPositionalMappingPlacesShadowedParentPrivateSlotLast`.
 Review finding F1 in [the second review](ADVERSARIAL-REVIEW-2.md).
 
-## Release scope — Q72
+## Release scope — Q72, answered
 
-The owner is deciding whether Authorize.Net retirement belongs in v2.81.0
-or a later major. Keep the wrappers until that answer arrives. SDK 1.9.9
-is required by their legacy classes; 2.0.4 removes them.
+**Answered by the maintainer on 2026-12-14: ported, not retired.** The ten files
+coupled to the SDK's legacy classes are reimplemented on `net\authorize\api`
+(MOD-409 for ARB, MOD-410 for CIM) and flat requires SDK 2.0.4. The other 35
+files keep their names and their behaviour, and the blanket `@deprecated since
+v1.73.1` notice is withdrawn from all of them. What consumers must change is in
+[CONSUMER-IMPACT.md](CONSUMER-IMPACT.md). Q79 is the one part of it still open,
+and it has to be settled before release.
+
+The question had been whether Authorize.Net retirement belonged in v2.81.0 or a
+later major.
 
 Asked on 2026-12-14: is 1.9.9 still supported on live servers? The gateway side
 is not the risk. The legacy ARB and CIM classes post to the same production
@@ -175,4 +182,4 @@ CodeCoverage 10 now counts five empty legacy methods omitted by the old
 analyser. Their [measurement](../notes/TEST-COVERAGE.md) is recorded; all
 previously measured methods retain hits.
 
-Next identifiers: KD-148 and Q81.
+Next identifiers: KD-148 and Q82.

@@ -11,7 +11,6 @@ class TransactionSuccessFixture extends authorize\customer\transaction\response\
 class TransactionFailureFixture extends authorize\customer\transaction\response\failure { public $status_int; }
 class AuthorizeDataTest extends TestCase
 {
-    use \flat\test\Support\LegacyAuthorizeSdk;
     /** @dataProvider lengths */
     public function testIntervalNormalizesScalarLengths($input, $expected)
     {

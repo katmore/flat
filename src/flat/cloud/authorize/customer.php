@@ -36,11 +36,6 @@ use \net\authorize\api\contract\v1 as AnetAPI;
 use \net\authorize\api\controller as AnetController;
 use \net\authorize\api\controller\base\ApiOperationBase;
 
-/**
- * @deprecated since v1.73.1. Authorize.Net no longer supports the legacy SDK classes this is built on
- *    (AuthorizeNetAIM, AuthorizeNetARB, AuthorizeNetCIM). It will be removed in v2.X; see
- *    docs/modernization/DEFERRED-V2.md, item 2.
- */
 abstract class customer extends \flat\cloud\authorize
 implements 
    \flat\core\ccgateway\customer,
@@ -63,11 +58,7 @@ implements
       } catch (response_error $error) {
          $response = $error->get_response();
          if (!($response instanceof AnetAPI\ANetApiResponseType) || !($response->getMessages() instanceof AnetAPI\MessagesType)) {
-            throw new no_response(
-               'no usable reply from Authorize.Net (a network failure, a timeout, an untrusted certificate or the service '
-               . 'being unavailable). This may be a temporary issue. The request may or may not have been processed: '
-               . 'check before repeating it'
-            );
+            throw no_response::no_usable_reply();
          }
          throw $error;
       }

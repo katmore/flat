@@ -74,7 +74,7 @@ v1.73.1. There are 45 today, plus the modern `src/flat/cloud/authorize.php`.
 
 Loading a legacy class raises `E_USER_DEPRECATED` from the SDK's own
 `lib/deprecated/` files. Two approved exceptions discard exactly that notice and
-nothing else: `tests/Support/LegacyAuthorizeSdk.php` and
+nothing else: tests/Support/LegacyAuthorizeSdk.php and
 `tests/tools/apidump.php`. Both go when the wrappers go. See AGENTS.md,
 "Approved exceptions".
 
@@ -151,3 +151,10 @@ earlier.
 Recommendation: the second. flat's Authorize.Net support is mostly flat's own
 code sitting on ten thin SDK touchpoints, and the earlier recommendation to
 delete the folder confused the folder with the coupling.
+
+**Chosen by the maintainer on 2026-12-14: the second.** MOD-409 ported ARB and
+MOD-410 ported CIM; flat requires SDK 2.0.4 and the 35 uncoupled files kept
+their names and behaviour. One consequence was not foreseen here: 2.0.0 also
+changed the wire format from XML to JSON, so every mock stub had to be
+converted. The open question from the port is Q79, which endpoint a subscription
+goes to, and it carries a real-money risk.

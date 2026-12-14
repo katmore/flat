@@ -33,28 +33,24 @@
 namespace flat\cloud\authorize;
 /**
  * Authorize.Net gave no usable answer: the request got no reply at all (network failure, timeout, a certificate
- *    that is not trusted, the service unavailable) or a reply that is not an Authorize.Net XML response.
+ *    that is not trusted, the service unavailable) or a reply the SDK could not read as an Authorize.Net response.
  *    Unlike a \flat\cloud\authorize\response_error, nothing says whether the request was processed.
  *
- * @deprecated since v1.73.1. Authorize.Net no longer supports the legacy SDK classes this is built on
- *    (AuthorizeNetAIM, AuthorizeNetARB, AuthorizeNetCIM). It will be removed in v2.X; see
- *    docs/modernization/DEFERRED-V2.md, item 2.
  */
 class no_response extends \flat\cloud\authorize\unexpected_response {
    /**
-    * returns the legacy SDK response if it is a usable Authorize.Net XML response.
+    * the exception for a reply Authorize.Net's SDK could not read as a response.
     *
-    * @param \AuthorizeNetXMLResponse $response
-    * @throws \flat\cloud\authorize\no_response
+    * The clients in this namespace all report an unusable reply the same way; the wording lives here so
+    * they cannot drift apart.
+    *
+    * @return \flat\cloud\authorize\no_response
     */
-   public static function checked($response) {
-      if (!($response->xml instanceof \SimpleXMLElement) || (string) $response->getResultCode() === '') {
-         throw new self(
-            'no usable reply from Authorize.Net (a network failure, a timeout, an untrusted certificate or the service '
-            . 'being unavailable). This may be a temporary issue. The request may or may not have been processed: '
-            . 'check before repeating it'
-         );
-      }
-      return $response;
+   public static function no_usable_reply() {
+      return new self(
+         'no usable reply from Authorize.Net (a network failure, a timeout, an untrusted certificate or the service '
+         . 'being unavailable). This may be a temporary issue. The request may or may not have been processed: '
+         . 'check before repeating it'
+      );
    }
 }

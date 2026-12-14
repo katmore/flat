@@ -30,12 +30,6 @@ are: do not "fix", copy or extend them.
 
 - `src/flat/asset.php`, absolute system path: notices and warnings are masked around
   `realpath()` (approved 2026-11-20; original code of 2019).
-- `tests/Support/LegacyAuthorizeSdk.php`: the Authorize.Net SDK's `E_USER_DEPRECATED` notice,
-  raised from its `lib/deprecated/` files when a legacy class loads, is discarded (approved
-  2026-11-21). It stays until flat's Authorize.Net wrappers are removed (v2.X).
-- `tests/tools/apidump.php`: the same notice, raised when flat's `AuthorizeNetARB` and `AuthorizeNetCIM`
-  wrappers load, is discarded so the API comparison can describe them (approved 2026-11-27). Nothing else
-  is discarded, and `tests/Unit/Tools/ApiDumpTest.php` proves it. It goes with the wrappers (v2.X).
 - `shim/MongoId.php`: declares the global class `MongoId`, a minimal copy of the one in
   `alcaeus/mongo-php-adapter` 1.2.5, loaded through Composer `files` autoloading. It exists because
   the adapter's class raises a PHP 8.1 deprecation when serialized; the copy fixes that cause with
@@ -49,6 +43,14 @@ are: do not "fix", copy or extend them.
   to this folder, so the copy overrides the installed package's trait; nothing is hidden (approved
   2026-12-13, pending the maintainer's confirmation; MOD-403). No other file may copy the pattern. It goes
   when `alcaeus/mongo-php-adapter` is retired, dropped or fixed upstream.
+
+Removed from this list on 2026-12-14, pending the maintainer's confirmation: the two Authorize.Net
+entries, tests/Support/LegacyAuthorizeSdk.php and the handler in `tests/tools/apidump.php`. Both
+discarded one `E_USER_DEPRECATED` notice raised from the SDK's `lib/deprecated/` folder. SDK 2.0.4
+deletes that folder and MOD-409 and MOD-410 ported the wrappers off it, so the notice no longer
+exists and neither does anything to discard. The helper is deleted and the handler is gone;
+`tests/Unit/Tools/ApiDumpTest.php` now proves a notice from that same path makes a class unloadable
+like any other.
 
 ## Error reporting
 

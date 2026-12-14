@@ -86,8 +86,9 @@ is refreshed in MOD-394 with an independent full-suite validation.
 Pre-release tags are not selected over stable releases.
 
 MOD-392 selects PHPUnit 10.5.67; PHPUnit 11 requires PHP 8.2. Yasumi 2.9.0 is selected in MOD-389; 2.10 requires PHP >=8.2.
-Authorize.Net 2.0.4 no longer contains the legacy classes these wrappers need.
-Its 1.9.9 pin and annotations dependency remain until Q72 is answered.
+Authorize.Net is at 2.0.4, the newest release (MOD-409, MOD-410). It contains no
+legacy classes, and flat's wrappers no longer need any: they were ported onto
+`net\authorize\api`. The annotations dependency is Q75.
 
 A strict offline PHP 8.1 probe reloads the SDK sensitive-field configuration:
 with doctrine/annotations present it supplies six tags. Mounting only that
@@ -127,9 +128,13 @@ Other runtime packages are unchanged in this step.
 
 ## Retained payment SDK dependency graph
 
-MOD-390 retains Authorize.Net 1.9.9 and refreshes its eligible serialization
+MOD-390 retained Authorize.Net 1.9.9 and refreshed its eligible serialization
 dependencies: Doctrine Instantiator 2.0.0, Lexer 3.0.3, phpdoc-parser 2.5.1
-and Symfony YAML 6.4.51. The old doctrine/deprecations package is removed.
+and Symfony YAML 6.4.51. The old doctrine/deprecations package was removed.
+MOD-409 and MOD-410 then moved to 2.0.4, which needs only ext-curl and ext-json:
+the runtime lock drops jms/serializer, jms/metadata, doctrine/instantiator,
+goetas-webservices/xsd2php-runtime, phpstan/phpdoc-parser and symfony/yaml
+altogether, so that graph is gone rather than refreshed.
 JMS Serializer 3.32.9, Metadata 2.9.0 and annotations 2.0.2 are already the
 newest eligible versions. The YAML vulnerable-version conflicts remain.
 PHPUnit 10 no longer needs its own Instantiator package; the runtime SDK

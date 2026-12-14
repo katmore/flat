@@ -44,9 +44,6 @@ use net\authorize\api\controller\base\ApiOperationBase;
  * when it gives no usable answer at all (network failure, timeout, untrusted certificate, a reply that is not an
  * Authorize.Net response): without an answer nothing says whether the request was processed.
  *
- * @deprecated since v1.73.1. Authorize.Net no longer supports the legacy SDK classes this is built on
- *    (AuthorizeNetAIM, AuthorizeNetARB, AuthorizeNetCIM). It will be removed in v2.X; see
- *    docs/modernization/DEFERRED-V2.md, item 2.
  */
 class AuthorizeNetARB extends \flat\cloud\authorize {
    const search_active = 'subscriptionActive';
@@ -171,11 +168,7 @@ class AuthorizeNetARB extends \flat\cloud\authorize {
          // the SDK returns nothing for a failed transfer, and the generic handler fails on a reply it cannot read
          if ($this->_is_usable($controller->getApiResponse())) throw $error;
       }
-      throw new no_response(
-         'no usable reply from Authorize.Net (a network failure, a timeout, an untrusted certificate or the service '
-         . 'being unavailable). This may be a temporary issue. The request may or may not have been processed: '
-         . 'check before repeating it'
-      );
+      throw no_response::no_usable_reply();
    }
 
    private function _is_usable($response) {

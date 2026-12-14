@@ -6,8 +6,8 @@ Regenerate with `bin/test inventory [KNOWN-DEFECTS.md] > TEST-INVENTORY.md` (or
 PHPUnit's `--list-tests-xml` and converts it with
 `tests/tools/inventory.php`.
 
-- 969 test methods in 112 files, running 1791 test cases.
-- 152 methods use a data provider (one case per data set).
+- 976 test methods in 112 files, running 1816 test cases.
+- 154 methods use a data provider (one case per data set).
 - 0 methods still assert defective behavior (`@group known-defect`); KD IDs are from `docs/modernization/php-8.1/active/KNOWN-DEFECTS.md`.
 - Each entry is a test method with its line in the file; the method name is the test's claim.
 - Groups `services`, `mongo` and `rabbitmq` mark tests that need those containers.
@@ -16,31 +16,31 @@ PHPUnit's `--list-tests-xml` and converts it with
 
 ### `tests/Sandbox/AuthenticationTest.php` (3)
 
-- `testInvalidCredentialsAreAnAuthorizeNetResponseError` (line 17): groups: sandbox, anet, services
-- `testTheSandboxAccountAuthenticatesThroughTheCurrentApi` (line 30): groups: sandbox, anet, services
-- `testTheLegacyClientTargetsTheSandboxOnly` (line 38): groups: sandbox, anet, services
+- `testInvalidCredentialsAreAnAuthorizeNetResponseError` (line 16): groups: sandbox, anet, services
+- `testTheSandboxAccountAuthenticatesThroughTheCurrentApi` (line 29): groups: sandbox, anet, services
+- `testTheCustomerWrapperTargetsTheSandboxOnly` (line 37): groups: sandbox, anet, services
 
 ### `tests/Sandbox/CustomerProfileTest.php` (3)
 
-- `testInvalidCredentialsComeBackThroughTheLegacyWrapperAsAResponseError` (line 36): groups: sandbox, anet, services
-- `testACustomerProfileCanBeCreatedReadAndUpdated` (line 47): groups: sandbox, anet, services
-- `testAnUnknownCustomerProfileIsAResponseError` (line 64): groups: sandbox, anet, services
+- `testInvalidCredentialsComeBackThroughTheWrapperAsAResponseError` (line 30): groups: sandbox, anet, services
+- `testACustomerProfileCanBeCreatedReadAndUpdated` (line 41): groups: sandbox, anet, services
+- `testAnUnknownCustomerProfileIsAResponseError` (line 58): groups: sandbox, anet, services
 
 ### `tests/Sandbox/PaymentMethodTest.php` (2)
 
-- `testAPaymentMethodCanBeAddedChangedAndRemoved` (line 63): groups: sandbox, anet, services
-- `testAnUnknownPaymentMethodIsAResponseError` (line 84): groups: sandbox, anet, services
+- `testAPaymentMethodCanBeAddedChangedAndRemoved` (line 55): groups: sandbox, anet, services
+- `testAnUnknownPaymentMethodIsAResponseError` (line 78): groups: sandbox, anet, services
 
 ### `tests/Sandbox/SubscriptionTest.php` (2)
 
-- `testASubscriptionCanBeCreatedChangedAndCancelled` (line 81): groups: sandbox, anet, services
-- `testAnUnknownSubscriptionIsAResponseError` (line 100): groups: sandbox, anet, services
+- `testASubscriptionCanBeCreatedChangedAndCancelled` (line 71): groups: sandbox, anet, services
+- `testAnUnknownSubscriptionIsAResponseError` (line 90): groups: sandbox, anet, services
 
 ### `tests/Sandbox/TransactionTest.php` (3)
 
-- `testAnAuthorizationAndCaptureIsApproved` (line 62): groups: sandbox, anet, services
-- `testAnAuthorizationOnlyIsApproved` (line 71): groups: sandbox, anet, services
-- `testADeclinedTransactionIsAResponseError` (line 79): groups: sandbox, anet, services
+- `testAnAuthorizationAndCaptureIsApproved` (line 54): groups: sandbox, anet, services
+- `testAnAuthorizationOnlyIsApproved` (line 63): groups: sandbox, anet, services
+- `testADeclinedTransactionIsAResponseError` (line 71): groups: sandbox, anet, services
 
 ### `tests/Unit/Api/ControllerTest.php` (16)
 
@@ -133,108 +133,115 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testFlagsAreOnlyReadFromAnArrayOfFlags` (line 22)
 - `testOptionsReturnPresentValuesOrFallback` (line 30)
 
-### `tests/Unit/Cloud/AuthorizeCustomerTest.php` (17)
+### `tests/Unit/Cloud/AuthorizeCustomerNoResponseTest.php` (4)
 
-- `testNativeLegacyClientIsPreparedAndCachedWhenSubclassProvidesTheHook` (line 60)
-- `testGetMapsProfileAndMissingProfileReturnsNull` (line 71)
-- `testProfileAliasDoesNotReplaceExplicitId` (line 82)
-- `testProfileFieldsReachTheSdkCustomer` (line 90)
-- `testCreateForwardsValidationMode` (line 101): 7 data-provider cases
-- `testWithoutAPaymentTheValidationModeIsAlwaysNone` (line 113): 7 data-provider cases
-- `testExplicitPaymentObjectIsConvertedForTheSdk` (line 127)
-- `testInvalidRequestsStopBeforeClientCalls` (line 139): 20 data-provider cases
-- `testCaptureOnlyIsGoneBecauseAuthorizeNetWithdrewIt` (line 150)
-- `testUpdateAndDeleteForwardIds` (line 175): 2 data-provider cases
-- `testClientRejectionBecomesResponseError` (line 187): 4 data-provider cases
-- `testRetiredConvenienceOperationsFailClearlyWithoutCallingTheGateway` (line 201): 5 data-provider cases
-- `testPaymentMethodCreationAndUpdateForwardValidatedIds` (line 223)
-- `testMissingPaymentIdDoesNotRaiseAnIndexZeroNotice` (line 237)
-- `testPaymentMethodRejectionUsesExistingResponseError` (line 248): 2 data-provider cases
-- `testTransactionSpecificationsNormalizeAndReachTheClient` (line 261): 10 data-provider cases
-- `testTransactionClientRejectionIsPropagatedBeforeDecoding` (line 289)
+- `testNoUsableReplyRaisesNoResponseThatSaysWhatHappened` (line 15): 8 data-provider cases
+- `testNoReplyIsNoResponseForEveryCall` (line 35)
+- `testAnAuthorizeNetErrorIsStillAnAnswerNotNoResponse` (line 52)
+- `testAReplyWithABomIsAnAnswer` (line 65)
+
+### `tests/Unit/Cloud/AuthorizeCustomerTest.php` (18)
+
+- `testRequestsCarryTheCredentialsAndGoToTheEndPointOfTheHandler` (line 23)
+- `testGetMapsProfileAndMissingProfileReturnsNull` (line 32)
+- `testProfileAliasDoesNotReplaceExplicitId` (line 45)
+- `testProfileFieldsReachTheProfileObject` (line 53)
+- `testProfileFieldsReachTheRequest` (line 65)
+- `testCreateForwardsValidationMode` (line 75): 7 data-provider cases
+- `testWithoutAPaymentTheValidationModeIsAlwaysNone` (line 85): 7 data-provider cases
+- `testExplicitPaymentObjectIsPartOfTheProfile` (line 101)
+- `testInvalidRequestsStopBeforeAnyRequestIsSent` (line 112): 20 data-provider cases
+- `testCaptureOnlyIsGoneBecauseAuthorizeNetWithdrewIt` (line 123)
+- `testUpdateAndDeleteForwardIds` (line 148): 2 data-provider cases
+- `testGatewayRejectionBecomesResponseError` (line 163): 4 data-provider cases
+- `testRetiredConvenienceOperationsFailClearlyWithoutCallingTheGateway` (line 182): 5 data-provider cases
+- `testMissingPaymentIdDoesNotRaiseAnIndexZeroNotice` (line 204)
+- `testPaymentMethodRejectionUsesExistingResponseError` (line 214): 2 data-provider cases
+- `testTransactionSpecificationsNormalizeAndReachTheGateway` (line 234): 10 data-provider cases
+- `testTransactionRejectionIsPropagatedBeforeDecoding` (line 258)
+- `testAnApprovedAnswerWithoutATransactionResponseIsUnexpected` (line 264)
 
 ### `tests/Unit/Cloud/AuthorizeDataTest.php` (13)
 
-- `testIntervalNormalizesScalarLengths` (line 16): 6 data-provider cases
-- `testScheduleDefaultsAndScalarOccurrenceNormalization` (line 23): 6 data-provider cases
-- `testNewScheduleUsesCurrentTimezoneAndInvalidTimezoneClearsDate` (line 32)
-- `testStartDateIsNormalizedToIsoFormat` (line 42)
-- `testValidTimezoneConversionUsesNativeDateTimeZone` (line 50)
-- `testSubscriptionCacheRetainsMappedMetadata` (line 55)
-- `testSubscriptionErrorsRetainTheirIdentifiers` (line 60)
-- `testSubscriptionPaymentAdaptersCopyFieldsIntoRealSdkDtos` (line 70)
-- `testResponseSubclassCanSupplyStatusInteger` (line 94): 6 data-provider cases
-- `testFailureDetailsComeFromSdkUnlessAlreadyProvided` (line 104)
-- `testUnexpectedResponseRetainsOptionalDetails` (line 116)
-- `testFactoryMapsActualSdkCodesToResponseKindsAndStatus` (line 124): 4 data-provider cases
-- `testUnknownSdkResponseCodeStillReturnsNull` (line 136)
+- `testIntervalNormalizesScalarLengths` (line 15): 6 data-provider cases
+- `testScheduleDefaultsAndScalarOccurrenceNormalization` (line 22): 6 data-provider cases
+- `testNewScheduleUsesCurrentTimezoneAndInvalidTimezoneClearsDate` (line 31)
+- `testStartDateIsNormalizedToIsoFormat` (line 41)
+- `testValidTimezoneConversionUsesNativeDateTimeZone` (line 49)
+- `testSubscriptionCacheRetainsMappedMetadata` (line 54)
+- `testSubscriptionErrorsRetainTheirIdentifiers` (line 59)
+- `testSubscriptionPaymentAdaptersCopyFieldsIntoSdkRequestObjects` (line 69)
+- `testResponseSubclassCanSupplyStatusInteger` (line 103): 6 data-provider cases
+- `testFailureDetailsComeFromSdkUnlessAlreadyProvided` (line 113)
+- `testUnexpectedResponseRetainsOptionalDetails` (line 126)
+- `testFactoryMapsActualSdkCodesToResponseKindsAndStatus` (line 134): 4 data-provider cases
+- `testUnknownSdkResponseCodeStillReturnsNull` (line 146)
 
-### `tests/Unit/Cloud/AuthorizeDeprecationTest.php` (1)
+### `tests/Unit/Cloud/AuthorizeNoLegacySdkTest.php` (2)
 
-- `testEveryAuthorizeNetWrapperDeclarationIsMarkedDeprecated` (line 6)
-
-### `tests/Unit/Cloud/AuthorizeNoResponseTest.php` (5)
-
-- `testAnAuthorizeNetResponseIsReturnedUnchanged` (line 38)
-- `testAnAuthorizeNetErrorIsStillAnAnswerNotNoResponse` (line 44)
-- `testNoUsableReplyRaisesNoResponseThatSaysWhatHappened` (line 53): 5 data-provider cases
-- `testBothFlatClientsRaiseNoResponse` (line 70)
-- `testAWrapperCallRaisesInsteadOfLookingSuccessful` (line 81)
+- `testNoFileReachesForARemovedLegacySdkClass` (line 18)
+- `testNoFileStillClaimsItIsDeprecatedAndDoomed` (line 43)
 
 ### `tests/Unit/Cloud/AuthorizePaymentMethodTest.php` (8)
 
-- `testACardPaymentMethodBecomesTheXmlAuthorizeNetDefines` (line 94): 4 data-provider cases
-- `testACustomerTypeIsSent` (line 109)
-- `testBankAccountFieldsWithoutAWrapperAreRecognised` (line 116)
-- `testABankAccountPaymentMethodBecomesBankAccountXml` (line 123)
-- `testUpdatingAPaymentMethodNamesTheMethodInsideThePaymentProfile` (line 133)
-- `testAPaymentGivenToCreateAProfileIsPartOfTheProfile` (line 142)
-- `testAPaymentIsRequired` (line 151)
-- `testAnInvalidPaymentStopsBeforeAnyRequest` (line 161): 8 data-provider cases
+- `testACardPaymentMethodBecomesTheRequestAuthorizeNetDefines` (line 52): 4 data-provider cases
+- `testACustomerTypeIsSent` (line 68)
+- `testBankAccountFieldsWithoutAWrapperAreRecognised` (line 75)
+- `testABankAccountPaymentMethodBecomesBankAccountRequest` (line 82)
+- `testUpdatingAPaymentMethodNamesTheMethodInsideThePaymentProfile` (line 93)
+- `testAPaymentGivenToCreateAProfileIsPartOfTheProfile` (line 105)
+- `testAPaymentIsRequired` (line 114)
+- `testAnInvalidPaymentStopsBeforeAnyRequest` (line 124): 8 data-provider cases
 
-### `tests/Unit/Cloud/AuthorizeSubscriptionSdkTest.php` (3)
+### `tests/Unit/Cloud/AuthorizeSubscriptionSdkTest.php` (6)
 
-- `testGetInfoReadsTheListResponseTheSchemaDescribes` (line 65)
-- `testASubscriptionMissingFromTheListIsNotFound` (line 75)
-- `testEachCallSendsOnlyItsOwnData` (line 85)
+- `testGetInfoReadsTheListResponseTheSdkParses` (line 59)
+- `testASubscriptionMissingFromTheListIsNotFound` (line 73)
+- `testEachCallSendsOnlyItsOwnData` (line 83)
+- `testCreateSendsTheScheduleThePaymentAndTheOrder` (line 105)
+- `testAnAuthorizeNetErrorIsAResponseErrorNotNoResponse` (line 129)
+- `testNoUsableReplyRaisesNoResponseThatSaysWhatHappened` (line 140): 11 data-provider cases
 
 ### `tests/Unit/Cloud/AuthorizeSubscriptionTest.php` (19)
 
-- `testNativeArbConstructionUsesTheApplicationPreparationHookAndCachesItsClient` (line 71)
-- `testExistingSubscriptionOperationsRequireTheirIdentifier` (line 79): 5 data-provider cases
-- `testUpdateAmountAndCancelPassValidatedIdentifiersToTheirClient` (line 85)
-- `testRetiredGetTransactionFailsClearlyWithoutCallingTheGateway` (line 94)
-- `testUpdateAmountRetainsItsExistingIntegerRestriction` (line 103): 2 data-provider cases
-- `testStatusAndUpdatabilityUseTheExistingStatusMethod` (line 109): 3 data-provider cases
-- `testGatewayRejectionsUseTheDeclaredResponseError` (line 117): 5 data-provider cases
-- `testPaymentFormsProduceRealSdkSubscriptionObjects` (line 128): 6 data-provider cases
-- `testInvalidPaymentShapesFailBeforeClientTransmission` (line 145): 4 data-provider cases
-- `testCreateMapsItsFieldsAndReturnsTheSubscriptionId` (line 158)
-- `testCreateRejectsMissingOrMalformedDocumentedFields` (line 170): 5 data-provider cases
-- `testCreateAcceptsAnExistingScheduleObject` (line 181)
-- `testInfoSurfacesAListRejectionAfterSuccessfulStatusLookup` (line 187)
-- `testInfoStopsAfterFullPageExceedsDeclaredTotal` (line 193)
-- `testInfoCircuitBreakerBoundsRepeatedFullPages` (line 199)
-- `testInfoRequestsEachPageInTurn` (line 209)
-- `testInfoFindsASubscriptionInActualXmlDetails` (line 219)
-- `testInfoMissingTotalUsesUnexpectedResponseWithoutAnIndexZeroWarning` (line 226)
-- `testInactiveInfoWithoutAMatchUsesNotFound` (line 231)
+- `testNativeArbConstructionUsesTheApplicationPreparationHookAndCachesItsClient` (line 89)
+- `testExistingSubscriptionOperationsRequireTheirIdentifier` (line 97): 5 data-provider cases
+- `testUpdateAmountAndCancelPassValidatedIdentifiersToTheirClient` (line 103)
+- `testRetiredGetTransactionFailsClearlyWithoutCallingTheGateway` (line 112)
+- `testUpdateAmountRetainsItsExistingIntegerRestriction` (line 121): 2 data-provider cases
+- `testStatusAndUpdatabilityUseTheExistingStatusMethod` (line 127): 3 data-provider cases
+- `testGatewayRejectionsUseTheDeclaredResponseError` (line 135): 5 data-provider cases
+- `testPaymentFormsProduceRealSdkSubscriptionObjects` (line 146): 6 data-provider cases
+- `testInvalidPaymentShapesFailBeforeClientTransmission` (line 164): 4 data-provider cases
+- `testCreateMapsItsFieldsAndReturnsTheSubscriptionId` (line 177)
+- `testCreateRejectsMissingOrMalformedDocumentedFields` (line 189): 5 data-provider cases
+- `testCreateAcceptsAnExistingScheduleObject` (line 200)
+- `testInfoSurfacesAListRejectionAfterSuccessfulStatusLookup` (line 206)
+- `testInfoStopsAfterFullPageExceedsDeclaredTotal` (line 211)
+- `testInfoCircuitBreakerBoundsRepeatedFullPages` (line 217)
+- `testInfoRequestsEachPageInTurn` (line 227)
+- `testInfoFindsASubscriptionInActualXmlDetails` (line 237)
+- `testInfoMissingTotalUsesUnexpectedResponseWithoutAnIndexZeroWarning` (line 243)
+- `testInactiveInfoWithoutAMatchUsesNotFound` (line 248)
 
-### `tests/Unit/Cloud/AuthorizeTest.php` (7)
+### `tests/Unit/Cloud/AuthorizeTest.php` (8)
 
 - `testAuthenticationUsesSubclassCredentials` (line 45)
 - `testSuccessfulResponseIsReturnedAndEndpointPassedToController` (line 53)
 - `testRejectedResponseRetainsSdkMessages` (line 60)
 - `testNullResponseBecomesResponseError` (line 74)
-- `testControllerExceptionIsSummarizedAndKeptAsPrevious` (line 80)
-- `testResponseWithoutMessagesAndScalarErrors` (line 91)
-- `testParameterErrorsExposeDetails` (line 108)
+- `testResponseWithoutMessagesBecomesResponseError` (line 80)
+- `testControllerExceptionIsSummarizedAndKeptAsPrevious` (line 87)
+- `testResponseWithoutMessagesAndScalarErrors` (line 98)
+- `testParameterErrorsExposeDetails` (line 115)
 
-### `tests/Unit/Cloud/AuthorizeTransactionRequestTest.php` (3)
+### `tests/Unit/Cloud/AuthorizeTransactionRequestTest.php` (5)
 
-- `testEachKindBecomesTheXmlAuthorizeNetDefines` (line 79): 2 data-provider cases
-- `testADeclinedAnswerIsAFailureWithItsReason` (line 98)
-- `testAnAmountIsRequiredByTheKindOfTransactionItself` (line 108)
+- `testEachKindBecomesTheRequestAuthorizeNetDefines` (line 39): 2 data-provider cases
+- `testEveryFieldOfATransactionReachesTheRequest` (line 56)
+- `testAFieldAuthorizeNetDoesNotDefineStopsBeforeAnyRequest` (line 83): 6 data-provider cases
+- `testADeclinedAnswerIsAFailureWithItsReason` (line 95)
+- `testTheKindIsCheckedByTheAdapterItself` (line 106)
 
 ### `tests/Unit/Cloud/AuthorizeTransactionTest.php` (6)
 
@@ -1251,9 +1258,9 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testOlderBaselinesRequireFreshReferenceMetadata` (line 48)
 - `testPhp80ParameterTypesAreDescribedFaithfully` (line 57): 3 data-provider cases
 - `testParameterTypeControlStillFindsAChange` (line 66)
-- `testTheAuthorizeNetSdkDeprecationNoticeDoesNotMakeAClassUnloadable` (line 84)
-- `testAnyOtherNoticeStillMakesAClassUnloadable` (line 92)
-- `testStrictBootstrapPreservesOnlyTheApprovedSdkException` (line 102)
+- `testANoticeFromTheSdksOldDeprecatedFolderNowMakesAClassUnloadable` (line 84)
+- `testANoticeFromAnywhereMakesAClassUnloadable` (line 92)
+- `testAStrictBootstrapDiscardsNothingEither` (line 101)
 
 ### `tests/Unit/Tools/DiagnosticsTest.php` (4)
 

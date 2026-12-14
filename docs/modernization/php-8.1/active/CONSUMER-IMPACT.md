@@ -244,5 +244,17 @@ no longer exist. flat's own methods, parameters and return values are unchanged,
   `customerAddressId`, which Authorize.Net does not define for a billing address.
 - `no_response` is raised from the customer methods for a reply that is not an Authorize.Net answer, as before.
 
+## Authorize.Net: the rest of the port (MOD-412)
+
+- `flat\cloud\authorize\no_response::checked()` is gone. It took an `\AuthorizeNetXMLResponse`, a class
+  SDK 2.x deleted, so nothing could call it any more. The wording it carried now lives in
+  `no_response::no_usable_reply()`, which both clients raise, so the message a consumer sees for an
+  unusable reply is unchanged. Search `no_response::checked`.
+- The `@deprecated since v1.73.1` notice is withdrawn from all 44 remaining classes under
+  `flat\cloud\authorize`. It said every one of them would be removed in v2.X. They were ported instead,
+  so a consumer suppressing or acting on that notice can stop. Search `@deprecated since v1.73.1`.
+- Nothing else in this section changes behaviour: the apidump tool's discarded SDK notice and the
+  `LegacyAuthorizeSdk` test helper were test-only and are deleted.
+
 Prior consumer migrations remain in the
 [PHP 8.0 ledger](../../php-8.0/history/CONSUMER-IMPACT.md).

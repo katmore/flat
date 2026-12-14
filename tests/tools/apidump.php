@@ -81,22 +81,11 @@ function register_autoload($root, $extra) {
 
 if ($mode === 'one') { // internal: describe one class in this process
     $root = $argv[2]; $class = $argv[3]; $extra = isset($argv[4]) ? $argv[4] : null;
-    // A test bootstrap may install strict diagnostics. Install the approved SDK
-    // exception after it, and delegate every other diagnostic to that handler.
     register_autoload($root, $extra);
-    /*
-     * APPROVED EXCEPTION to prime directive 2 (AGENTS.md, "Approved exceptions"; approved 2026-11-27). Only the
-     * E_USER_DEPRECATED notice that the Authorize.Net SDK raises from its own lib/deprecated/ files while a class loads is
-     * discarded; every other message is handled by PHP as usual. flat's wrappers AuthorizeNetARB and AuthorizeNetCIM extend those
-     * deprecated SDK classes, and the notice printed ahead of this tool's JSON made the tool report them as "cannot be loaded". They
-     * are deprecated and will be removed in v2.X (docs/modernization/DEFERRED-V2.md, item 2), and this goes with them. Do not copy
-     * this pattern.
-     */
-    $previous = null;
-    $previous = set_error_handler(function ($level, $message, $file, $line) use (&$previous) {
-        if ($level === E_USER_DEPRECATED && strpos($file, '/authorizenet/authorizenet/lib/deprecated/') !== false) return true;
-        return $previous ? $previous($level, $message, $file, $line) : false;
-    });
+    // Nothing is discarded here. The approved exception that used to sit at this point existed only
+    // because flat's wrappers extended the SDK's lib/deprecated/ classes; SDK 2.x deleted that folder
+    // and MOD-409 and MOD-410 ported the wrappers, so a notice from anywhere now makes a class
+    // unloadable, as it does for every other class this tool describes.
     $found = class_exists($class) || interface_exists($class) || trait_exists($class);
     echo $found ? json_encode(describe_class($class)) : json_encode(['missing' => true]);
     exit(0);

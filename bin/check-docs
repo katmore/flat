@@ -11,9 +11,14 @@
  *  - paths written in backticks that start at the repository root
  *    (`bin/`, `docker/`, `docs/`, `src/`, `tests/`) must exist.
  *
- * Change logs and `history/` folders are records that keep old paths on purpose,
- * so their backticked paths are not checked (their links still are). Third-party
- * code under `src/flat/vendor/` and generated folders are skipped.
+ * Change logs, `history/` folders and a closed phase's generated
+ * `TEST-INVENTORY.md` are records that keep old paths on purpose, so their
+ * backticked paths are not checked (their links still are). An inventory is a
+ * snapshot of the suite when it was generated and a closed phase's copy is
+ * frozen, so a renamed test must not break it; the current phase's inventory is
+ * still checked, so a stale one is still caught. Third-party code under
+ * `src/flat/vendor/`, agent worktrees under `.claude/` and generated folders are
+ * skipped.
  *
  * Usage: bin/check-docs        (exit status 1 when any problem is found)
  * Runs on PHP 7.3 or newer; docker/bin/check-docs runs it in the test container.
@@ -24,7 +29,7 @@ if (in_array('-h', $argv, true) || in_array('--help', $argv, true)) {
     exit(0);
 }
 
-$skipDirs = ['.git', 'vendor', 'build', 'node_modules', 'src/flat/vendor'];
+$skipDirs = ['.git', '.claude', 'vendor', 'build', 'node_modules', 'src/flat/vendor'];
 $files = [];
 $iterator = new RecursiveIteratorIterator(
     new RecursiveCallbackFilterIterator(
@@ -73,11 +78,28 @@ function heading_anchors(string $path): array {
     return $cache[$path] = $anchors;
 }
 
+/**
+ * A record keeps paths as they were written: a change log, anything archived under history/, and a
+ * closed phase's generated TEST-INVENTORY.md, which is a frozen snapshot of that phase's suite. A
+ * phase is closed when its active/ folder holds nothing but .gitkeep (AGENTS.md, "Archive completed
+ * work before handing off"), so the current phase's inventory is still checked and a stale one is
+ * still caught.
+ */
+function is_record_file($file) {
+    global $root;
+    $name = basename($file);
+    if ($name === 'CHANGELOG.md' || strpos("/$file", '/history/') !== false) return true;
+    if ($name !== 'TEST-INVENTORY.md') return false;
+    $active = $root . '/' . dirname($file) . '/active';
+    if (!is_dir($active)) return true;
+    $open = array_diff(scandir($active), ['.', '..', '.gitkeep']);
+    return $open === [];
+}
 $problems = [];
 $linkCount = $pathCount = 0;
 foreach ($files as $file) {
     $rows = file("$root/$file", FILE_IGNORE_NEW_LINES);
-    $isRecordFile = basename($file) === 'CHANGELOG.md' || strpos("/$file", '/history/') !== false;
+    $isRecordFile = is_record_file($file);
     $fence = false;
     foreach ($rows as $n => $row) {
         if (preg_match('/^\s*(```|~~~)/', $row)) { $fence = !$fence; continue; }
@@ -89,7 +111,7 @@ foreach ($files as $file) {
         }
     }
     $dir = dirname("$root/$file");
-    $isRecord = basename($file) === 'CHANGELOG.md' || strpos("/$file", '/history/') !== false;
+    $isRecord = is_record_file($file);
     foreach (prose_lines(file_get_contents("$root/$file")) as $line) {
         // Links: ignore anything inside inline code.
         $prose = preg_replace('/`[^`]*`/', '', $line);

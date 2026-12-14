@@ -927,3 +927,78 @@ goetas-webservices/xsd2php-runtime and their dependencies, which 2.x no longer n
 
 Validation: see the report of the session; the ARB half still references removed classes, so the full suite is not
 green on this change alone.
+
+## MOD-412 — Integrate the Authorize.Net port and retire what it made dead (2026-12-14)
+
+Kind: integration, code and documentation. MOD-409 and MOD-410 were developed in
+parallel and neither could run the suite: each half referenced classes SDK 2.0.4
+deleted in the other. This entry is the merge and the cross-cutting work both
+were told to leave alone.
+
+Verified on the merged tree: `docker/bin/test all` gave `OK (1816 tests, 10262
+assertions)`, exit 0, with no failure, error, warning, deprecation, risky result
+or skip; `docker/bin/check-docs` reported no problems.
+
+Merged with `composer.json` at `^2.0.4`, the stricter of the two halves' edits,
+matching `tests/docker/runtime/composer.json`. The runtime lock the two
+regenerated independently was identical, and the image build re-resolved it.
+
+What the port made dead, now removed:
+
+- The `@deprecated since v1.73.1` notice, from all 44 remaining classes under
+  `src/flat/cloud/authorize`. It promised removal in v2.X; they were ported.
+- `tests/Unit/Cloud/AuthorizeDeprecationTest.php`, which enforced that notice.
+  In its place `tests/Unit/Cloud/AuthorizeNoLegacySdkTest.php` asserts the
+  opposite and more: that no file reaches for one of the eighteen removed global
+  SDK classes, and that none still claims it is deprecated and doomed. A
+  root-namespace reference is what would fatal, so the check is written to allow
+  flat's own classes whose short names collide.
+- `no_response::checked()`, which took an `\AuthorizeNetXMLResponse`. Its
+  wording moved to `no_response::no_usable_reply()`, which both clients now
+  raise; MOD-409 and MOD-410 had each duplicated that text rather than edit a
+  file the other would touch.
+- `tests/Unit/Cloud/AuthorizeNoResponseTest.php`, which tested only `checked()`
+  through legacy response classes. The guarantee it covered is tested in
+  `AuthorizeSubscriptionSdkTest` and `AuthorizeCustomerNoResponseTest`.
+- `tests/Support/LegacyAuthorizeSdk.php` and the error handler in
+  `tests/tools/apidump.php`, the two approved exceptions. Both discarded one
+  `E_USER_DEPRECATED` notice from the SDK's `lib/deprecated/` folder, which
+  2.0.4 does not have. `tests/Unit/Tools/ApiDumpTest.php` now proves a notice
+  from that same path makes a class unloadable like any other. AGENTS.md records
+  the removal as pending the maintainer's confirmation, since that list is the
+  maintainer's alone.
+
+Documentation brought up to date: Q72 is marked answered in
+[active/KNOWN-DEFECTS.md](active/KNOWN-DEFECTS.md) with Q79 left open as the one
+part that must be settled before release; `notes/ENVIRONMENT.md` no longer says
+1.9.9 is retained and records that the serialization dependency graph is gone
+rather than refreshed; [active/SESSION-HANDOFF.md](active/SESSION-HANDOFF.md)
+carries Q79 into the maintainer's decisions;
+[notes/AUTHORIZE-SDK.md](notes/AUTHORIZE-SDK.md) records which option was taken
+and that the XML-to-JSON change was not foreseen in it.
+
+`tests/docker/anet-mock/README.md` said a request matches by XML element names
+and described the 55-field direct response and the namespace order the old SDK's
+XPath handling depended on. None of that is true now: it records the JSON wire
+format, where it changed and why, and that the conversion loosened nothing.
+
+`bin/check-docs` gained two fixes this exposed. It scanned agent worktrees under
+`.claude/`, reporting each problem twice and inflating its counts, so that
+directory is skipped like `vendor` and `build`. It also checked the backticked
+test paths in every phase's generated `TEST-INVENTORY.md`, so renaming a test
+broke the frozen inventories of closed phases, which must not be regenerated and
+must not be hand-edited. A closed phase's inventory is now treated as a record,
+a phase counting as closed when its `active/` folder holds nothing but
+`.gitkeep`, as the archiving rule defines it. The current phase's inventory is
+still checked, so a stale one is still caught: 333 repository paths, against 115
+now exempt.
+
+### Path map for MOD-412
+
+- `tests/Unit/Cloud/AuthorizeDeprecationTest.php` → `tests/Unit/Cloud/AuthorizeNoLegacySdkTest.php` (rewritten, not moved)
+- Deleted: `tests/Unit/Cloud/AuthorizeNoResponseTest.php`, `tests/Support/LegacyAuthorizeSdk.php`
+
+Consumer impact: recorded in
+[active/CONSUMER-IMPACT.md](active/CONSUMER-IMPACT.md) under MOD-412.
+
+Undo: revert this commit, which restores neither half's ability to run alone.

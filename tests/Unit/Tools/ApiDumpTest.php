@@ -81,17 +81,16 @@ class ApiDumpTest extends TestCase
         }
         return json_decode($this->tool($arguments), true, 512, JSON_THROW_ON_ERROR)['flat\\Legacy'];
     }
-    public function testTheAuthorizeNetSdkDeprecationNoticeDoesNotMakeAClassUnloadable()
+    public function testANoticeFromTheSdksOldDeprecatedFolderNowMakesAClassUnloadable()
     {
-        // The one approved exception: E_USER_DEPRECATED raised from the SDK's own lib/deprecated/ files.
+        // The approved exception for this path is gone with the port (MOD-409, MOD-410): SDK 2.x has no
+        // lib/deprecated/ folder, so nothing raises the notice it discarded, and nothing is discarded now.
         $class = $this->dumpRaising('authorizenet/authorizenet/lib/deprecated', 'E_USER_DEPRECATED');
-        $this->assertArrayNotHasKey('unloadable', $class);
-        $this->assertSame('class', $class['kind']);
-        $this->assertArrayHasKey('run', $class['methods']);
+        $this->assertTrue($class['unloadable']);
+        $this->assertStringContainsString('legacy class is deprecated', $class['reason']);
     }
-    public function testAnyOtherNoticeStillMakesAClassUnloadable()
+    public function testANoticeFromAnywhereMakesAClassUnloadable()
     {
-        // Nothing else is discarded: the same notice from another place, and another severity from the SDK's place.
         $elsewhere = $this->dumpRaising('elsewhere', 'E_USER_DEPRECATED');
         $this->assertTrue($elsewhere['unloadable']);
         $this->assertStringContainsString('legacy class is deprecated', $elsewhere['reason']);
@@ -99,10 +98,10 @@ class ApiDumpTest extends TestCase
         $this->assertTrue($warning['unloadable']);
         $this->assertStringContainsString('legacy class is deprecated', $warning['reason']);
     }
-    public function testStrictBootstrapPreservesOnlyTheApprovedSdkException()
+    public function testAStrictBootstrapDiscardsNothingEither()
     {
-        $allowed = $this->dumpRaising('authorizenet/authorizenet/lib/deprecated/strict', 'E_USER_DEPRECATED', true);
-        $this->assertArrayNotHasKey('unloadable', $allowed);
+        $former = $this->dumpRaising('authorizenet/authorizenet/lib/deprecated/strict', 'E_USER_DEPRECATED', true);
+        $this->assertTrue($former['unloadable']);
         $other = $this->dumpRaising('strict-elsewhere', 'E_USER_DEPRECATED', true);
         $this->assertTrue($other['unloadable']);
         $this->assertStringContainsString('legacy class is deprecated', $other['reason']);

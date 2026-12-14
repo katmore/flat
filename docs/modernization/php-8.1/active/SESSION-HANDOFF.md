@@ -31,14 +31,14 @@ Findings F1 to F4 of [the second review](ADVERSARIAL-REVIEW-2.md) are resolved
 
 ## Maintainer decisions
 
-- Q72: decide whether to retire the deprecated Authorize.Net wrappers in
-  v2.81.0 or retain them for a later major. They remain, with SDK 1.9.9 and
-  required annotations. No feature deletion is inferred from the v2 target.
-  The gateway announces no retirement for the ARB and CIM APIs flat uses, and
-  the legacy classes reach the current production endpoint, but SDK 2.0.0
-  deleted the classes the 45 legacy files extend. Bringing the SDK current and
-  retiring those files is therefore one change, not two:
-  [AUTHORIZE-SDK.md](../notes/AUTHORIZE-SDK.md).
+- Q72 is answered (2026-12-14): ported, not retired. The ten coupled files run on
+  `net\authorize\api` and flat requires SDK 2.0.4 (MOD-409, MOD-410); the other
+  35 keep their names and behaviour. Still open from it is **Q79**, which endpoint
+  a subscription goes to. The legacy client ignored `_get_end_point()` and was
+  sandbox unless a consumer hook or `AUTHORIZENET_SANDBOX` said otherwise; the new
+  one uses `_get_end_point()` alone, so a live integration configured the old way
+  would post to sandbox. That is a real-money question and must be settled before
+  release. Evidence: [AUTHORIZE-SDK.md](../notes/AUTHORIZE-SDK.md).
 - Q74 to Q78: the `src/flat/vendor` folder. The part that retires no class name
   is done (MOD-403, MOD-404). The rest waits on four decisions, each with a
   recommendation in [KNOWN-DEFECTS.md](KNOWN-DEFECTS.md): the two dependencies
@@ -83,4 +83,4 @@ where some assertions run only on a retry path. Nothing is hidden by it, but an
 assertion count that cannot be compared between runs is worth settling; it is
 not yet investigated.
 
-Work only on php-8.1. Next change: MOD-412; next defect/question: KD-148/Q81.
+Work only on php-8.1. Next change: MOD-413; next defect/question: KD-148/Q82.
