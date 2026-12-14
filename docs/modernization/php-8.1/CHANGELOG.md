@@ -1002,3 +1002,58 @@ Consumer impact: recorded in
 [active/CONSUMER-IMPACT.md](active/CONSUMER-IMPACT.md) under MOD-412.
 
 Undo: revert this commit, which restores neither half's ability to run alone.
+
+## MOD-413 — Hand off the phase: dependency sweep and a corrected status index (2026-12-14)
+
+The maintainer asked for a complete handoff, the phase having grown past the
+PHP version step. No source, test or dependency changes here; documentation
+only.
+
+Added [active/DEPENDENCY-WORK.md](active/DEPENDENCY-WORK.md), the currency
+sweep the maintainer asked for after the payment SDK turned out to have been
+six years behind with nothing in the repository saying so. Every version in it
+was resolved from Packagist, PECL and the committed locks on 2026-12-14. It
+records what is genuinely current, three items that are behind, the harness tag
+collision found during the port, and — deliberately — what was not checked, so
+it is not read as a clean bill of health.
+
+What the sweep found:
+
+- Guzzle is locked at 8.6.0 against 8.7.0 of 2026-12-10, which allows PHP 8.1,
+  so the locks no longer match a fresh resolution. The locked version carries
+  two open low-severity advisories, PKSA-3vmw-783p-b41f and
+  PKSA-qbjw-g7cw-56zd, both cleared by 8.7.0.
+- `mongodb/mongodb` 2.5.2 requires only `php: ^8.1`, and `ext-mongodb` is at
+  2.5.10. The entire 1.x hold is `alcaeus/mongo-php-adapter` 1.2.5, unreleased
+  since 2023-11-29, which pins `^1.0.1` and `^1.2.0`. Both of flat's shims
+  exist only to patch that adapter, so retiring it retires both; it is also a
+  rewrite of `src/flat/db/driver/mongo.php` and needs the maintainer and its
+  own evidence note first.
+- `aws/aws-sdk-php` 3.401.5 is genuinely current for PHP 8.1: 3.413.2 requires
+  PHP >= 8.2.
+
+Corrected two claims that the Authorize.Net port had made false. The handoff
+said all runtime packages match a fresh newest-compatible resolution, which
+Guzzle contradicts. [notes/ENVIRONMENT.md](notes/ENVIRONMENT.md) explained
+`doctrine/annotations` as an undeclared dependency of the payment SDK, proven
+by an offline probe; that probe ran against SDK 1.9.9, which serialized through
+jms/serializer. SDK 2.0.4 declares only php, ext-curl and ext-json, the port
+dropped jms/serializer from the lock, and the only SDK file that mentions
+annotations never reaches them in code. The note now carries a dated correction
+rather than a rewrite, and the requirement stands until a rebuild says
+otherwise. That evidence is what Q75 was missing.
+
+Rewrote [active/SESSION-HANDOFF.md](active/SESSION-HANDOFF.md) as the status
+index a fresh agent can start from: the branch and push rule, `master` at
+d6172fe, the three threads beyond the version step with a file each, Q79 marked
+as a real-money release blocker, the pending AGENTS.md exception ratifications
+including the two Authorize.Net entries removed in MOD-412, and the open review
+findings. Its heading changed from "Release and consumer checks" to "Session
+handoff"; every link to it is labelled "handoff" or "work list", so no link
+text changed. Updated the assertion-count variance record, which still cited
+1,791 tests, to both ranges: 8,564 to 8,601 over six runs of 1,791 tests before
+the port and 10,262 to 10,277 over four runs of 1,816 tests after it.
+
+`docker/bin/check-docs` reports no problems.
+
+Full suite on the merged tree: OK (1816 tests, 10265 assertions), exit 0.

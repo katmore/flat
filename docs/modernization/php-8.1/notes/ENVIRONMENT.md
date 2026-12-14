@@ -4,7 +4,9 @@ The active harness uses PHP 8.1.34. Current packages are pinned in the two
 committed test locks; native sources and services are pinned by Docker files.
 Every eligible package is refreshed and validated in separate upgrade commits.
 The [PHP 8.0 environment](../../php-8.0/notes/ENVIRONMENT.md) records the
-previous baseline for comparison.
+previous baseline for comparison. This note records what each pin is and why it
+was chosen; where a pin has since fallen behind its newest PHP 8.1-compatible
+release, [DEPENDENCY-WORK.md](../active/DEPENDENCY-WORK.md) says so and why.
 
 ## Runtime
 
@@ -28,9 +30,12 @@ toward current PHP; it is not the final production runtime target.
 
 The PHP 8.0 ceilings on AWS, MongoDB and PHPUnit are not PHP 8.1 decisions.
 The [independent review](../history/ADVERSARIAL-REVIEW.md) resolved AWS SDK
-3.401.5 and MongoDB library 1.21.6 with a clean audit. AWS 3.409.0 requires PHP
-8.2, so the newest PHP 8.1-compatible AWS stream is 3.401.x. The adapter still
-requires the MongoDB library and extension's 1.x APIs.
+3.401.5 and MongoDB library 1.21.6 with a clean audit. Every AWS release after
+3.401.5 requires PHP >= 8.2 (3.413.2 of 2026-12-10 when last resolved on
+2026-12-14), so 3.401.5 remains the newest PHP 8.1-compatible AWS release. The
+adapter still requires the MongoDB library and extension's 1.x APIs; what that
+holds back, and at what cost, is in
+[DEPENDENCY-WORK.md](../active/DEPENDENCY-WORK.md).
 Resolve current supported releases online, record their exact versions and
 checksums, and test each upgrade independently. Check both root consumer
 constraints and the isolated test manifests. A newer MongoDB major is not
@@ -92,8 +97,16 @@ legacy classes, and flat's wrappers no longer need any: they were ported onto
 
 A strict offline PHP 8.1 probe reloads the SDK sensitive-field configuration:
 with doctrine/annotations present it supplies six tags. Mounting only that
-package empty makes ANetSensitiveFields::fetchFromConfigFiles fail on a native
-foreach warning. The inherited dependency is still required at its cause.
+package empty made ANetSensitiveFields::fetchFromConfigFiles fail on a native
+foreach warning, which is why the dependency was required.
+
+Correction (2026-12-14): that probe was run against SDK 1.9.9, which serialized
+through jms/serializer and so read annotations. SDK 2.0.4 declares only php,
+ext-curl and ext-json, the port dropped jms/serializer from the lock, and
+nothing in src or tests references the package. Whether the requirement is now
+dead is Q75; the evidence gathered for it is in
+[DEPENDENCY-WORK.md](../active/DEPENDENCY-WORK.md). It is still required until
+a rebuild and a full suite run say otherwise.
 
 ## AWS SDK refresh
 
