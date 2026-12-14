@@ -769,3 +769,35 @@ v1.73.1; there are 45 today.
 Consumer impact: none; no behavior changed.
 
 Undo: revert this commit.
+
+## MOD-407 — Measure what retiring the Authorize.Net wrappers would remove (2026-12-14)
+
+Kind: documentation. No code, test or configuration changed.
+
+The maintainer asked what "retired" would actually take away, given the code
+works against live servers. `docs/modernization/DEFERRED-V2.md` item 2 reads as
+though all of `src/flat/cloud/authorize/` is SDK wrapper code, and the earlier
+recommendation in this session repeated that. Measured, it is not.
+
+[notes/AUTHORIZE-SDK.md](notes/AUTHORIZE-SDK.md) gains the count: the folder is
+45 files and 3,581 lines, of which ten touch the SDK. Seven are thin adapters of
+42 to 68 lines, mostly licence header, whose bodies are two error hooks and
+property-copying constructors. Three build requests inline:
+`src/flat/cloud/authorize/customer.php`,
+`src/flat/cloud/authorize/subscription.php` and
+`src/flat/cloud/authorize/customer/transaction/response.php`. The other 35 name
+`AuthorizeNet` only in the blanket `@deprecated` docblock stamped on the folder
+in v1.73.1, and have no SDK coupling.
+
+The note records three options for Q72 with their costs, and recommends
+reimplementing the ten on `net\authorize\api` while keeping the other 35, in
+place of deleting the folder. That contradicts the recorded decision of
+2026-11-23 and the earlier recommendation in this session; the maintainer
+decides.
+
+`docs/modernization/DEFERRED-V2.md` is left as written, including its count of
+48 files, pending that decision.
+
+Consumer impact: none; no behavior changed.
+
+Undo: revert this commit.

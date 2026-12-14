@@ -83,4 +83,4 @@ where some assertions run only on a retry path. Nothing is hidden by it, but an
 assertion count that cannot be compared between runs is worth settling; it is
 not yet investigated.
 
-Work only on php-8.1. Next change: MOD-407; next defect/question: KD-148/Q79.
+Work only on php-8.1. Next change: MOD-408; next defect/question: KD-148/Q79.

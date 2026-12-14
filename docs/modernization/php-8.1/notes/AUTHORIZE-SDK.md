@@ -77,3 +77,52 @@ Loading a legacy class raises `E_USER_DEPRECATED` from the SDK's own
 nothing else: `tests/Support/LegacyAuthorizeSdk.php` and
 `tests/tools/apidump.php`. Both go when the wrappers go. See AGENTS.md,
 "Approved exceptions".
+
+## What "retired" would actually remove
+
+Measured 2026-12-14, because "remove the wrappers (48 files)" in
+[../../DEFERRED-V2.md](../../DEFERRED-V2.md) reads as though all of
+`src/flat/cloud/authorize/` is SDK wrapper code. It is not.
+
+The folder is 45 files and 3,581 lines. Only ten of them touch the SDK:
+
+- Seven thin adapters, 42 to 68 lines each, most of that the licence header.
+  `src/flat/cloud/authorize/AuthorizeNetARB.php` and
+  `src/flat/cloud/authorize/AuthorizeNetCIM.php` add an error-handling hook and
+  a refId reset. The five `*_Subscription`, `*_Customer` and
+  `AuthorizeNetTransaction` classes are property-copying constructors that
+  translate flat's own value objects into SDK request objects.
+- Three that build requests inline:
+  `src/flat/cloud/authorize/customer.php` (590 lines),
+  `src/flat/cloud/authorize/subscription.php` (515) and
+  `src/flat/cloud/authorize/customer/transaction/response.php` (123).
+
+The other 35 name `AuthorizeNet` only in the blanket `@deprecated since
+v1.73.1` docblock stamped on the whole folder. They are flat's own value
+objects and exceptions, with no SDK coupling at all.
+
+So the recorded plan would delete ARB subscription management and CIM customer
+profile management from flat, and take 35 uncoupled classes with them. The
+modern `src/flat/cloud/authorize.php` does not replace them: it is 160 lines on
+`net\authorize\api` and lists customer profile IDs.
+
+## Three options for Q72
+
+- Delete, as recorded on 2026-11-23. flat stops offering subscriptions and
+  customer profiles; consumers rewrite against the SDK themselves. Cheapest for
+  flat, most expensive for consumers. Nothing breaks on a live server now; it
+  breaks when a consumer takes the new major.
+- Reimplement the ten on `net\authorize\api` and keep the other 35. flat's
+  public API survives and the SDK comes current. The work is the roughly 1,100
+  lines of request and response construction in `customer.php` and
+  `subscription.php`, plus seven adapters replaced. One named break: those seven
+  classes inherit from SDK parents today, so a consumer calling an inherited
+  method rather than flat's own loses it.
+- Stay on 1.9.9. No work, works today, and the SDK has had no release since
+  December 2018, so no fix for a future PHP version will come from it. The
+  `E_USER_DEPRECATED` notice consumers already see on every use stays, and so do
+  its two approved exceptions.
+
+Recommendation: the second. flat's Authorize.Net support is mostly flat's own
+code sitting on ten thin SDK touchpoints, and the earlier recommendation to
+delete the folder confused the folder with the coupling.
