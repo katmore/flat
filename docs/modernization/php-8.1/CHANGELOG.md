@@ -898,3 +898,32 @@ Open questions: Q79 (how the endpoint is chosen) and Q80 (the `customer` field
 of `create()`).
 
 Undo: revert this commit.
+## MOD-410 — Customer profiles and transactions on net\authorize\api (2026-12-14)
+
+The maintainer chose option 2 of the [Authorize.Net SDK note](notes/AUTHORIZE-SDK.md) (Q72): reimplement the
+legacy-SDK files on `net\authorize\api` and keep flat's value objects. This entry is the CIM half (customer
+profiles, payment methods, customer transactions); the ARB half is a separate entry. SDK 2.0.4 deletes the
+`AuthorizeNet*` classes, so `authorizenet/authorizenet` goes from `^1.9` / 1.9.9 to `^2.0.4` / 2.0.4 in
+`composer.json`, `tests/docker/runtime/composer.json` and its lock (the lock also drops jms/serializer,
+goetas-webservices/xsd2php-runtime and their dependencies, which 2.x no longer needs).
+
+- `src/flat/cloud/authorize/customer.php` builds `net\authorize\api\contract\v1` requests and runs them through
+  `_load_MerchantAuthentication()` and `_executeWithApiResponse()`. The endpoint is `_get_end_point()`.
+- `src/flat/cloud/authorize/AuthorizeNetCIM.php` is deleted: it was the legacy client. Its libxml setup guarded the
+  legacy SDK's SimpleXML parsing; 2.x speaks JSON, so nothing needs it. Its `no_response` guarantee moves to
+  `customer.php`: no reply, a reply that is not an Authorize.Net answer, or one without messages raises `no_response`;
+  an Authorize.Net error stays a `response_error`.
+- `src/flat/cloud/authorize.php`: `_executeWithApiResponse()` no longer dereferences a null `getMessages()` (a
+  reply that decodes to an empty response raised a bare `Error`); it raises `response_error` as for a null reply.
+- `profile_Customer` and the three `AuthorizeNetTransaction` adapters no longer extend SDK classes. The adapters gain
+  `get_profile_transaction()`. `customer\transaction\response::load()` takes a `TransactionResponseType`; Q81 records
+  the one field (`response_subcode`) it cannot fill.
+- Tests: the unit tests now drive the real SDK request and JSON codec with only the HTTP client replaced
+  (`tests/Support/AuthorizeGatewayDouble.php`); `AuthorizeCustomerNoResponseTest` is new. The sandbox tests read a
+  payment method back through the current API. `SandboxCim.php` is deleted.
+- Mock: the SDK now posts and reads JSON. Stubs 01 to 22 and 36 to 50 match by `matchesJsonPath` and answer JSON with
+  a byte-order mark; they assert the same facts as before. The transaction stubs answer a `transactionResponse`
+  instead of a 55-field `directResponse`.
+
+Validation: see the report of the session; the ARB half still references removed classes, so the full suite is not
+green on this change alone.

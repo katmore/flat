@@ -44,19 +44,19 @@ class failure extends data
 {
    /**
     * @var string reason text for failure.
-    *    maps from \AuthorizeNetResponse::$response_reason_text
+    *    maps from the reason text of the transaction response
     */
    public $reason;
    
    /**
     * @var string reason code for failure.
-    *    maps from \AuthorizeNetResponse::$response_reason_code
+    *    maps from the reason code of the transaction response
     */
    public $reason_code;
    
    /**
     * @var string response subcode regarding failure.
-    *    maps from \AuthorizeNetResponse::$response_subcode
+    *    has no equivalent in the current API: always null (Q81)
     */
    public $response_subcode;
    

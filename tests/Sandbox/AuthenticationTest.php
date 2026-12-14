@@ -11,7 +11,6 @@ use flat\cloud\authorize\response_error;
 class AuthenticationTest extends TestCase
 {
     use SandboxSupport;
-    use \flat\test\Support\LegacyAuthorizeSdk;
 
     /** Needs no real account: Authorize.Net's own answer to made-up credentials, through flat's handler. */
     public function testInvalidCredentialsAreAnAuthorizeNetResponseError()
@@ -34,13 +33,11 @@ class AuthenticationTest extends TestCase
         $this->assertSame('Ok', $response->getMessages()->getResultCode());
     }
 
-    /** The legacy SDK classes flat's wrappers use must talk to the sandbox, never to production. */
-    public function testTheLegacyClientTargetsTheSandboxOnly()
+    /** flat's customer wrapper must talk to the sandbox (or the stand-in server), never to production. */
+    public function testTheCustomerWrapperTargetsTheSandboxOnly()
     {
-        $this->loadLegacyAuthorizeClass(\flat\cloud\authorize\AuthorizeNetCIM::class);
-        $client = (new SandboxCustomer('flat-invalid', 'invalid'))->client();
-        $property = new \ReflectionProperty(\AuthorizeNetRequest::class, '_sandbox');
-        $property->setAccessible(true);
-        $this->assertTrue($property->getValue($client), 'the legacy client must be in sandbox mode');
+        $endPoint = (new SandboxCustomer('flat-invalid', 'invalid'))->endPoint();
+        $this->assertNotSame(\net\authorize\api\constants\ANetEnvironment::PRODUCTION, $endPoint);
+        $this->assertSame(sandboxBaseUrl(), $endPoint);
     }
 }

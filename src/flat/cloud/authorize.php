@@ -143,7 +143,8 @@ abstract class authorize {
          throw new \Exception($e::class.': '.$e->getMessage(), (int) $e->getCode(), $e);
       }
        
-      if (($response != null) && ($response->getMessages()->getResultCode() == "Ok") )
+      // A reply that is not an Authorize.Net answer (an HTML error page, say) decodes to a response without messages.
+      if (($response != null) && ($response->getMessages() instanceof \net\authorize\api\contract\v1\MessagesType) && ($response->getMessages()->getResultCode() == "Ok") )
       {
          return $response;
       }

@@ -155,6 +155,15 @@ Question: is `customer` meant to exist? Recommendation: remove it from the list
 (it then fails as an unknown param, or is ignored as other unknown keys are), or
 add `subscription\customer` with `id`, `email`, `phoneNumber` and `faxNumber`
 if a consumer needs it. Not decided here.
+## Transaction response subcode — Q81
+
+The legacy direct response of a customer transaction had a "response subcode" field, and
+`customer\transaction\response\failure::$response_subcode` exposed it. The current API's
+`TransactionResponseType` has no such field, so flat now leaves it null rather than invent a value.
+
+Question: drop the property, keep it null, or parse the `directResponse` string that the reply may still carry?
+Recommendation: keep it null and document it; the subcode was never used for a decision, and the other failure
+fields (`reason`, `reason_code`) have exact equivalents.
 
 ## Release and consumer verification
 

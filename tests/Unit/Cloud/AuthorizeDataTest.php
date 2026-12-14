@@ -90,14 +90,14 @@ class AuthorizeDataTest extends TestCase
         $this->assertSame('12.34',$amount->getAmount());
         $this->assertNull($amount->getPayment());
     }
-    private function sdkResponse()
+    private function sdkResponse($code = null)
     {
-        // The test intentionally exercises the real legacy SDK DTO. Suppress
-        // only its file-load deprecation notices, preserving all other errors.
-        $this->loadLegacyAuthorizeClass(\AuthorizeNetAIM_Response::class);
-        $response = new \AuthorizeNetAIM_Response(null,',','',[]);
-        $response->authorization_code = 'local-auth'; $response->response_reason_text = 'local decline';
-        $response->response_reason_code = '7'; $response->response_subcode = '2';
+        $response = new \net\authorize\api\contract\v1\TransactionResponseType();
+        $response->setAuthCode('local-auth');
+        $error = new \net\authorize\api\contract\v1\TransactionResponseType\ErrorsAType\ErrorAType();
+        $error->setErrorCode('7'); $error->setErrorText('local decline');
+        $response->addToErrors($error);
+        if ($code !== null) $response->setResponseCode((string) $code);
         return $response;
     }
     /** @dataProvider statuses */
@@ -116,7 +116,8 @@ class AuthorizeDataTest extends TestCase
         $failure = new TransactionFailureFixture(['transactionResponse'=>$this->sdkResponse()]);
         $this->assertSame('local decline',$failure->reason);
         $this->assertSame('7',$failure->reason_code);
-        $this->assertSame('2',$failure->response_subcode);
+        // The current API's transaction response has no subcode (Q81).
+        $this->assertNull($failure->response_subcode);
         $failure = new TransactionFailureFixture(['reason'=>'explicit','reason_code'=>'8','response_subcode'=>'3']);
         $this->assertSame('explicit',$failure->reason);
         $this->assertSame('8',$failure->reason_code);
@@ -133,7 +134,7 @@ class AuthorizeDataTest extends TestCase
     /** @dataProvider sdkStatuses */
     public function testFactoryMapsActualSdkCodesToResponseKindsAndStatus($code,$kind,$status)
     {
-        $response = $this->sdkResponse(); $response->response_code = (string)$code;
+        $response = $this->sdkResponse($code);
         $mapped = authorize\customer\transaction\response::load($response);
         $this->assertInstanceOf($kind,$mapped); $this->assertSame($status,$mapped->status);
     }
@@ -145,7 +146,7 @@ class AuthorizeDataTest extends TestCase
     }
     public function testUnknownSdkResponseCodeStillReturnsNull()
     {
-        $response = $this->sdkResponse(); $response->response_code = '99';
+        $response = $this->sdkResponse(99);
         $this->assertNull(authorize\customer\transaction\response::load($response));
     }
 }

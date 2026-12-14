@@ -36,7 +36,25 @@ namespace flat\cloud\authorize\customer\transaction;
  *    (AuthorizeNetAIM, AuthorizeNetARB, AuthorizeNetCIM). It will be removed in v2.X; see
  *    docs/modernization/DEFERRED-V2.md, item 2.
  */
-abstract class AuthorizeNetTransaction extends \AuthorizeNetTransaction {
+abstract class AuthorizeNetTransaction {
+   
+   public $amount;
+   public $tax;
+   public $shipping;
+   public $duty;
+   public $lineItems = array();
+   public $customerProfileId;
+   public $customerPaymentProfileId;
+   public $customerShippingAddressId;
+   public $order;
+   public $taxExempt;
+   public $recurringBilling;
+   public $cardCode;
+   
+   /**
+    * @var string the kind of transaction: 'authcapture' or 'authonly'
+    */
+   private $_kind;
    
    /**
     * returns (bool) false or (string) if invalid, if return value
@@ -57,12 +75,93 @@ abstract class AuthorizeNetTransaction extends \AuthorizeNetTransaction {
          }
          throw new \flat\cloud\authorize\bad_param("transaction","invalid transaction type");
       }
-      parent::__construct();
+      $this->_kind = $transaction->get_customer_transaction_type();
       
-      // The SDK initializes its fields to null, so isset() skipped them all.
       foreach ($transaction as $prop=>$val) {
-         if (property_exists($this,$prop)) $this->$prop = $val;
+         if (property_exists($this,$prop) && $prop !== '_kind') $this->$prop = $val;
       }
       
+   }
+   
+   /**
+    * the transaction as the Authorize.Net SDK defines it. Like Authorize.Net's own clients always have, it leaves
+    *    out every field with an empty value.
+    *
+    * @return \net\authorize\api\contract\v1\ProfileTransactionType
+    *
+    * @throws \flat\cloud\authorize\bad_param
+    */
+   public function get_profile_transaction() {
+      $kinds = [
+         'authcapture'=>[\net\authorize\api\contract\v1\ProfileTransAuthCaptureType::class, 'setProfileTransAuthCapture'],
+         'authonly'=>[\net\authorize\api\contract\v1\ProfileTransAuthOnlyType::class, 'setProfileTransAuthOnly'],
+      ];
+      if (!isset($kinds[$this->_kind])) {
+         throw new \flat\cloud\authorize\bad_param("transaction","invalid transaction type");
+      }
+      list($class, $setter) = $kinds[$this->_kind];
+      $sdk = new $class();
+      
+      foreach (['amount','customerProfileId','customerPaymentProfileId','customerShippingAddressId','cardCode'] as $field) {
+         if ($this->$field) $sdk->{'set'.ucfirst($field)}($this->$field);
+      }
+      foreach (['taxExempt','recurringBilling'] as $field) {
+         if ($this->$field) $sdk->{'set'.ucfirst($field)}(self::_boolean($this->$field, $field));
+      }
+      foreach (['tax','shipping','duty'] as $field) {
+         if ($this->$field) {
+            $amount = new \net\authorize\api\contract\v1\ExtendedAmountType();
+            self::_copy($this->$field, $amount, $field, ['amount','name','description']);
+            $sdk->{'set'.ucfirst($field)}($amount);
+         }
+      }
+      if ($this->order) {
+         $order = new \net\authorize\api\contract\v1\OrderExType();
+         self::_copy($this->order, $order, 'order', ['invoiceNumber','description','purchaseOrderNumber']);
+         $sdk->setOrder($order);
+      }
+      if ($this->lineItems) {
+         if (!is_array($this->lineItems)) {
+            throw new \flat\cloud\authorize\bad_param("transaction","lineItems must be an array");
+         }
+         foreach ($this->lineItems as $item) {
+            $line = new \net\authorize\api\contract\v1\LineItemType();
+            self::_copy($item, $line, 'lineItems', ['itemId','name','description','quantity','unitPrice','taxable']);
+            $sdk->addToLineItems($line);
+         }
+      }
+      
+      $transaction = new \net\authorize\api\contract\v1\ProfileTransactionType();
+      $transaction->$setter($sdk);
+      return $transaction;
+   }
+   
+   /**
+    * copies the non-empty fields of an object or assoc array onto an SDK object.
+    */
+   private static function _copy($fields, $destination, $name, array $allowed) {
+      if (is_object($fields)) {
+         $fields = get_object_vars($fields);
+      }
+      if (!is_array($fields)) {
+         throw new \flat\cloud\authorize\bad_param("transaction","$name must be an object or array of fields");
+      }
+      foreach ($fields as $field=>$value) {
+         if (!in_array($field, $allowed, true)) {
+            throw new \flat\cloud\authorize\bad_param("transaction","$name has an unknown field '$field'");
+         }
+         if ($value) {
+            if ($field === 'taxable') $value = self::_boolean($value, "$name.$field");
+            $destination->{'set'.ucfirst($field)}($value);
+         }
+      }
+   }
+   
+   private static function _boolean($value, $name) {
+      $boolean = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+      if ($boolean === null) {
+         throw new \flat\cloud\authorize\bad_param("transaction","$name must be a boolean");
+      }
+      return $boolean;
    }
 }

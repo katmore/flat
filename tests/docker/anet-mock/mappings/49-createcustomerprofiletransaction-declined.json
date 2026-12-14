@@ -6,24 +6,33 @@
     "url": "/xml/v1/request.api",
     "bodyPatterns": [
       {
-        "matchesXPath": "/*[local-name()='createCustomerProfileTransactionRequest']"
+        "matchesJsonPath": "$.createCustomerProfileTransactionRequest"
       },
       {
-        "matchesXPath": "//*[local-name()='merchantAuthentication']/*[local-name()='name' and text()='flatmock-login']"
+        "matchesJsonPath": {
+          "expression": "$.createCustomerProfileTransactionRequest.merchantAuthentication.name",
+          "equalTo": "flatmock-login"
+        }
       },
       {
-        "matchesXPath": "//*[local-name()='merchantAuthentication']/*[local-name()='transactionKey' and text()='flatmock-key-0001']"
+        "matchesJsonPath": {
+          "expression": "$.createCustomerProfileTransactionRequest.merchantAuthentication.transactionKey",
+          "equalTo": "flatmock-key-0001"
+        }
       },
       {
-        "matchesXPath": "//*[local-name()='customerPaymentProfileId' and text()='2002']"
+        "matchesJsonPath": {
+          "expression": "$.createCustomerProfileTransactionRequest.transaction.*.customerPaymentProfileId",
+          "equalTo": "2002"
+        }
       }
     ]
   },
   "response": {
     "status": 200,
     "headers": {
-      "Content-Type": "text/xml; charset=utf-8"
+      "Content-Type": "application/json; charset=utf-8"
     },
-    "body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<createCustomerProfileTransactionResponse xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns=\"AnetApi/xml/v1/schema/AnetApiSchema.xsd\"><messages><resultCode>Error</resultCode><message><code>E00027</code><text>The transaction was unsuccessful.</text></message></messages><directResponse>|2|,|1|,|2|,|This transaction has been declined.|,||,|Y|,|60000000001|,||,||,|5.00|,|CC|,|auth_capture|,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,||,|XXXX1111|,|Visa|,||,||,||</directResponse></createCustomerProfileTransactionResponse>"
+    "body": "﻿{\"transactionResponse\":{\"responseCode\":\"2\",\"authCode\":\"\",\"avsResultCode\":\"Y\",\"cvvResultCode\":\"\",\"cavvResultCode\":\"\",\"transId\":\"60000000001\",\"refTransID\":\"\",\"transHash\":\"\",\"testRequest\":\"0\",\"accountNumber\":\"XXXX1111\",\"accountType\":\"Visa\",\"errors\":[{\"errorCode\":\"2\",\"errorText\":\"This transaction has been declined.\"}]},\"messages\":{\"resultCode\":\"Error\",\"message\":[{\"code\":\"E00027\",\"text\":\"The transaction was unsuccessful.\"}]}}"
   }
 }

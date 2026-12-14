@@ -4,8 +4,8 @@ use PHPUnit\Framework\TestCase;
 use flat\cloud\authorize\response_error;
 
 /**
- * flat's legacy customer wrapper against the real sandbox: the Customer Information Manager XML API, through
- * the old SDK classes flat is built on.
+ * flat's customer wrapper against the real sandbox: the Customer Information Manager API, through the
+ * current SDK classes (net\authorize\api).
  *
  * @group sandbox
  * @group anet
@@ -14,14 +14,8 @@ use flat\cloud\authorize\response_error;
 class CustomerProfileTest extends TestCase
 {
     use SandboxSupport;
-    use \flat\test\Support\LegacyAuthorizeSdk;
 
     private $created = [];
-
-    protected function setUp(): void
-    {
-        $this->loadLegacyAuthorizeClass(\flat\cloud\authorize\AuthorizeNetCIM::class);
-    }
 
     protected function tearDown(): void
     {
@@ -32,8 +26,8 @@ class CustomerProfileTest extends TestCase
         }
     }
 
-    /** Needs no real account: a real round trip through the legacy SDK and flat's wrapper, ending in Authorize.Net's own error. */
-    public function testInvalidCredentialsComeBackThroughTheLegacyWrapperAsAResponseError()
+    /** Needs no real account: a real round trip through the SDK and flat's wrapper, ending in Authorize.Net's own error. */
+    public function testInvalidCredentialsComeBackThroughTheWrapperAsAResponseError()
     {
         $customer = new SandboxCustomer('flat-bad-'.bin2hex(random_bytes(3)), 'invalid-key');
         try { $customer->get(['customerProfileId'=>'1']); }

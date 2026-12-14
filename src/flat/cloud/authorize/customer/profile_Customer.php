@@ -36,7 +36,20 @@ namespace flat\cloud\authorize\customer;
  *    (AuthorizeNetAIM, AuthorizeNetARB, AuthorizeNetCIM). It will be removed in v2.X; see
  *    docs/modernization/DEFERRED-V2.md, item 2.
  */
-class profile_Customer extends \AuthorizeNetCustomer {
+class profile_Customer {
+   /** @var string */
+   public $merchantCustomerId;
+   /** @var string */
+   public $description;
+   /** @var string */
+   public $email;
+   /** @var array */
+   public $paymentProfiles = array();
+   /** @var array */
+   public $shipToList = array();
+   /** @var string */
+   public $customerProfileId;
+   
    public function __construct(profile $profile) {
       foreach ($profile as $prop=>$val) {
          if (property_exists($this, $prop)) $this->$prop = $val;

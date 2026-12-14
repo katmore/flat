@@ -77,6 +77,13 @@ class AuthorizeTest extends TestCase
         $this->expectExceptionMessage('authorize.net response error');
         (new AuthorizeFixture)->execute(new AuthorizeControllerDouble(null));
     }
+    public function testResponseWithoutMessagesBecomesResponseError()
+    {
+        // A reply that is not an Authorize.Net answer decodes to a response with no messages at all.
+        $this->expectException(authorize\response_error::class);
+        (new AuthorizeFixture)->execute(new AuthorizeControllerDouble(new Api\ANetApiResponseType));
+    }
+
     public function testControllerExceptionIsSummarizedAndKeptAsPrevious()
     {
         $controller = new AuthorizeControllerDouble(null);

@@ -6,7 +6,7 @@ use flat\cloud\authorize\response_error;
 /**
  * flat's payment-method calls against the sandbox (or the documentation-based mock): add, change and remove a
  * payment method. Test card number 4111111111111111 is Authorize.Net's documented Visa test number; no real
- * card is ever used. The SDK's own client is used only to read the result back.
+ * card is ever used. The current API's own request is used only to read the result back.
  *
  * @group sandbox
  * @group anet
@@ -15,16 +15,8 @@ use flat\cloud\authorize\response_error;
 class PaymentMethodTest extends TestCase
 {
     use SandboxSupport;
-    use \flat\test\Support\LegacyAuthorizeSdk;
 
     private $created = [];
-
-    protected function setUp(): void
-    {
-        foreach ([\flat\cloud\authorize\AuthorizeNetCIM::class, \AuthorizeNetPaymentProfile::class, \AuthorizeNetCIM_Response::class] as $class) {
-            $this->loadLegacyAuthorizeClass($class);
-        }
-    }
 
     protected function tearDown(): void
     {
@@ -64,21 +56,23 @@ class PaymentMethodTest extends TestCase
     {
         list($customer, $profileId, $paymentId) = $this->customerWithACard();
 
-        $added = $customer->client()->getCustomerPaymentProfile($profileId, $paymentId, true);
-        $this->assertFalse($added->isError(), $added->getMessageText());
-        $this->assertStringEndsWith('1111', (string) $added->xml->paymentProfile->payment->creditCard->cardNumber);
-        $this->assertSame('2035-12', (string) $added->xml->paymentProfile->payment->creditCard->expirationDate);
-        $this->assertSame('Flat', (string) $added->xml->paymentProfile->billTo->firstName);
+        $api = new SandboxApi($this->sandboxLoginId(), $this->sandboxTransactionKey());
+        $added = $api->getCustomerPaymentProfile($profileId, $paymentId, true)->getPaymentProfile();
+        $this->assertStringEndsWith('1111', (string) $added->getPayment()->getCreditCard()->getCardNumber());
+        $this->assertSame('2035-12', (string) $added->getPayment()->getCreditCard()->getExpirationDate());
+        $this->assertSame('Flat', (string) $added->getBillTo()->getFirstName());
 
         $this->assertNull($customer->update_paymethod([
             'customerProfileId'=>$profileId, 'customerPaymentProfileId'=>$paymentId,
             'payment'=>['billTo'=>['firstName'=>'Flat', 'lastName'=>'Sandbox'], 'payment'=>['cardNumber'=>'4111111111111111', 'expirationDate'=>'2036-12']],
         ]));
-        $changed = $customer->client()->getCustomerPaymentProfile($profileId, $paymentId, true);
-        $this->assertSame('2036-12', (string) $changed->xml->paymentProfile->payment->creditCard->expirationDate);
+        $changed = $api->getCustomerPaymentProfile($profileId, $paymentId, true)->getPaymentProfile();
+        $this->assertSame('2036-12', (string) $changed->getPayment()->getCreditCard()->getExpirationDate());
 
         $this->assertNull($customer->delete_paymethod(['customerProfileId'=>$profileId, 'customerPaymentProfileId'=>$paymentId]));
-        $this->assertTrue($customer->client()->getCustomerPaymentProfile($profileId, $paymentId)->isError(), 'the payment method should be gone');
+        try { $api->getCustomerPaymentProfile($profileId, $paymentId); }
+        catch (response_error $gone) { $this->assertSame('E00040', $gone->get_message_code(), 'the payment method should be gone'); return; }
+        $this->fail('the payment method should be gone');
     }
 
     public function testAnUnknownPaymentMethodIsAResponseError()

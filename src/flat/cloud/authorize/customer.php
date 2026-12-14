@@ -32,7 +32,9 @@
  */
 namespace flat\cloud\authorize;
 
-use \flat\core\util\deepcopy;
+use \net\authorize\api\contract\v1 as AnetAPI;
+use \net\authorize\api\controller as AnetController;
+use \net\authorize\api\controller\base\ApiOperationBase;
 
 /**
  * @deprecated since v1.73.1. Authorize.Net no longer supports the legacy SDK classes this is built on
@@ -44,23 +46,40 @@ implements
    \flat\core\ccgateway\customer,
    \flat\core\ccgateway\transaction
 {
-   private $_CIM;
-    
    /**
-    * provides an AuthorizeNetCIM object corresponding to the
-    *    \flat\cloud\authorize child object configuration.
+    * runs a Customer Information Manager request on the Authorize.Net API and returns its answer.
     *
-    * @return \AuthorizeNetCIM
+    * @param \net\authorize\api\controller\base\ApiOperationBase $controller
+    *
+    * @return \net\authorize\api\contract\v1\ANetApiResponseType
+    *
+    * @throws \flat\cloud\authorize\no_response when Authorize.Net gave no usable reply: nothing says whether
+    *    the request was processed.
+    * @throws \flat\cloud\authorize\response_error when Authorize.Net answered with an error.
     */
-   protected function _get_CIM() {
-      if (!$this->_CIM) {
-         $cim = new AuthorizeNetCIM(
-            $this->_get_login_id(),
-            $this->_get_transaction_key()
-         );
-         $this->_CIM = $this->_prepare_AuthorizeNetRequest($cim);
+   private function _run(ApiOperationBase $controller) {
+      try {
+         return $this->_executeWithApiResponse($controller);
+      } catch (response_error $error) {
+         $response = $error->get_response();
+         if (!($response instanceof AnetAPI\ANetApiResponseType) || !($response->getMessages() instanceof AnetAPI\MessagesType)) {
+            throw new no_response(
+               'no usable reply from Authorize.Net (a network failure, a timeout, an untrusted certificate or the service '
+               . 'being unavailable). This may be a temporary issue. The request may or may not have been processed: '
+               . 'check before repeating it'
+            );
+         }
+         throw $error;
       }
-      return $this->_CIM;
+   }
+   
+   /**
+    * builds a request: the merchant authentication, and the calls to make on it.
+    */
+   private function _request($class) {
+      $request = new $class();
+      $request->setMerchantAuthentication($this->_load_MerchantAuthentication());
+      return $request;
    }
    
    /**
@@ -70,23 +89,21 @@ implements
     */
    public function get(array $params) {
       
-      $cim = $this->_get_CIM();
-      if (isset($params['customerProfileId'])) {
-         $response = $cim->getCustomerProfile($params['customerProfileId']);
-      } else {
+      if (!isset($params['customerProfileId'])) {
          throw new missing_required_param(['customerProfileId']);
       }
+      $request = $this->_request(AnetAPI\GetCustomerProfileRequest::class);
+      $request->setCustomerProfileId($params['customerProfileId']);
+      $response = $this->_run(new AnetController\GetCustomerProfileController($request));
       
-      if ($response->isError()) {
-         throw new response_error($response->getMessageCode(), $response->getMessageText());
-      }
-      if (isset($response->xml->profile)) {
-         return new customer\profile(
-            deepcopy::data(
-               $response->xml->profile,
-               ['objects_to_assoc'=>true]
-            )
-         );
+      $masked = $response->getProfile();
+      if ($masked instanceof AnetAPI\CustomerProfileMaskedType) {
+         $data = [];
+         foreach (['customerProfileId','merchantCustomerId','description','email'] as $field) {
+            $value = $masked->{'get'.ucfirst($field)}();
+            if ($value !== null) $data[$field] = $value;
+         }
+         return new customer\profile($data);
       }
    }
    
@@ -135,14 +152,12 @@ implements
       
       //$customerProfile = new customer\profile_Customer( new customer\profile($update) );
       
-      $response = $this->_get_CIM()->updateCustomerProfile(
-         $customerProfileId,
-         new customer\profile_Customer( new customer\profile($update) )
-      );
+      $customerProfile = new customer\profile_Customer( new customer\profile($update) );
+      $customerProfile->customerProfileId = $customerProfileId;
       
-      if ($response->isError()) {
-         throw new response_error($response->getMessageCode(), $response->getMessageText());
-      }
+      $request = $this->_request(AnetAPI\UpdateCustomerProfileRequest::class);
+      $request->setProfile(self::_profile_to_sdk($customerProfile, new AnetAPI\CustomerProfileExType()));
+      $this->_run(new AnetController\UpdateCustomerProfileController($request));
    }
    /**
     * determines validationMode from specified params assoc array.
@@ -187,16 +202,39 @@ implements
       return $validationMode;
    }
    /**
-    * builds the SDK payment profile (\AuthorizeNetPaymentProfile) from the 'payment' param, or returns null if
-    *    there is none.
+    * copies a flat customer profile onto an SDK profile object. Like Authorize.Net's own clients always have, it
+    *    leaves out every field with an empty value.
     *
-    * @return \AuthorizeNetPaymentProfile | null
+    * @return \net\authorize\api\contract\v1\CustomerProfileBaseType
+    */
+   private static function _profile_to_sdk(customer\profile_Customer $profile, AnetAPI\CustomerProfileBaseType $destination) {
+      foreach (['merchantCustomerId','description','email'] as $field) {
+         if ($profile->$field) $destination->{'set'.ucfirst($field)}($profile->$field);
+      }
+      if ($destination instanceof AnetAPI\CustomerProfileExType && $profile->customerProfileId) {
+         $destination->setCustomerProfileId($profile->customerProfileId);
+      }
+      return $destination;
+   }
+   /**
+    * the fields each part of a payment profile accepts: the ones flat has always accepted, which are the
+    *    ones Authorize.Net defines.
+    */
+   private const PAYMENT_FIELDS = [
+      'billTo'=>['firstName','lastName','company','address','city','state','zip','country','phoneNumber','faxNumber'],
+      'creditCard'=>['cardNumber','expirationDate','cardCode'],
+      'bankAccount'=>['accountType','routingNumber','accountNumber','nameOnAccount','echeckType','bankName'],
+   ];
+   /**
+    * fills the SDK payment profile from the 'payment' param. Does nothing if there is none.
+    *
+    * @return bool true if the params have a 'payment', and the profile has been filled from it
     *
     * @throws \flat\cloud\authorize\bad_param
     */
-   private static function _params_to_payment_profile(array $params) {
+   private static function _params_to_payment_profile(array $params, AnetAPI\CustomerPaymentProfileType $profile) {
       if (!isset($params['payment'])) {
-         return null;
+         return false;
       }
       $payment = $params['payment'];
       if ($payment instanceof customer\payment_profile) {
@@ -212,20 +250,26 @@ implements
                "must be assoc array or ".'\flat\cloud\authorize\customer\payment_profile object'
          );
       }
-      $profile = new \AuthorizeNetPaymentProfile();
-      if (isset($spec['customerType'])) {
-         $profile->customerType = $spec['customerType'];
+      if (isset($spec['customerType']) && $spec['customerType']) {
+         $profile->setCustomerType($spec['customerType']);
       }
       if (isset($spec['billTo'])) {
-         self::_copy_fields($spec['billTo'], $profile->billTo, 'payment.billTo');
+         $billTo = new AnetAPI\CustomerAddressType();
+         if (self::_copy_fields($spec['billTo'], $billTo, 'payment.billTo', self::PAYMENT_FIELDS['billTo'])) {
+            $profile->setBillTo($billTo);
+         }
       }
       if (isset($spec['payment'])) {
-         self::_copy_payment($spec['payment'], $profile->payment);
+         $destination = new AnetAPI\PaymentType();
+         self::_copy_payment($spec['payment'], $destination);
+         if ($destination->getCreditCard() || $destination->getBankAccount()) {
+            $profile->setPayment($destination);
+         }
       }
       if (!isset($spec['customerType']) && !isset($spec['billTo']) && !isset($spec['payment'])) {
          throw new bad_param("payment","must specify at least one of: 'billTo','payment','customerType'");
       }
-      return $profile;
+      return true;
    }
    /**
     * copies the 'payment' part of a payment profile: a payment object, an assoc array with a 'creditCard' or
@@ -233,7 +277,7 @@ implements
     *
     * @throws \flat\cloud\authorize\bad_param
     */
-   private static function _copy_payment($payment, \AuthorizeNetPayment $destination) {
+   private static function _copy_payment($payment, AnetAPI\PaymentType $destination) {
       if ($payment instanceof customer\payment) {
          $type = $payment::get_data_type();
          $fields = get_object_vars($payment);
@@ -256,28 +300,36 @@ implements
       } else {
          throw new bad_param('payment.payment', "must be assoc array or ".'\flat\cloud\authorize\customer\payment object');
       }
-      self::_copy_fields($fields, $destination->$type, "payment.payment.$type");
+      $method = $type === 'creditCard' ? new AnetAPI\CreditCardType() : new AnetAPI\BankAccountType();
+      if (self::_copy_fields($fields, $method, "payment.payment.$type", self::PAYMENT_FIELDS[$type])) {
+         $destination->{'set'.ucfirst($type)}($method);
+      }
    }
    /**
-    * copies fields from an assoc array or flat data object onto an SDK object.
+    * copies fields from an assoc array or flat data object onto an SDK object, leaving out the empty ones.
+    *
+    * @return int the number of fields copied
     *
     * @throws \flat\cloud\authorize\bad_param
     */
-   private static function _copy_fields($fields, $destination, $name) {
+   private static function _copy_fields($fields, $destination, $name, array $allowed) {
       if (is_object($fields)) {
          $fields = get_object_vars($fields);
       }
       if (!is_array($fields)) {
          throw new bad_param($name, "must be assoc array or object of fields");
       }
+      $copied = 0;
       foreach ($fields as $field=>$value) {
-         if (!property_exists($destination, $field)) {
+         if (!in_array($field, $allowed, true)) {
             throw new bad_param($name, "unknown field '$field'");
          }
-         if ($value !== null) {
-            $destination->$field = $value;
+         if ($value) {
+            $destination->{'set'.ucfirst($field)}($value);
+            $copied++;
          }
       }
+      return $copied;
    }
 
    /**
@@ -321,15 +373,18 @@ implements
          throw new bad_param("params","must specify at least one of the following: 'merchantCustomerId','description','email'");
       }
       
-      $customerProfile = new customer\profile_Customer(new customer\profile($create));
+      $customerProfile = self::_profile_to_sdk(
+         new customer\profile_Customer(new customer\profile($create)),
+         new AnetAPI\CustomerProfileType()
+      );
       
       /*
        * set customerProfile payment profiles as specified
        *    with self::_params_to_payment_profile()
        */
-      $payment_profile = self::_params_to_payment_profile($params);
-      if ($payment_profile) {
-         $customerProfile->paymentProfiles[] = $payment_profile;
+      $payment_profile = new AnetAPI\CustomerPaymentProfileType();
+      if (self::_params_to_payment_profile($params, $payment_profile)) {
+         $customerProfile->addToPaymentProfiles($payment_profile);
       } else {
          // A validation mode only applies to a payment profile; Authorize.Net refuses one without it (E00013).
          $validationMode = 'none';
@@ -338,10 +393,12 @@ implements
       /*
        * run API request and return customerProfileId if success
        */
-      $response = $this->_get_CIM()->createCustomerProfile($customerProfile,$validationMode);
-      if ($response->isError()) {
-         throw new response_error($response->getMessageCode(), $response->getMessageText());
+      $request = $this->_request(AnetAPI\CreateCustomerProfileRequest::class);
+      $request->setProfile($customerProfile);
+      if ($validationMode !== 'none') {
+         $request->setValidationMode($validationMode);
       }
+      $response = $this->_run(new AnetController\CreateCustomerProfileController($request));
       return $response->getCustomerProfileId();
    }
     
@@ -374,17 +431,17 @@ implements
       if (!isset($params['payment'])) {
          throw new missing_required_param('payment');
       }
-      $payment_profile = self::_params_to_payment_profile($params);
+      $payment_profile = new AnetAPI\CustomerPaymentProfileType();
+      self::_params_to_payment_profile($params, $payment_profile);
       
-      $response = $this->_get_CIM()->createCustomerPaymentProfile($params['customerProfileId'], $payment_profile);
+      $request = $this->_request(AnetAPI\CreateCustomerPaymentProfileRequest::class);
+      $request->setCustomerProfileId($params['customerProfileId']);
+      $request->setPaymentProfile($payment_profile);
+      $response = $this->_run(new AnetController\CreateCustomerPaymentProfileController($request));
       
-      if ($response->isError()) {
-         throw new response_error($response->getMessageCode(), $response->getMessageText());
-      }      
-      //$customerPaymentProfileId = 
-      $v = $response->xpath('//customerPaymentProfileId');
-      if(!empty($v[0])){
-         return (string) $v[0];
+      $customerPaymentProfileId = $response->getCustomerPaymentProfileId();
+      if(!empty($customerPaymentProfileId)){
+         return (string) $customerPaymentProfileId;
       }
       throw new unexpected_response("could not find 'customerPaymentProfileId'");
    }
@@ -413,12 +470,14 @@ implements
       if (!isset($params['payment'])) {
          throw new missing_required_param('payment');
       }
-      $payment_profile = self::_params_to_payment_profile($params);
+      $payment_profile = new AnetAPI\CustomerPaymentProfileExType();
+      self::_params_to_payment_profile($params, $payment_profile);
+      $payment_profile->setCustomerPaymentProfileId($params['customerPaymentProfileId']);
       
-      $response = $this->_get_CIM()->updateCustomerPaymentProfile($params['customerProfileId'], $params['customerPaymentProfileId'], $payment_profile);
-      if ($response->isError()) {
-         throw new response_error($response->getMessageCode(), $response->getMessageText());
-      }
+      $request = $this->_request(AnetAPI\UpdateCustomerPaymentProfileRequest::class);
+      $request->setCustomerProfileId($params['customerProfileId']);
+      $request->setPaymentProfile($payment_profile);
+      $this->_run(new AnetController\UpdateCustomerPaymentProfileController($request));
    }
    
    /**
@@ -441,14 +500,10 @@ implements
             throw new missing_required_param($key);
          }
       }
-      $cim = $this->_get_CIM();
-      $response = $cim->deleteCustomerPaymentProfile(
-         $params['customerProfileId'],
-         $params['customerPaymentProfileId']
-      );
-      if ($response->isError()) {
-         throw new response_error($response->getMessageCode(), $response->getMessageText());
-      }
+      $request = $this->_request(AnetAPI\DeleteCustomerPaymentProfileRequest::class);
+      $request->setCustomerProfileId($params['customerProfileId']);
+      $request->setCustomerPaymentProfileId($params['customerPaymentProfileId']);
+      $this->_run(new AnetController\DeleteCustomerPaymentProfileController($request));
    }
    
    public function void_transaction(array $params) {
@@ -541,10 +596,8 @@ implements
             $classname = '\flat\cloud\authorize\customer\transaction'."\\$key";
             if (is_array($params[$key])) {
                $transaction = new $classname($params[$key]);
-               $transactionType = $type;
             } elseif (is_object($params[$key]) && is_a($params[$key],$classname)) {
                $transaction = $params[$key];
-               $transactionType = $type;
             } else {
                throw new bad_param(
                   $key,
@@ -561,12 +614,17 @@ implements
       
       // The SDK needs its own transaction object: flat's adapter for this type checks the type and copies the fields.
       $adapter = '\flat\cloud\authorize\customer\transaction'."\\$key\\AuthorizeNetTransaction";
-      $response = $this->_get_CIM()->createCustomerProfileTransaction($transactionType, new $adapter($transaction));
-      if ($response->isError()) {
-         throw new response_error($response->getMessageCode(), $response->getMessageText());
-      }
+      $adapter = new $adapter($transaction);
       
-      return customer\transaction\response::load($response->getTransactionResponse());
+      $request = $this->_request(AnetAPI\CreateCustomerProfileTransactionRequest::class);
+      $request->setTransaction($adapter->get_profile_transaction());
+      $response = $this->_run(new AnetController\CreateCustomerProfileTransactionController($request));
+      
+      $reply = $response->getTransactionResponse();
+      if (!($reply instanceof AnetAPI\TransactionResponseType)) {
+         throw new unexpected_response("could not find 'transactionResponse'");
+      }
+      return customer\transaction\response::load($reply);
    }
    
    /**

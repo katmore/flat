@@ -2,81 +2,44 @@
 namespace flat\test\Unit\Cloud;
 use PHPUnit\Framework\TestCase;
 use flat\cloud\authorize;
+use flat\test\Support\AuthorizeCustomerFixture;
+use flat\test\Support\AuthorizeGatewayDouble as Gateway;
 
-class CimResponseDouble
-{
-    public $error = false;
-    public $xml;
-    public $paymentIds = [];
-    public $queries = [];
-    public function isError() { return $this->error; }
-    public function getMessageCode() { return 'E-local'; }
-    public function getMessageText() { return 'local rejection'; }
-    public function getCustomerProfileId() { return 'profile-42'; }
-    public function xpath($query) { $this->queries[] = $query; return $this->paymentIds; }
-}
-class CimTransactionResponseDouble extends CimResponseDouble
-{
-    public $transaction;
-    public function getTransactionResponse() { return $this->transaction; }
-}
-class CimDouble
-{
-    public $calls = [];
-    public $response;
-    public function __construct() { $this->response = new CimResponseDouble; }
-    public function __call($method, $arguments)
-    {
-        $this->calls[] = [$method, $arguments];
-        return $this->response;
-    }
-}
-class CustomerFixture extends authorize\customer
-{
-    public $client;
-    public function __construct() { $this->client = new CimDouble; }
-    protected function _get_CIM() { return $this->client; }
-    protected function _get_login_id() { return 'local-login'; }
-    protected function _get_transaction_key() { return 'local-key'; }
-    protected function _get_end_point() { return 'https://gateway.invalid'; }
-}
-class PaymentProfileFixture extends authorize\customer\payment_profile
-{
-    public function get_data_type() { return 'fixture'; }
-}
-class NativeCustomerSetupFixture extends authorize\customer
-{
-    public $prepared = 0;
-    protected function _get_login_id() { return 'local-login'; }
-    protected function _get_transaction_key() { return 'local-key'; }
-    protected function _get_end_point() { return 'https://gateway.invalid'; }
-    protected function _prepare_AuthorizeNetRequest($client) { $this->prepared++; return $client; }
-    public function client() { return $this->_get_CIM(); }
-}
-
+/**
+ * flat's customer handler on the current Authorize.Net API. The SDK's HTTP client is replaced (see
+ * AuthorizeGatewayDouble); the requests it records are exactly what would be posted, and what a test proves is
+ * what flat sends and how flat reads an answer, not what Authorize.Net does with it.
+ */
 class AuthorizeCustomerTest extends TestCase
 {
-    use \flat\test\Support\LegacyAuthorizeSdk;
-    public function testNativeLegacyClientIsPreparedAndCachedWhenSubclassProvidesTheHook()
+    private function customer(...$replies)
     {
-        $previous = libxml_use_internal_errors();
-        try {
-            $this->assertTrue($this->loadLegacyAuthorizeClass(authorize\AuthorizeNetCIM::class));
-            $customer = new NativeCustomerSetupFixture; $client = $customer->client();
-            $this->assertInstanceOf(\AuthorizeNetCIM::class,$client);
-            $this->assertSame($client,$customer->client());
-            $this->assertSame(1,$customer->prepared);
-        } finally { libxml_clear_errors(); libxml_use_internal_errors($previous); }
+        $customer = new AuthorizeCustomerFixture;
+        $customer->gateway->replies = $replies;
+        return $customer;
+    }
+    private static function profileReply() { return Gateway::ok(['customerProfileId'=>'profile-42']); }
+
+    public function testRequestsCarryTheCredentialsAndGoToTheEndPointOfTheHandler()
+    {
+        $customer = $this->customer(Gateway::ok());
+        $customer->delete_paymethod(['customerProfileId'=>'42','customerPaymentProfileId'=>'7']);
+        list($name, $fields) = $customer->gateway->request();
+        $this->assertSame('deleteCustomerPaymentProfileRequest', $name);
+        $this->assertSame(['name'=>'local-login','transactionKey'=>'local-key'], $fields['merchantAuthentication']);
+        $this->assertSame('https://gateway.invalid/xml/v1/request.api', $customer->gateway->urls[0]);
     }
     public function testGetMapsProfileAndMissingProfileReturnsNull()
     {
-        $customer = new CustomerFixture;
+        $customer = $this->customer(Gateway::ok(), Gateway::ok(['profile'=>['customerProfileId'=>'42','email'=>'local@example.invalid']]));
         $this->assertNull($customer->get(['customerProfileId'=>'42']));
-        $customer->client->response->xml = new \SimpleXMLElement('<response><profile><customerProfileId>42</customerProfileId><email>local@example.invalid</email></profile></response>');
         $profile = $customer->get(['customerProfileId'=>'42']);
         $this->assertSame('42', $profile->id);
         $this->assertSame('local@example.invalid', $profile->email);
-        $this->assertSame(['getCustomerProfile', ['42']], $customer->client->calls[1]);
+        $this->assertNull($profile->description);
+        list($name, $fields) = $customer->gateway->request(1);
+        $this->assertSame('getCustomerProfileRequest', $name);
+        $this->assertSame('42', $fields['customerProfileId']);
     }
 
     public function testProfileAliasDoesNotReplaceExplicitId()
@@ -87,7 +50,7 @@ class AuthorizeCustomerTest extends TestCase
         $this->assertSame('original', $dto->customerProfileId);
     }
 
-    public function testProfileFieldsReachTheSdkCustomer()
+    public function testProfileFieldsReachTheProfileObject()
     {
         $profile = new authorize\customer\profile(['merchantCustomerId'=>'m-1', 'description'=>'a customer', 'email'=>'a@example.invalid']);
         $dto = new authorize\customer\profile_Customer($profile);
@@ -95,27 +58,38 @@ class AuthorizeCustomerTest extends TestCase
         $this->assertSame('a customer', $dto->description);
         $this->assertSame('a@example.invalid', $dto->email);
         $this->assertNull($dto->customerProfileId);
+        $this->assertSame([], $dto->paymentProfiles);
+        $this->assertSame([], $dto->shipToList);
+    }
+
+    public function testProfileFieldsReachTheRequest()
+    {
+        $customer = $this->customer(self::profileReply());
+        $this->assertSame('profile-42', $customer->create(['merchantCustomerId'=>'m-1', 'description'=>'a customer', 'email'=>'a@example.invalid']));
+        list($name, $fields) = $customer->gateway->request();
+        $this->assertSame('createCustomerProfileRequest', $name);
+        $this->assertSame(['merchantCustomerId'=>'m-1', 'description'=>'a customer', 'email'=>'a@example.invalid'], $fields['profile']);
     }
 
     /** @dataProvider createModes */
     public function testCreateForwardsValidationMode($options, $expected)
     {
-        $this->loadLegacyAuthorizeClass(\AuthorizeNetPaymentProfile::class);
-        $customer = new CustomerFixture;
+        $customer = $this->customer(self::profileReply());
         $this->assertSame('profile-42', $customer->create($options + ['email'=>'local@example.invalid', 'payment'=>['billTo'=>['firstName'=>'Local']]]));
-        list($method, $arguments) = $customer->client->calls[0];
-        $this->assertSame('createCustomerProfile', $method);
-        $this->assertInstanceOf(\AuthorizeNetCustomer::class, $arguments[0]);
-        $this->assertSame('local@example.invalid', $arguments[0]->email);
-        $this->assertSame($expected, $arguments[1]);
+        list($name, $fields) = $customer->gateway->request();
+        $this->assertSame('createCustomerProfileRequest', $name);
+        $this->assertSame('local@example.invalid', $fields['profile']['email']);
+        $this->assertSame($expected, $fields['validationMode'] ?? 'none');
     }
     /** @dataProvider createModes */
     public function testWithoutAPaymentTheValidationModeIsAlwaysNone($options)
     {
         // Authorize.Net refuses any validation mode for a profile without payment profiles (E00013, seen on the sandbox).
-        $customer = new CustomerFixture;
+        $customer = $this->customer(self::profileReply());
         $customer->create($options + ['email'=>'local@example.invalid']);
-        $this->assertSame('none', $customer->client->calls[0][1][1]);
+        list(, $fields) = $customer->gateway->request();
+        $this->assertArrayNotHasKey('validationMode', $fields);
+        $this->assertArrayNotHasKey('paymentProfiles', $fields['profile']);
     }
     public static function createModes()
     {
@@ -124,25 +98,24 @@ class AuthorizeCustomerTest extends TestCase
             [['validationMode'=>'testMode'], 'testMode'], [['validate'=>123], 'liveMode']];
     }
 
-    public function testExplicitPaymentObjectIsConvertedForTheSdk()
+    public function testExplicitPaymentObjectIsPartOfTheProfile()
     {
-        $this->loadLegacyAuthorizeClass(\AuthorizeNetPaymentProfile::class);
-        $customer = new CustomerFixture; $payment = new PaymentProfileFixture;
+        $customer = $this->customer(self::profileReply());
+        $payment = new class extends authorize\customer\payment_profile { public function get_data_type() { return 'fixture'; } };
         $payment->billTo = new authorize\customer\billTo(['firstName'=>'Local']);
         $customer->create(['description'=>'local customer', 'payment'=>$payment]);
-        $profile = $customer->client->calls[0][1][0]->paymentProfiles[0];
-        $this->assertInstanceOf(\AuthorizeNetPaymentProfile::class, $profile);
-        $this->assertSame('Local', $profile->billTo->firstName);
+        list(, $fields) = $customer->gateway->request();
+        $this->assertSame('Local', $fields['profile']['paymentProfiles'][0]['billTo']['firstName']);
     }
 
     /** @dataProvider invalidRequests */
-    public function testInvalidRequestsStopBeforeClientCalls($method, $params, $exception)
+    public function testInvalidRequestsStopBeforeAnyRequestIsSent($method, $params, $exception)
     {
-        $customer = new CustomerFixture;
+        $customer = $this->customer(Gateway::ok());
         try { $customer->$method($params); }
         catch (\Throwable $error) {
             $this->assertInstanceOf($exception, $error);
-            $this->assertSame([], $customer->client->calls);
+            $this->assertSame([], $customer->gateway->sent);
             return;
         }
         $this->fail('Expected validation failure');
@@ -174,22 +147,30 @@ class AuthorizeCustomerTest extends TestCase
     /** @dataProvider profileIds */
     public function testUpdateAndDeleteForwardIds($params)
     {
-        $customer = new CustomerFixture;
+        $customer = $this->customer(Gateway::ok(), Gateway::ok());
         $this->assertNull($customer->update($params + ['email'=>'updated@example.invalid']));
-        $this->assertSame('42', $customer->client->calls[0][1][0]);
-        $this->assertSame('updated@example.invalid', $customer->client->calls[0][1][1]->email);
+        list($name, $fields) = $customer->gateway->request();
+        $this->assertSame('updateCustomerProfileRequest', $name);
+        $this->assertSame(['email'=>'updated@example.invalid', 'customerProfileId'=>'42'], $fields['profile']);
         $this->assertNull($customer->delete_paymethod(['customerProfileId'=>'42','customerPaymentProfileId'=>'7']));
-        $this->assertSame(['deleteCustomerPaymentProfile', ['42','7']], $customer->client->calls[1]);
+        list($name, $fields) = $customer->gateway->request(1);
+        $this->assertSame('deleteCustomerPaymentProfileRequest', $name);
+        $this->assertSame(['42','7'], [$fields['customerProfileId'], $fields['customerPaymentProfileId']]);
     }
     public static function profileIds() { return [[['id'=>'42']], [['customerProfileId'=>'42']]]; }
 
     /** @dataProvider failingCalls */
-    public function testClientRejectionBecomesResponseError($method, $params)
+    public function testGatewayRejectionBecomesResponseError($method, $params)
     {
-        $customer = new CustomerFixture; $customer->client->response->error = true;
-        $this->expectException(authorize\response_error::class);
-        $this->expectExceptionMessage('E-local');
-        $customer->$method($params);
+        $customer = $this->customer(Gateway::error('E00040', 'The record cannot be found.'));
+        try { $customer->$method($params); }
+        catch (authorize\response_error $error) {
+            $this->assertSame('E00040', $error->get_message_code());
+            $this->assertSame('The record cannot be found.', $error->get_message_text());
+            $this->assertStringContainsString('E00040', $error->getMessage());
+            return;
+        }
+        $this->fail('response_error was not raised');
     }
     public static function failingCalls()
     {
@@ -200,14 +181,14 @@ class AuthorizeCustomerTest extends TestCase
     /** @dataProvider retiredOperations */
     public function testRetiredConvenienceOperationsFailClearlyWithoutCallingTheGateway($method,array $arguments,$hint)
     {
-        $customer = new CustomerFixture;
+        $customer = $this->customer();
         try {
             $customer->$method(...$arguments);
             $this->fail("$method() should be retired");
         } catch (\BadMethodCallException $e) {
             $this->assertStringContainsString("$method() is not implemented".$hint, $e->getMessage());
         }
-        $this->assertSame([], $customer->client->calls);
+        $this->assertSame([], $customer->gateway->sent);
     }
     public static function retiredOperations()
     {
@@ -220,24 +201,9 @@ class AuthorizeCustomerTest extends TestCase
             'authcapture' => ['authcapture', ['42','7','1.00'], $useCreate('authcapture')],
         ];
     }
-    public function testPaymentMethodCreationAndUpdateForwardValidatedIds()
-    {
-        $this->loadLegacyAuthorizeClass(\AuthorizeNetPaymentProfile::class);
-        $customer = new CustomerFixture; $payment = ['billTo'=>['firstName'=>'Local']];
-        $customer->client->response->paymentIds = [new \SimpleXMLElement('<id>7</id>')];
-        $this->assertSame('7',$customer->create_paymethod(['customerProfileId'=>'42','payment'=>$payment]));
-        $this->assertSame('createCustomerPaymentProfile',$customer->client->calls[0][0]);
-        $this->assertSame('42',$customer->client->calls[0][1][0]);
-        $this->assertSame('Local',$customer->client->calls[0][1][1]->billTo->firstName);
-        $this->assertSame(['//customerPaymentProfileId'],$customer->client->response->queries);
-        $this->assertNull($customer->update_paymethod(['customerProfileId'=>'42','customerPaymentProfileId'=>'7','payment'=>$payment]));
-        $this->assertSame(['updateCustomerPaymentProfile','42','7'],[$customer->client->calls[1][0],$customer->client->calls[1][1][0],$customer->client->calls[1][1][1]]);
-        $this->assertSame('Local',$customer->client->calls[1][1][2]->billTo->firstName);
-    }
     public function testMissingPaymentIdDoesNotRaiseAnIndexZeroNotice()
     {
-        $this->loadLegacyAuthorizeClass(\AuthorizeNetPaymentProfile::class);
-        $customer = new CustomerFixture;
+        $customer = $this->customer(Gateway::ok());
         $previous = set_error_handler(function ($severity,$message,$file,$line) { throw new \ErrorException($message,0,$severity,$file,$line); });
         try {
             $this->expectException(authorize\unexpected_response::class);
@@ -247,8 +213,7 @@ class AuthorizeCustomerTest extends TestCase
     /** @dataProvider rejectedPaymentMethods */
     public function testPaymentMethodRejectionUsesExistingResponseError($method,$params)
     {
-        $this->loadLegacyAuthorizeClass(\AuthorizeNetPaymentProfile::class);
-        $customer = new CustomerFixture; $customer->client->response->error = true;
+        $customer = $this->customer(Gateway::error('E00007', 'User authentication failed due to invalid authentication values.'));
         $this->expectException(authorize\response_error::class);
         $customer->$method($params);
     }
@@ -257,39 +222,49 @@ class AuthorizeCustomerTest extends TestCase
         $payment = ['billTo'=>['firstName'=>'Local']];
         return [['create_paymethod',['customerProfileId'=>'42','payment'=>$payment]], ['update_paymethod',['customerProfileId'=>'42','customerPaymentProfileId'=>'7','payment'=>$payment]]];
     }
-    /** @dataProvider transactionSpecifications */
-    public function testTransactionSpecificationsNormalizeAndReachTheClient($params,$label,$class)
+
+    private static function transactionReply($code = '1', $extra = [])
     {
-        $this->loadLegacyAuthorizeClass(\AuthorizeNetAIM_Response::class);
-        $reply = new CimTransactionResponseDouble; $reply->transaction = new \AuthorizeNetAIM_Response(null,',','',[]);
-        $reply->transaction->response_code = '1'; $reply->transaction->authorization_code = 'local-auth';
-        $customer = new CustomerFixture; $customer->client->response = $reply;
+        return Gateway::ok(['transactionResponse'=>[
+            'responseCode'=>$code, 'authCode'=>'local-auth', 'transId'=>'60000000001',
+            'messages'=>[['code'=>'1', 'description'=>'This transaction has been approved.']],
+        ] + $extra]);
+    }
+    /** @dataProvider transactionSpecifications */
+    public function testTransactionSpecificationsNormalizeAndReachTheGateway($params,$element,$class)
+    {
+        $customer = $this->customer(self::transactionReply());
         $response = $customer->create_transaction($params);
         $this->assertInstanceOf(authorize\customer\transaction\response\success::class,$response);
         $this->assertSame('APPROVED',$response->status); $this->assertSame('local-auth',$response->authorization_code);
-        $call = $customer->client->calls[0];
-        $this->assertSame('createCustomerProfileTransaction',$call[0]); $this->assertSame($label,$call[1][0]);
-        // The client gets the SDK's transaction object, built by flat's adapter for this kind (KD-105).
-        $this->assertInstanceOf($class.'\\AuthorizeNetTransaction',$call[1][1]);
-        $this->assertInstanceOf(\AuthorizeNetTransaction::class,$call[1][1]);
+        list($name, $fields) = $customer->gateway->request();
+        $this->assertSame('createCustomerProfileTransactionRequest',$name);
+        $this->assertSame([$element], array_keys($fields['transaction']));
     }
     public static function transactionSpecifications()
     {
         $rows = [];
-        foreach (['authcapture'=>'AuthCapture','authonly'=>'AuthOnly'] as $kind=>$label) {
+        foreach (['authcapture'=>'profileTransAuthCapture','authonly'=>'profileTransAuthOnly'] as $kind=>$element) {
+            $label = $kind === 'authcapture' ? 'AuthCapture' : 'AuthOnly';
             $class = authorize\customer\transaction::class.'\\'.$kind;
-            $rows[] = [[$kind=>['amount'=>'1.00']],$label,$class];
-            $rows[] = [[$kind=>new $class],$label,$class];
-            $rows[] = [['transaction'=>['transactionType'=>$label,'amount'=>'1.00']],$label,$class];
-            $rows[] = [['transaction'=>['transactionType'=>$kind]],$label,$class];
-            $rows[] = [['transaction'=>new $class,'authonly'=>false],$label,$class];
+            $rows[] = [[$kind=>['amount'=>'1.00']],$element,$class];
+            $rows[] = [[$kind=>new $class],$element,$class];
+            $rows[] = [['transaction'=>['transactionType'=>$label,'amount'=>'1.00']],$element,$class];
+            $rows[] = [['transaction'=>['transactionType'=>$kind]],$element,$class];
+            $rows[] = [['transaction'=>new $class,'authonly'=>false],$element,$class];
         }
         return $rows;
     }
-    public function testTransactionClientRejectionIsPropagatedBeforeDecoding()
+    public function testTransactionRejectionIsPropagatedBeforeDecoding()
     {
-        $customer = new CustomerFixture; $customer->client->response->error = true;
+        $customer = $this->customer(Gateway::error('E00027', 'The transaction was unsuccessful.'));
         $this->expectException(authorize\response_error::class);
         $customer->create_transaction(['authcapture'=>[]]);
+    }
+    public function testAnApprovedAnswerWithoutATransactionResponseIsUnexpected()
+    {
+        $customer = $this->customer(Gateway::ok());
+        $this->expectException(authorize\unexpected_response::class);
+        $customer->create_transaction(['authcapture'=>['amount'=>'1.00']]);
     }
 }

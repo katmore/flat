@@ -15,9 +15,9 @@ class AuthorizeNoResponseTest extends TestCase
 
     protected function setUp(): void
     {
-        // flat's CIM client constructor switches libxml to internal error capture and never restores it.
+        // flat's ARB client constructor switches libxml to internal error capture and never restores it.
         $this->libxmlBefore = libxml_use_internal_errors();
-        foreach ([authorize\AuthorizeNetCIM::class, authorize\AuthorizeNetARB::class, \AuthorizeNetCIM_Response::class] as $class) {
+        foreach ([authorize\AuthorizeNetARB::class, \AuthorizeNetCIM_Response::class] as $class) {
             $this->loadLegacyAuthorizeClass($class);
         }
     }
@@ -67,32 +67,11 @@ class AuthorizeNoResponseTest extends TestCase
         return [[false], [''], ['not xml at all'], ['<html><body>502 Bad Gateway</body></html>'], ['<empty/>']];
     }
 
-    public function testBothFlatClientsRaiseNoResponse()
+    public function testTheFlatArbClientRaisesNoResponse()
     {
-        $cim = new class('login', 'key') extends authorize\AuthorizeNetCIM { public function handle($reply) { return $this->_handleResponse($reply); } };
         $arb = new class('login', 'key') extends authorize\AuthorizeNetARB { public function handle($reply) { return $this->_handleResponse($reply); } };
-        foreach ([$cim, $arb] as $client) {
-            $this->assertInstanceOf(\AuthorizeNetXMLResponse::class, $client->handle($this->ok()));
-            try { $client->handle(false); $this->fail('no_response was not raised by '.get_class($client)); }
-            catch (authorize\no_response $expected) { $this->assertSame(1, 1); }
-        }
-    }
-
-    public function testAWrapperCallRaisesInsteadOfLookingSuccessful()
-    {
-        $cim = new class('login', 'key') extends authorize\AuthorizeNetCIM {
-            protected function _sendRequest() { $this->_setPostString(); return $this->_handleResponse(false); }
-        };
-        $customer = new class($cim) extends authorize\customer {
-            private $cim;
-            public function __construct($cim) { $this->cim = $cim; }
-            protected function _get_login_id() { return 'login'; }
-            protected function _get_transaction_key() { return 'key'; }
-            protected function _get_end_point() { return 'https://apitest.authorize.net'; }
-            protected function _prepare_AuthorizeNetRequest($client) { return $client; }
-            protected function _get_CIM() { return $this->cim; }
-        };
-        $this->expectException(authorize\no_response::class);
-        $customer->update(['customerProfileId'=>'42', 'email'=>'a@example.invalid']);
+        $this->assertInstanceOf(\AuthorizeNetXMLResponse::class, $arb->handle($this->ok()));
+        try { $arb->handle(false); $this->fail('no_response was not raised by '.get_class($arb)); }
+        catch (authorize\no_response $expected) { $this->assertSame(1, 1); }
     }
 }

@@ -17,16 +17,8 @@ use flat\cloud\authorize\customer\transaction\response\success;
 class TransactionTest extends TestCase
 {
     use SandboxSupport;
-    use \flat\test\Support\LegacyAuthorizeSdk;
 
     private $created = [];
-
-    protected function setUp(): void
-    {
-        foreach ([\flat\cloud\authorize\AuthorizeNetCIM::class, \AuthorizeNetCIM_Response::class, \AuthorizeNetAIM_Response::class] as $class) {
-            $this->loadLegacyAuthorizeClass($class);
-        }
-    }
 
     protected function tearDown(): void
     {

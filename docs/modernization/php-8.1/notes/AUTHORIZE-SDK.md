@@ -13,7 +13,7 @@ flat has two Authorize.Net paths:
 - The legacy one, 45 files under `src/flat/cloud/authorize/`, every one of them
   built on the SDK's deprecated `AuthorizeNet*` classes through
   `src/flat/cloud/authorize/AuthorizeNetARB.php` and
-  `src/flat/cloud/authorize/AuthorizeNetCIM.php`.
+  src/flat/cloud/authorize/AuthorizeNetCIM.php (deleted by MOD-410).
 
 The legacy path covers ARB (subscriptions) and CIM (customer profiles) only.
 flat uses no AIM, SIM, DPM, SOAP or hosted form.
@@ -88,7 +88,7 @@ The folder is 45 files and 3,581 lines. Only ten of them touch the SDK:
 
 - Seven thin adapters, 42 to 68 lines each, most of that the licence header.
   `src/flat/cloud/authorize/AuthorizeNetARB.php` and
-  `src/flat/cloud/authorize/AuthorizeNetCIM.php` add an error-handling hook and
+  src/flat/cloud/authorize/AuthorizeNetCIM.php (deleted by MOD-410) add an error-handling hook and
   a refId reset. The five `*_Subscription`, `*_Customer` and
   `AuthorizeNetTransaction` classes are property-copying constructors that
   translate flat's own value objects into SDK request objects.

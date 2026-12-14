@@ -32,7 +32,7 @@ class AuthorizeTransactionTest extends TestCase
     public function testSdkAdaptersAcceptOnlyTheirMatchingType($kind)
     {
         $class = transaction::class.'\\'.$kind; $adapter = $class.'\\AuthorizeNetTransaction';
-        $this->assertInstanceOf(\AuthorizeNetTransaction::class,new $adapter(new $class));
+        $this->assertInstanceOf(\net\authorize\api\contract\v1\ProfileTransactionType::class,(new $adapter(new $class))->get_profile_transaction());
         $other = $kind === 'authonly' ? transaction\authcapture::class : transaction\authonly::class;
         try { new $adapter(new $other); }
         catch (\flat\cloud\authorize\bad_param $error) {
@@ -59,7 +59,7 @@ class AuthorizeTransactionTest extends TestCase
                 catch (\flat\cloud\authorize\bad_param $error) { $this->assertSame($reason,$error->get_reason()); }
             }
             ControlledTransactionAdapter::$validation = true;
-            $this->assertInstanceOf(\AuthorizeNetTransaction::class,new ControlledTransactionAdapter(new transaction\authcapture));
+            $this->assertInstanceOf(transaction\AuthorizeNetTransaction::class,new ControlledTransactionAdapter(new transaction\authcapture));
         } finally { ControlledTransactionAdapter::$validation = null; }
     }
     public function testLegacyPaymentTypeNamesAutoloadWithoutRenamingTheirImplementations()

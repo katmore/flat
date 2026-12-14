@@ -212,6 +212,37 @@ the value objects (`interval`, `schedule`, `order`, `billTo`, `shipTo`, `payment
   `setSandbox`, `AUTHORIZENET_SANDBOX`, `AuthorizeNet_Subscription`,
   `AuthorizeNetARB_Response`, `AuthorizeNetGetSubscriptionList`, `isError()`,
   `getSubscriptionStatus()`, `->creditCardCardNumber`, `->intervalUnit`.
+## MOD-410 — Customer classes no longer inherit from the SDK
+
+flat's Authorize.Net customer support moved to SDK 2.0.4 (`net\authorize\api`); the legacy `AuthorizeNet*` classes
+no longer exist. flat's own methods, parameters and return values are unchanged, except as listed.
+
+- Removed: `flat\cloud\authorize\AuthorizeNetCIM` and with it every method it inherited from `\AuthorizeNetCIM`
+  (`createCustomerProfile`, `getCustomerPaymentProfile`, `setSandbox`, `setRefId` and the rest), which returned
+  `AuthorizeNetCIM_Response`. Use `net\authorize\api` or flat's `customer` methods. Search `AuthorizeNetCIM`.
+- Removed hooks: `customer::_get_CIM()` and the consumer-defined `_prepare_AuthorizeNetRequest()` are never called.
+  Requests now go to `_get_end_point()`. Before, the legacy client was in sandbox mode unless
+  `_prepare_AuthorizeNetRequest()` called `setSandbox(false)`, whatever `_get_end_point()` said. A consumer that
+  relied on that pairing must make `_get_end_point()` return the right environment
+  (`ANetEnvironment::SANDBOX` or `PRODUCTION`). Search `_prepare_AuthorizeNetRequest`, `setSandbox`, `_get_CIM`.
+- `profile_Customer`: no longer extends `\AuthorizeNetCustomer`; it keeps the same public properties
+  (`merchantCustomerId`, `description`, `email`, `paymentProfiles`, `shipToList`, `customerProfileId`).
+- `customer\transaction\authcapture\AuthorizeNetTransaction`, `authonly\AuthorizeNetTransaction` and their abstract
+  parent no longer extend `\AuthorizeNetTransaction`. Lost inherited properties: `creditCardNumberMasked`,
+  `bankRoutingNumberMasked`, `bankAccountNumberMasked`, `splitTenderId`, `approvalCode`, `transId`. The other twelve
+  keep their names. New: `get_profile_transaction()`. Search those property names and `\AuthorizeNetTransaction`.
+- `customer\transaction\response::load()` takes a `\net\authorize\api\contract\v1\TransactionResponseType`,
+  not an `\AuthorizeNetAIM_Response`. `success` and `failure` expose the same public fields; `failure::$response_subcode`
+  is always null (Q81). `reason_code` and `reason` come from the first error, else the first message, of the
+  transaction response. A consumer subclass calling `_get_transactionResponse_field()` gets values for
+  `response_code`, `authorization_code`, `response_reason_code`, `response_reason_text`, `avs_response`,
+  `card_code_response`, `cavv_response`, `transaction_id`, `account_number` and `card_type`; other legacy names are null.
+- `create_transaction()` raises `unexpected_response` if Authorize.Net says Ok but sends no transaction response; before,
+  an empty direct response made it return null.
+- A transaction field Authorize.Net does not define (in `tax`, `shipping`, `duty`, `order` or a line item) raises
+  `bad_param` before any request; before, the gateway refused the request. A payment `billTo` no longer accepts
+  `customerAddressId`, which Authorize.Net does not define for a billing address.
+- `no_response` is raised from the customer methods for a reply that is not an Authorize.Net answer, as before.
 
 Prior consumer migrations remain in the
 [PHP 8.0 ledger](../../php-8.0/history/CONSUMER-IMPACT.md).

@@ -32,6 +32,8 @@
  */
 namespace flat\cloud\authorize\customer\transaction;
 
+use \net\authorize\api\contract\v1\TransactionResponseType;
+
 /**
  * @deprecated since v1.73.1. Authorize.Net no longer supports the legacy SDK classes this is built on
  *    (AuthorizeNetAIM, AuthorizeNetARB, AuthorizeNetCIM). It will be removed in v2.X; see
@@ -61,7 +63,7 @@ abstract class response extends \flat\data
    public $transactionType;
    
    /**
-    * @var \AuthorizeNetAIM_Response transactionResponse from authorize.net
+    * @var \net\authorize\api\contract\v1\TransactionResponseType transactionResponse from authorize.net
     */
    protected $transactionResponse;
    
@@ -74,36 +76,62 @@ abstract class response extends \flat\data
    
    /**
     * retrieves value of a transactionResponse field
-    *    if response::$transactionResponse is a AuthorizeNetAIM_Response object
-    *    and specified field exists. 
-    *     
+    *    if response::$transactionResponse is a TransactionResponseType object
+    *    and specified field exists.
+    *
+    * The field names are the ones flat has always used, those of the direct response Authorize.Net's legacy
+    *    clients parsed. A field the transaction response of the current API has no equivalent of
+    *    (such as 'response_subcode') is null.
+    *
     * @param string $field transactionResponse field (property) name
-    * 
+    *
     * @return mixed
     */
    protected function _get_transactionResponse_field($field) {
-      if ($this->transactionResponse instanceof \AuthorizeNetAIM_Response) {
-         return $this->transactionResponse->$field;
+      $response = $this->transactionResponse;
+      if (!$response instanceof TransactionResponseType) {
+         return null;
       }
+      $messages = $response->getMessages();
+      $errors = $response->getErrors();
+      switch ($field) {
+         case 'response_code': return $response->getResponseCode();
+         case 'authorization_code': return $response->getAuthCode();
+         // The reason of the answer: the error if there is one, otherwise the message (such as "approved").
+         case 'response_reason_code':
+            if ($errors) return $errors[0]->getErrorCode();
+            return $messages ? $messages[0]->getCode() : null;
+         case 'response_reason_text':
+            if ($errors) return $errors[0]->getErrorText();
+            return $messages ? $messages[0]->getDescription() : null;
+         case 'avs_response': return $response->getAvsResultCode();
+         case 'card_code_response': return $response->getCvvResultCode();
+         case 'cavv_response': return $response->getCavvResultCode();
+         case 'transaction_id': return $response->getTransId();
+         case 'account_number': return $response->getAccountNumber();
+         case 'card_type': return $response->getAccountType();
+      }
+      return null;
    }
    
    /**
     * loads a transaction success or failure object corresponding 
-    *    to an AuthorizeNetAIM_Response response object.
+    *    to a TransactionResponseType response object.
     * 
-    * @param \AuthorizeNetAIM_Response $transactionResponse
+    * @param \net\authorize\api\contract\v1\TransactionResponseType $transactionResponse
     * 
     * @return \flat\cloud\authorize\cusotmer\transaction\success | \flat\cloud\authorize\cusotmer\transaction\failure
     */
-   public static function load(\AuthorizeNetAIM_Response $transactionResponse) {
+   public static function load(TransactionResponseType $transactionResponse) {
       $status = [1=>'APPROVED',2=>'DECLINED',3=>'ERROR',4=>'HELD'];
+      $code = $transactionResponse->getResponseCode();
       foreach([1,4] as $success_code) {
-         if ($transactionResponse->response_code == $success_code) {
+         if ($code == $success_code) {
             return new response\success(['transactionResponse'=>$transactionResponse,'status'=>$status[$success_code]]);
          }
       }
       foreach([2,3] as $failure_code) {
-         if ($transactionResponse->response_code == $failure_code) {
+         if ($code == $failure_code) {
             return new response\failure(['transactionResponse'=>$transactionResponse,'status'=>$status[$failure_code]]);
          }
       }

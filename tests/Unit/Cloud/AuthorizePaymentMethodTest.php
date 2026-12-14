@@ -3,63 +3,21 @@ namespace flat\test\Unit\Cloud;
 use PHPUnit\Framework\TestCase;
 use flat\cloud\authorize;
 use flat\cloud\authorize\customer as c;
+use flat\test\Support\AuthorizeCustomerFixture;
+use flat\test\Support\AuthorizeGatewayDouble as Gateway;
 
 /**
- * KD-100: payment methods (create_paymethod, update_paymethod, and a payment given to create) become the XML
- * Authorize.Net defines. The client records what it would send, so no network is used.
+ * KD-100: payment methods (create_paymethod, update_paymethod, and a payment given to create) become the request
+ * Authorize.Net defines. The SDK's HTTP client records what it would send, so no network is used.
  */
 class AuthorizePaymentMethodTest extends TestCase
 {
-    use \flat\test\Support\LegacyAuthorizeSdk;
-
-    private $libxmlBefore;
-
-    protected function setUp(): void
+    /** A customer wrapper whose gateway answers with a success and records what it was sent. */
+    private function customer()
     {
-        $this->libxmlBefore = libxml_use_internal_errors(); // flat's CIM constructor leaves it switched on
-        foreach ([authorize\AuthorizeNetCIM::class, \AuthorizeNetCIM_Response::class, \AuthorizeNetPaymentProfile::class] as $class) {
-            $this->loadLegacyAuthorizeClass($class);
-        }
-    }
-
-    protected function tearDown(): void
-    {
-        libxml_clear_errors();
-        libxml_use_internal_errors($this->libxmlBefore);
-    }
-
-    /** A customer wrapper whose client records the XML it would send and answers with a success. */
-    private function customer(&$cim)
-    {
-        $cim = new class('login', 'key') extends authorize\AuthorizeNetCIM {
-            public $sent;
-            protected function _sendRequest()
-            {
-                $this->_setPostString();
-                $this->sent = $this->_post_string;
-                return $this->_handleResponse('<r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="AnetApi/xml/v1/schema/AnetApiSchema.xsd"><messages><resultCode>Ok</resultCode></messages><customerPaymentProfileId>2001</customerPaymentProfileId><customerProfileId>1001</customerProfileId></r>');
-            }
-        };
-        return new class($cim) extends authorize\customer {
-            private $cim;
-            public function __construct($cim) { $this->cim = $cim; }
-            protected function _get_login_id() { return 'login'; }
-            protected function _get_transaction_key() { return 'key'; }
-            protected function _get_end_point() { return 'https://apitest.authorize.net'; }
-            protected function _prepare_AuthorizeNetRequest($client) { return $client; }
-            protected function _get_CIM() { return $this->cim; }
-        };
-    }
-
-    /** The sent XML as a document: it must be well formed, and is queried by element names. */
-    private function xml($sent)
-    {
-        $document = simplexml_load_string($sent);
-        $this->assertInstanceOf(\SimpleXMLElement::class, $document, 'the request is well-formed XML');
-        return function ($path) use ($document) {
-            $nodes = $document->xpath($path);
-            return $nodes ? (string) $nodes[0] : null;
-        };
+        $customer = new AuthorizeCustomerFixture;
+        $customer->gateway->replies = [Gateway::ok(['customerPaymentProfileId'=>'2001', 'customerProfileId'=>'1001'])];
+        return $customer;
     }
 
     private static function card()
@@ -91,79 +49,85 @@ class AuthorizePaymentMethodTest extends TestCase
     }
 
     /** @dataProvider paymentSpecifications */
-    public function testACardPaymentMethodBecomesTheXmlAuthorizeNetDefines($name)
+    public function testACardPaymentMethodBecomesTheRequestAuthorizeNetDefines($name)
     {
         $payment = $this->paymentSpecification($name);
-        $customer = $this->customer($cim);
+        $customer = $this->customer();
         $this->assertSame('2001', $customer->create_paymethod(['customerProfileId'=>'1001', 'payment'=>$payment]));
-        $q = $this->xml($cim->sent);
-        $this->assertSame('1001', $q('/*/*[local-name()="customerProfileId"]'));
-        $this->assertSame('Flat', $q('//*[local-name()="paymentProfile"]/*[local-name()="billTo"]/*[local-name()="firstName"]'));
-        $this->assertSame('4111111111111111', $q('//*[local-name()="paymentProfile"]/*[local-name()="payment"]/*[local-name()="creditCard"]/*[local-name()="cardNumber"]'));
-        $this->assertSame('2030-12', $q('//*[local-name()="creditCard"]/*[local-name()="expirationDate"]'));
-        $this->assertNull($q('//*[local-name()="type"]'), 'no field Authorize.Net does not define');
-        $this->assertNull($q('//*[local-name()="bankAccount"]'), 'an empty bank account is left out');
-        $this->assertSame($name === 'payment_profile object' ? 'individual' : null, $q('//*[local-name()="paymentProfile"]/*[local-name()="customerType"]'));
+        list($request, $fields) = $customer->gateway->request();
+        $this->assertSame('createCustomerPaymentProfileRequest', $request);
+        $this->assertSame('1001', $fields['customerProfileId']);
+        $profile = $fields['paymentProfile'];
+        $this->assertSame('Flat', $profile['billTo']['firstName']);
+        $this->assertSame(self::card(), $profile['payment']['creditCard']);
+        $this->assertArrayNotHasKey('bankAccount', $profile['payment'], 'an empty bank account is left out');
+        $this->assertArrayNotHasKey('type', $profile['payment']['creditCard'], 'no field Authorize.Net does not define');
+        $this->assertSame($name === 'payment_profile object' ? 'individual' : null, $profile['customerType'] ?? null);
     }
 
     public function testACustomerTypeIsSent()
     {
-        $customer = $this->customer($cim);
+        $customer = $this->customer();
         $customer->create_paymethod(['customerProfileId'=>'1001', 'payment'=>['customerType'=>'business', 'payment'=>self::card()]]);
-        $this->assertSame('business', $this->xml($cim->sent)('//*[local-name()="paymentProfile"]/*[local-name()="customerType"]'));
+        $this->assertSame('business', $customer->gateway->request()[1]['paymentProfile']['customerType']);
     }
 
     public function testBankAccountFieldsWithoutAWrapperAreRecognised()
     {
-        $customer = $this->customer($cim);
+        $customer = $this->customer();
         $customer->create_paymethod(['customerProfileId'=>'1001', 'payment'=>['payment'=>['routingNumber'=>'125000024', 'accountNumber'=>'12345678']]]);
-        $this->assertSame('12345678', $this->xml($cim->sent)('//*[local-name()="bankAccount"]/*[local-name()="accountNumber"]'));
+        $this->assertSame('12345678', $customer->gateway->request()[1]['paymentProfile']['payment']['bankAccount']['accountNumber']);
     }
 
-    public function testABankAccountPaymentMethodBecomesBankAccountXml()
+    public function testABankAccountPaymentMethodBecomesBankAccountRequest()
     {
-        $customer = $this->customer($cim);
+        $customer = $this->customer();
         $customer->create_paymethod(['customerProfileId'=>'1001', 'payment'=>['payment'=>['bankAccount'=>[
             'accountType'=>'checking', 'routingNumber'=>'125000024', 'accountNumber'=>'12345678', 'nameOnAccount'=>'Flat Test']]]]);
-        $q = $this->xml($cim->sent);
-        $this->assertSame('125000024', $q('//*[local-name()="bankAccount"]/*[local-name()="routingNumber"]'));
-        $this->assertNull($q('//*[local-name()="creditCard"]'));
+        $payment = $customer->gateway->request()[1]['paymentProfile']['payment'];
+        $this->assertSame('125000024', $payment['bankAccount']['routingNumber']);
+        $this->assertSame('checking', $payment['bankAccount']['accountType']);
+        $this->assertArrayNotHasKey('creditCard', $payment);
     }
 
     public function testUpdatingAPaymentMethodNamesTheMethodInsideThePaymentProfile()
     {
-        $customer = $this->customer($cim);
+        $customer = $this->customer();
         $this->assertNull($customer->update_paymethod(['customerProfileId'=>'1001', 'customerPaymentProfileId'=>'2001', 'payment'=>['payment'=>self::card()]]));
-        $q = $this->xml($cim->sent);
-        $this->assertSame('2001', $q('//*[local-name()="paymentProfile"]/*[local-name()="customerPaymentProfileId"]'));
-        $this->assertSame('4111111111111111', $q('//*[local-name()="creditCard"]/*[local-name()="cardNumber"]'));
+        list($request, $fields) = $customer->gateway->request();
+        $this->assertSame('updateCustomerPaymentProfileRequest', $request);
+        $this->assertSame('1001', $fields['customerProfileId']);
+        $this->assertSame('2001', $fields['paymentProfile']['customerPaymentProfileId']);
+        $this->assertSame('4111111111111111', $fields['paymentProfile']['payment']['creditCard']['cardNumber']);
+        $this->assertArrayNotHasKey('validationMode', $fields);
     }
 
     public function testAPaymentGivenToCreateAProfileIsPartOfTheProfile()
     {
-        $customer = $this->customer($cim);
+        $customer = $this->customer();
         $customer->create(['email'=>'a@example.invalid', 'payment'=>['payment'=>self::card()]]);
-        $q = $this->xml($cim->sent);
-        $this->assertSame('a@example.invalid', $q('//*[local-name()="profile"]/*[local-name()="email"]'));
-        $this->assertSame('4111111111111111', $q('//*[local-name()="profile"]/*[local-name()="paymentProfiles"]/*[local-name()="payment"]/*[local-name()="creditCard"]/*[local-name()="cardNumber"]'));
+        $profile = $customer->gateway->request()[1]['profile'];
+        $this->assertSame('a@example.invalid', $profile['email']);
+        $this->assertSame('4111111111111111', $profile['paymentProfiles'][0]['payment']['creditCard']['cardNumber']);
     }
 
     public function testAPaymentIsRequired()
     {
-        $customer = $this->customer($cim);
+        $customer = $this->customer();
         foreach (['create_paymethod'=>['customerProfileId'=>'1'], 'update_paymethod'=>['customerProfileId'=>'1', 'customerPaymentProfileId'=>'2']] as $method=>$params) {
             try { $customer->$method($params); $this->fail("$method needs a payment"); }
-            catch (authorize\missing_required_param $expected) { $this->assertNull($cim->sent); }
+            catch (authorize\missing_required_param $expected) { $this->assertSame([], $customer->gateway->sent); }
         }
     }
 
     /** @dataProvider invalidPayments */
     public function testAnInvalidPaymentStopsBeforeAnyRequest($payment)
     {
-        $customer = $this->customer($cim);
+        $customer = $this->customer();
         try { $customer->create_paymethod(['customerProfileId'=>'1', 'payment'=>$payment]); $this->fail('bad_param was not raised'); }
-        catch (authorize\bad_param $expected) { $this->assertNull($cim->sent); }
+        catch (authorize\bad_param $expected) { $this->assertSame([], $customer->gateway->sent); }
     }
+
     public static function invalidPayments()
     {
         $card = self::card();

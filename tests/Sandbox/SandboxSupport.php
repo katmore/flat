@@ -92,6 +92,15 @@ class SandboxApi extends \flat\cloud\authorize
         $request->setMerchantAuthentication($this->_load_MerchantAuthentication());
         return $this->run(new \net\authorize\api\controller\AuthenticateTestController($request));
     }
+    public function getCustomerPaymentProfile($customerProfileId, $customerPaymentProfileId, $unmaskExpirationDate = false)
+    {
+        $request = new \net\authorize\api\contract\v1\GetCustomerPaymentProfileRequest();
+        $request->setMerchantAuthentication($this->_load_MerchantAuthentication());
+        $request->setCustomerProfileId($customerProfileId);
+        $request->setCustomerPaymentProfileId($customerPaymentProfileId);
+        if ($unmaskExpirationDate) $request->setUnmaskExpirationDate(true);
+        return $this->run(new \net\authorize\api\controller\GetCustomerPaymentProfileController($request));
+    }
     public function deleteCustomerProfile($customerProfileId)
     {
         $request = new \net\authorize\api\contract\v1\DeleteCustomerProfileRequest();
@@ -101,31 +110,23 @@ class SandboxApi extends \flat\cloud\authorize
     }
 }
 
-/** flat's legacy customer wrapper, pointed at the sandbox. */
+/** flat's customer wrapper, pointed at the sandbox (or the stand-in server), with the same CA arrangement as SandboxApi. */
 class SandboxCustomer extends \flat\cloud\authorize\customer
 {
     private $login;
     private $key;
     public function __construct($login, $key) { $this->login = $login; $this->key = $key; }
-    private $cim;
-    protected function _prepare_AuthorizeNetRequest($client) { return $client; }
     protected function _get_login_id() { return $this->login; }
     protected function _get_transaction_key() { return $this->key; }
     protected function _get_end_point() { return sandboxBaseUrl(); }
-    protected function _get_CIM()
+    protected function _executeWithApiResponse(\net\authorize\api\controller\base\ApiOperationBase $controller)
     {
-        if (!$this->cim) {
-            $ca = getenv('FLAT_TEST_CA_BUNDLE');
-            $ca = ($ca !== false && $ca !== '') ? $ca : null;
-            $mock = getenv('FLAT_TEST_ANET_URL');
-            // The old SDK's own client is used untouched, unless a proxy CA or a stand-in server needs the subclass.
-            if ($ca || ($mock !== false && $mock !== '')) require_once __DIR__.'/SandboxCim.php';
-            $cim = ($ca || ($mock !== false && $mock !== '')) ? new SandboxCim($this->login, $this->key, $ca) : new \flat\cloud\authorize\AuthorizeNetCIM($this->login, $this->key);
-            $this->cim = $this->_prepare_AuthorizeNetRequest($cim);
-        }
-        return $this->cim;
+        // The SDK's client is used untouched unless a proxy CA is named; it needs none for the mock (plain HTTP).
+        if (($ca = getenv('FLAT_TEST_CA_BUNDLE')) !== false && $ca !== '') $controller->httpClient = new SandboxHttpClient($ca);
+        return parent::_executeWithApiResponse($controller);
     }
-    public function client() { return $this->_get_CIM(); }
+    /** The end point requests go to. */
+    public function endPoint() { return $this->_get_end_point(); }
 }
 
 /** flat's subscription wrapper, pointed at the sandbox. */
