@@ -740,3 +740,32 @@ file-walking tests was stable, so the variance is in the service-backed tests.
 Consumer impact: none; no behavior changed.
 
 Undo: revert this commit.
+
+## MOD-406 — Record what is deprecated in the Authorize.Net SDK (2026-12-14)
+
+Kind: documentation. No code, test or configuration changed.
+
+The maintainer asked whether SDK 1.9.9 is still supported on Authorize.Net's
+live servers. [notes/AUTHORIZE-SDK.md](notes/AUTHORIZE-SDK.md) is new and
+records the evidence, checked 2026-12-14: the endpoints the legacy ARB and CIM
+classes post to, which are the production and sandbox endpoints the modern
+`net\authorize\api` uses; what the upgrade guide labels deprecated and what it
+labels end of life, and that ARB, CIM as a whole and Transaction Reporting are
+on neither list; the one dated cutoff, for hosted CIM form URLs in 2018, which
+flat does not use; the release dates of 1.9.9, 2.0.0 and 2.0.4; and the file
+lists of tags 1.9.9 and 2.0.4, which show 2.0.0 deleted `lib/deprecated/` and
+its twelve `AuthorizeNet*` classes.
+
+The conclusion narrows Q72 without answering it: the gateway announces no
+retirement for the two APIs flat uses, so the `^1.9` pin is load-bearing rather
+than cautious, and moving to 2.0.4 and retiring the 45 legacy files is one
+change in one release.
+
+The note also records that flat reads no `transHash` element, so the MD5
+phase-out does not reach it, and that
+`docs/modernization/DEFERRED-V2.md` counts the wrappers as 48 files, from
+v1.73.1; there are 45 today.
+
+Consumer impact: none; no behavior changed.
+
+Undo: revert this commit.

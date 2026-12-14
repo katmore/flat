@@ -20,6 +20,16 @@ The owner is deciding whether Authorize.Net retirement belongs in v2.81.0
 or a later major. Keep the wrappers until that answer arrives. SDK 1.9.9
 is required by their legacy classes; 2.0.4 removes them.
 
+Asked on 2026-12-14: is 1.9.9 still supported on live servers? The gateway side
+is not the risk. The legacy ARB and CIM classes post to the same production
+endpoint as the modern API, and Authorize.Net's upgrade guide announces no
+retirement for either API; the one dated cutoff is for hosted CIM forms, which
+flat does not use. The risk is the SDK: 1.9.9 is eight years without a release,
+and 2.0.0 deleted the classes all 45 legacy files extend, so bringing the SDK
+current and retiring those files is one change, not two. Evidence, with the
+endpoints and the file-list comparison, is in
+[AUTHORIZE-SDK.md](../notes/AUTHORIZE-SDK.md).
+
 ## Vendored MongoId fidelity — Q73
 
 `MongoId::__set_state()` in `shim/MongoId.php` has an empty body, so it
