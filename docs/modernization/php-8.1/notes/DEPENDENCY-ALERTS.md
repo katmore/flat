@@ -1,10 +1,9 @@
 # Dependency alerts
 
-The PHP 8.1 package/test floors are AWS SDK ^3.401.5 and MongoDB library
-^1.21.6, with native ext-mongodb ^1.21.15. Both library releases resolve
-on PHP 8.1, and all four PHP 8.0-only resolution exceptions are removed.
-Their locked graphs contained no security advisories when this was written;
-MOD-415 clears two later Guzzle advisories.
+The runtime tests and consumer manifest require AWS SDK ^3.401.5.
+The full integration tests lock MongoDB library 1.21.6 on ext-mongodb
+1.21.15. Applications opt into MongoDB separately. The previous PHP 8.0
+advisory exceptions have been removed.
 
 - AWS: PKSA-4t1p-xpk2-nsss and PKSA-dxyf-6n16-t87m.
 - MongoDB: PKSA-y93m-jgy6-r9ns and PKSA-61k5-cqr9-b8b4.
@@ -24,25 +23,12 @@ on 8.6.0. The runtime now locks Guzzle 8.7.0 with its required PSR-7 3.6.1.
 The tools lock contains neither. AWS already permits these versions, so a
 fresh consumer can resolve them without an additional direct requirement.
 
-## Retained SDK dependency
+## Authorize.Net dependencies
 
-Doctrine annotations 2.0.2 remains abandoned and visible in every runtime
-audit; it is not an advisory exception. The retained Authorize.Net SDK needs
-it. A strict PHP 8.1 probe loads six sensitive-field configuration tags with
-annotations present and fails on a native foreach warning without it.
-Retirement of those wrappers remains the owner's pending Q72 decision.
-
-Correction (2026-12-14): Q72 was answered the other way — the wrappers were
-ported, not retired, and flat now requires SDK 2.0.4. That probe ran against
-SDK 1.9.9 and its jms/serializer graph; 2.0.4 declares only php, ext-curl and
-ext-json. Whether the annotations requirement is still needed at all is Q75;
-the evidence is in [DEPENDENCY-WORK.md](../active/DEPENDENCY-WORK.md). Until a
-rebuild says otherwise it stays required, and it stays abandoned.
-
-Pinned Composer 2.11.3 uses exit status 1 for any audited issue. The checker
-accepts that status only when its JSON reports abandonment alone, after
-rejecting every advisory/policy finding and diagnostic; it prints the names.
-Tools have neither advisories nor abandoned packages.
+The old SDK needed annotations. SDK 2.0.4 loads all six sensitive-field
+rules without it. MOD-418 removed doctrine/annotations and its unused
+dependencies. Fresh consumer, fresh runtime and both locked audits report
+no advisories, exceptions or abandoned packages.
 
 ## GitHub alert state
 

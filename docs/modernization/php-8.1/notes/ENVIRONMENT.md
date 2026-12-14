@@ -42,15 +42,15 @@ constraints and the isolated test manifests. A newer MongoDB major is not
 automatically compatible with the legacy adapter.
 
 Keep all error reporting enabled. The AWS minimum-PHP exception has been removed
-with the runtime transition; the existing Authorize.Net and asset exceptions
-remain scoped as recorded in AGENTS.md. The repository's optional
+with the runtime transition; the SDK port removed both Authorize.Net exceptions.
+The asset exception remains scoped as recorded in AGENTS.md. The repository's optional
 FLAT_TEST_CA_FILE build-secret input supports intercepted HTTPS without changing
 TLS verification or embedding a workspace certificate in an image.
 
 ## Refreshed native MongoDB driver
 
 MOD-384 builds 1.21.15, the newest stable 1.x driver compatible with the
-adapter. The build verifies its version; the root manifest and test platform
+adapter. The build verifies its version; the legacy integration and test platform
 require that minimum. The adapter's own library/driver constraints cap both
 at ^1, so selecting 2.x would require replacing its legacy Mongo API.
 
@@ -93,20 +93,10 @@ Pre-release tags are not selected over stable releases.
 MOD-392 selects PHPUnit 10.5.67; PHPUnit 11 requires PHP 8.2. Yasumi 2.9.0 is selected in MOD-389; 2.10 requires PHP >=8.2.
 Authorize.Net is at 2.0.4, the newest release (MOD-409, MOD-410). It contains no
 legacy classes, and flat's wrappers no longer need any: they were ported onto
-`net\authorize\api`. The annotations dependency is Q75.
+`net\authorize\api`. The annotations dependency is gone.
 
-A strict offline PHP 8.1 probe reloads the SDK sensitive-field configuration:
-with doctrine/annotations present it supplies six tags. Mounting only that
-package empty made ANetSensitiveFields::fetchFromConfigFiles fail on a native
-foreach warning, which is why the dependency was required.
-
-Correction (2026-12-14): that probe was run against SDK 1.9.9, which serialized
-through jms/serializer and so read annotations. SDK 2.0.4 declares only php,
-ext-curl and ext-json, the port dropped jms/serializer from the lock, and
-nothing in src or tests references the package. Whether the requirement is now
-dead is Q75; the evidence gathered for it is in
-[DEPENDENCY-WORK.md](../active/DEPENDENCY-WORK.md). It is still required until
-a rebuild and a full suite run say otherwise.
+The [optional installation checks](OPTIONAL-INTEGRATIONS.md) verified the
+six sensitive-field rules on SDK 2.0.4 without Doctrine annotations.
 
 ## AWS SDK refresh
 
@@ -148,10 +138,8 @@ MOD-409 and MOD-410 then moved to 2.0.4, which needs only ext-curl and ext-json:
 the runtime lock drops jms/serializer, jms/metadata, doctrine/instantiator,
 goetas-webservices/xsd2php-runtime, phpstan/phpdoc-parser and symfony/yaml
 altogether, so that graph is gone rather than refreshed.
-JMS Serializer 3.32.9, Metadata 2.9.0 and annotations 2.0.2 are already the
-newest eligible versions. The YAML vulnerable-version conflicts remain.
-PHPUnit 10 no longer needs its own Instantiator package; the runtime SDK
-retains the current 2.0.0 dependency.
+The runtime also dropped annotations, lexer and psr/cache in MOD-418.
+The existing YAML conflict still rejects affected versions when installed.
 
 ## AMQP dependency graph
 

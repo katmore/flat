@@ -76,6 +76,29 @@ cd my_project_dir
 bower update
 ```
 
+### Optional integrations on php-8.1
+
+Run the command for each feature your application uses. Composer lists these
+packages under `suggest` and leaves them out of a default install.
+
+| Feature | Command |
+| --- | --- |
+| RabbitMQ and queue alerts | `composer require php-amqplib/php-amqplib:^3.8` |
+| Holiday queries | `composer require azuyalabs/yasumi:^2.9` |
+| MongoDB client helpers | `composer require mongodb/mongodb` |
+
+The MongoDB library requires the matching PHP extension. The default Flat
+MongoDB connection, CRUD methods and stored `MongoId` values also need the
+legacy adapter. Before upgrading those applications, enable ext-mongodb
+^1.21.15 and run the following command.
+
+```bash
+composer require alcaeus/mongo-php-adapter:^1.2.5 mongodb/mongodb:^1.21.6
+```
+
+The adapter requires the 1.x library and extension. For the direct client
+helpers alone, see the [integration notes](docs/modernization/php-8.1/notes/OPTIONAL-INTEGRATIONS.md).
+
 ## Architecture
 The components of *flat* architecture facilitate a *client-server* process flow...
 

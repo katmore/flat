@@ -12,7 +12,7 @@
  *
  * 1. flat's Mongo driver, src/flat/db/driver/mongo.php, is written against the legacy ext-mongo API
  *    (\MongoClient, \MongoCollection). PHP removed that extension in 7.0.
- * 2. So flat requires alcaeus/mongo-php-adapter, which re-creates those classes on top of ext-mongodb.
+ * 2. The optional legacy driver uses alcaeus/mongo-php-adapter, which re-creates those classes on top of ext-mongodb.
  * 3. The adapter's database, collection and GridFS classes all use its trait
  *    Alcaeus\MongoDbAdapter\Helper\ReadPreference, so it loads in any real use of the driver.
  * 4. That trait calls what ext-mongodb 1.20 deprecates: the integer `ReadPreference::RP_*` constants, an
@@ -33,10 +33,9 @@
  *
  * HOW IT TAKES EFFECT, and why that matters
  *
- * Through "autoload": {"psr-4": {"Alcaeus\\MongoDbAdapter\\Helper\\": "shim/alcaeus/mongo-php-adapter/Helper"}}
- * in the repository's composer.json, which maps the adapter's own namespace to this folder. That entry is
- * consulted ahead of the installed adapter's own mapping, so the adapter's copy of this trait is never
- * loaded; this one is. The folder mirrors upstream's layout so the mapping resolves to this file.
+ * Composer loads this file at bootstrap alongside the MongoId patch. Only the
+ * legacy adapter needs this trait. A second PSR-4 mapping for the same trait
+ * makes optimized Composer builds report two competing definitions.
  * tests/Unit/Db/Mongo/ReadPreferenceTest.php asserts the loaded file is this one. If it ever is not, the
  * deprecations return in plain sight, which is the intended failure mode. Nothing here suppresses them.
  *
@@ -49,7 +48,7 @@
  * WHEN THIS FILE GOES AWAY
  *
  * It goes when alcaeus/mongo-php-adapter is retired, dropped or fixed upstream. The real exit is porting
- * src/flat/db/driver/mongo.php off the legacy API onto mongodb/mongodb, which flat already requires: that
+ * src/flat/db/driver/mongo.php off the legacy API onto mongodb/mongodb, which flat supports: that
  * removes the adapter, this shim and shim/MongoId.php together. Delete this file, its license and the
  * composer.json mapping at the same time.
  */
@@ -68,6 +67,9 @@
  */
 
 namespace Alcaeus\MongoDbAdapter\Helper;
+
+// Guard the declaration itself. PHP can bind an unconditional trait before an early return.
+if (!trait_exists(ReadPreference::class, false) && interface_exists(\Alcaeus\MongoDbAdapter\TypeInterface::class)):
 
 /**
  * alcaeus/mongo-php-adapter 1.2.5, `lib/Alcaeus/MongoDbAdapter/Helper/ReadPreference.php`, with flat's change (Q53).
@@ -228,3 +230,5 @@ trait ReadPreference
         return $result;
     }
 }
+
+endif;

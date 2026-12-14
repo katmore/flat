@@ -5,8 +5,7 @@
     "authorizenet/authorizenet": "2.0.4",
     "php-amqplib/php-amqplib": "^3.7.5",
     "aws/aws-sdk-php": "^3.401.5",
-    "azuyalabs/yasumi": "^2.9",
-    "doctrine/annotations": "^2.0"
+    "azuyalabs/yasumi": "^2.9"
   },
   "config": {
     "platform": {
@@ -17,11 +16,9 @@
   },
   "autoload": {
     "files": [
-      "/app/shim/MongoId.php"
-    ],
-    "psr-4": {
-      "Alcaeus\\MongoDbAdapter\\Helper\\": "/app/shim/alcaeus/mongo-php-adapter/Helper/"
-    }
+      "/app/shim/MongoId.php",
+      "/app/shim/alcaeus/mongo-php-adapter/Helper/ReadPreference.php"
+    ]
   },
   "conflict": {
     "symfony/yaml": "<5.4.57 || >=6.0 <6.4.50 || >=7.0 <7.4.23 || >=8.0 <8.1.11"

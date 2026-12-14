@@ -2,7 +2,7 @@
 
 What is left to do about `src/flat/vendor` and the packaging defects the audit
 turned up. The evidence is in [VENDOR-AUDIT.md](../notes/VENDOR-AUDIT.md); this
-file is only the plan. The open questions are Q74 to Q78 in
+file is only the plan. The open questions are Q74 and Q76 to Q78 in
 [KNOWN-DEFECTS.md](KNOWN-DEFECTS.md).
 
 ## Done
@@ -22,23 +22,10 @@ a class file and really do declare a second name for one class, and JShrink
 declares `Minifier` in `minifier.php`. The exemption can only be narrowed after
 those files are gone, so it is the last step, not the first.
 
-## Packaging defects, fixable without retiring a name
+## Optional dependencies
 
-These are additive for consumers: nothing is renamed or removed.
-
-- `php-amqplib/php-amqplib` is used by `src/flat/db/driver/rabbitmq.php` and
-  `src/flat/event/alert.php`, and is absent from flat's `require`. A consumer
-  who installs flat and uses the RabbitMQ driver gets a fatal error. It is
-  present only in `tests/docker/runtime/composer.json`, which is why the suite
-  never caught it.
-- `azuyalabs/yasumi` is used by `src/flat/vendor/azuyalabs/yasumi/dateQuery.php`
-  and is absent from flat's `require`, with the same consequence and the same
-  reason.
-- `doctrine/annotations` is in flat's `require` and is referenced by nothing in
-  `src` or `tests`.
-
-Q75 settles whether each goes in `require` or `suggest`, and whether the
-annotations requirement is dead.
+Q75 is resolved. See [Optional integrations](../notes/OPTIONAL-INTEGRATIONS.md).
+The public names below remain open decisions.
 
 ## The libraries, one at a time
 
@@ -95,13 +82,12 @@ recommendation; the class that used it, `flat\deploy\minify`, is gone.
 This is not a vendored library at all. It is flat's own class, filed under a
 third party's folder, named in camel case against flat's own rule, and
 depending on a package flat does not require. Q78 settles its new name and home
-under `src/flat/core`; the dependency question is Q75.
+under `src/flat/core`; Yasumi is now an optional install.
 
 ## Order
 
-1. Q75's packaging fixes, which are safe and additive.
-2. erusev, neitanod, JShrink, `dateQuery` — one at a time, in that order.
-3. Narrow `tests/Unit/CodingRulesTest.php`'s vendor exemption, once
+1. erusev, neitanod, JShrink, `dateQuery` — one at a time, in that order.
+2. Narrow `tests/Unit/CodingRulesTest.php`'s vendor exemption, once
    `src/flat/vendor` holds nothing that breaks the rules, or holds nothing at
    all.
 

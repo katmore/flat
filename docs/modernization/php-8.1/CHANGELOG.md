@@ -1141,3 +1141,20 @@ lock. No other dependency changed. All 1,816 tests and 10,260 assertions
 passed. Fresh dependency resolution found no possible updates in the
 tools lock. CodeCoverage 10 requires theseer/tokenizer ^1.2.3, which
 excludes the newer 2.x line.
+
+## MOD-418 — Make MongoDB, RabbitMQ and Yasumi opt-in (2026-12-14)
+
+The maintainer chose Composer suggestions and a core install without MongoDB.
+See [installation and checks](notes/OPTIONAL-INTEGRATIONS.md) and the
+[consumer changes](active/CONSUMER-IMPACT.md). The two existing MongoDB
+patches now conditionally declare their types with Composer files autoloading.
+This avoids the optimized loader's duplicate ReadPreference mapping.
+Removed the abandoned annotations dependency after testing SDK 2.0.4.
+
+All 1,817 tests and 10,297 assertions passed. Coverage measured 9,099/9,112
+lines. Both locked and both fresh audits passed. The resolution check now
+models a consumer without MongoDB or sockets. No public class was renamed.
+
+Correction to MOD-408. The first Composer file dates to 2016 (d04cb42)
+and the SDK constraint to 2017 (2927e9f). The 2026 modernization retained it.
+The handoff also records the Q79 offline routing probe and custom CA caveat.

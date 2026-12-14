@@ -156,7 +156,7 @@ class rabbitmq extends \flat\db implements
     * @see \flat\core\publisher part of the publisher interface
     */
    public function publish($param=NULL,$msg_body=NULL) {
-      //var_dump($param);die( "flat/db/driver");
+      self::_require_amqp();
       if (isset($param['AMPQMessage'])) {
          $msg = $param['AMPQMessage'];
       } else {
@@ -321,6 +321,7 @@ class rabbitmq extends \flat\db implements
        * enforce 'host' parameter exists
        */
       if (empty($conn['host'])) throw new rabbitmq\exception\missing_connection_params('host');
+      self::_require_amqp();
       
       /**
        * return already established connection
@@ -352,6 +353,12 @@ class rabbitmq extends \flat\db implements
          $conn['heartbeat']
       );
       return $connection;
+   }
+
+   private static function _require_amqp() {
+      if (!class_exists(AMQPMessage::class)) {
+         throw new \LogicException('RabbitMQ requires php-amqplib. Run composer require php-amqplib/php-amqplib:^3.8');
+      }
    }
    /**
     * @see \flat\db\driver\rabbitmq::_load_conn

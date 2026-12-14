@@ -39,8 +39,8 @@ are: do not "fix", copy or extend them.
 - `shim/alcaeus/mongo-php-adapter/Helper/ReadPreference.php`: declares the trait
   `Alcaeus\MongoDbAdapter\Helper\ReadPreference`, in the adapter's own namespace, a copy of one trait of
   `alcaeus/mongo-php-adapter` 1.2.5 that passes string modes instead of the integer constants and
-  `getMode()` that ext-mongodb 1.20 deprecates (flat's change, Q53). Composer `psr-4` maps that namespace
-  to this folder, so the copy overrides the installed package's trait; nothing is hidden (approved
+  `getMode()` that ext-mongodb 1.20 deprecates (flat's change, Q53). Composer `files` loads both
+  patches conditionally when the optional adapter is installed (MOD-418). Nothing is hidden (approved
   2026-12-13, pending the maintainer's confirmation; MOD-403). No other file may copy the pattern. It goes
   when `alcaeus/mongo-php-adapter` is retired, dropped or fixed upstream.
 

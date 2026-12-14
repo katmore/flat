@@ -6,7 +6,7 @@ Regenerate with `bin/test inventory [KNOWN-DEFECTS.md] > TEST-INVENTORY.md` (or
 PHPUnit's `--list-tests-xml` and converts it with
 `tests/tools/inventory.php`.
 
-- 976 test methods in 112 files, running 1816 test cases.
+- 977 test methods in 113 files, running 1817 test cases.
 - 154 methods use a data provider (one case per data set).
 - 0 methods still assert defective behavior (`@group known-defect`); KD IDs are from `docs/modernization/php-8.1/active/KNOWN-DEFECTS.md`.
 - Each entry is a test method with its line in the file; the method name is the test's claim.
@@ -1217,6 +1217,10 @@ PHPUnit's `--list-tests-xml` and converts it with
 - `testPresentClassDependenciesPass` (line 37)
 - `testMissingClassDependenciesRetainTheNormalizedClassSet` (line 43): 2 data-provider cases
 - `testBadParameterMetadata` (line 54)
+
+### `tests/Unit/OptionalIntegrationTest.php` (1)
+
+- `testMissingIntegrationsExplainHowToInstallThem` (line 10)
 
 ### `tests/Unit/Orm/LegacyFieldErrorTest.php` (1)
 

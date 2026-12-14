@@ -1,3 +1,5 @@
+> Historical audit. [Optional integrations](OPTIONAL-INTEGRATIONS.md) records the Q75 changes.
+
 # What is in src/flat/vendor
 
 Audit of 2026-12-13, prompted by moving the MongoId patch to `shim/` (MOD-401).

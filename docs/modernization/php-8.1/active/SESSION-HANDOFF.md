@@ -2,7 +2,7 @@
 
 Work on `php-8.1` only, and push every change there. `master` is the
 maintainer's alone (AGENTS.md prime directive 1) and is at `d6172fe`.
-Next change: MOD-415; next defect/question: KD-148/Q82.
+Next change: MOD-419; next defect/question: KD-148/Q82.
 
 PHP 8.1 implementation is verified for the v2.81.0 target. The
 [phase overview](../README.md), [consumer ledger](CONSUMER-IMPACT.md),
@@ -10,21 +10,16 @@ PHP 8.1 implementation is verified for the v2.81.0 target. The
 [coverage comparison](../notes/TEST-COVERAGE.md) describe the result.
 PHPUnit 10.5.67 and the current service, base and native pins are validated.
 
-Last measured on 2026-12-14, after the payment SDK port: OK (1816 tests, 10293
-assertions); classes 329/335, methods 1,152/1,161, lines 9,087/9,100; the API
-snapshot holds 601 entries. Both generated records — the API snapshot and the
-test inventory — were regenerated against that tree. Regenerate the inventory
-through Docker whenever tests change, and the API snapshot whenever a public
-declaration changes; both are generated and are never edited by hand.
+MOD-418 passed 1,817 tests with 10,297 assertions. Coverage measured
+329/335 classes, 1,153/1,162 methods and 9,099/9,112 lines. The inventory
+was regenerated. The public API snapshot still has 601 entries.
 
-The phase is no longer only a PHP version step. Three other threads are open
-and each has its own file:
-
-| Thread | Status | File |
-| --- | --- | --- |
-| Payment SDK port | landed, one release blocker | [AUTHORIZE-SDK.md](../notes/AUTHORIZE-SDK.md) |
-| Vendor folder and shims | part done, four decisions | [VENDOR-WORK.md](VENDOR-WORK.md) |
-| Dependency currency | swept, three items | [DEPENDENCY-WORK.md](DEPENDENCY-WORK.md) |
+- [Payment SDK](../notes/AUTHORIZE-SDK.md) ported, routing decision open.
+- [Optional integrations](../notes/OPTIONAL-INTEGRATIONS.md) implemented.
+  MongoDB, RabbitMQ and Yasumi are opt-in. Both locked audits and both fresh
+  resolutions pass without security advisories or abandoned packages.
+- [Vendor work](VENDOR-WORK.md) still requires decisions on the public names.
+- [Dependency review](DEPENDENCY-WORK.md) records the legacy adapter constraint.
 
 ## The payment SDK port
 
@@ -34,11 +29,18 @@ the other 35 keep their names and behaviour. SDK 2.0.0 also changed the wire
 format from XML to JSON, so the local mock's 50 stubs were converted from
 `matchesXPath` to `matchesJsonPath`.
 
-**Release blocker, real money: Q79.** The legacy subscription client ignored
-`_get_end_point()` and went to sandbox unless a consumer hook or
-`AUTHORIZENET_SANDBOX` said otherwise; the new client uses `_get_end_point()`
-alone. A live integration configured the old way would post to sandbox. This
-must be settled before release.
+**Release blocker Q79.** Both subscription and profile requests now use
+the application's _get_end_point(). With conflicting legacy settings, an
+offline PHP 8.1 probe confirmed both directions, including a production
+destination when AUTHORIZENET_SANDBOX was true. No traffic was sent.
+The legacy setSandbox() method no longer exists. A subscription hook that
+calls it fails, while the former profile hook is no longer invoked.
+Decide how to reject contradictory configuration before sending a request.
+
+The custom CA transport in tests/Sandbox/SandboxSupport.php still labels
+JSON as XML. Align it with SDK 2.0.4 before the next real sandbox check.
+The gateway schema makes transactionResponse and directResponse optional,
+so verify the actual approval payload before relying on the mock.
 
 Q80 (the phantom `customer` parameter of `create()`) and Q81
 (`failure::$response_subcode` now always null) came out of the same port.
@@ -52,7 +54,7 @@ command with privately supplied credentials.
 
 Shims live in `shim/` at the repository root, not in `src/` — the rule and the
 reasoning are in AGENTS.md. The part of the vendor cleanup that retires no
-class name is done (MOD-403, MOD-404). The rest waits on Q74 to Q78, each with
+class name is done (MOD-403, MOD-404). The rest waits on Q74 and Q76 to Q78, each with
 a recommendation in [the work list](KNOWN-DEFECTS.md); the plan and the order
 of work are in [VENDOR-WORK.md](VENDOR-WORK.md).
 

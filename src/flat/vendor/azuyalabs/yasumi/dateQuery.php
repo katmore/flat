@@ -110,6 +110,9 @@ class dateQuery {
     * @param string Optional $locale locale name (default 'en_US') 
     */
    public function __construct($date=null,$provider=self::DEFAULT_PROVIDER, $year = null, $locale = null) {
+      if (!class_exists(Yasumi::class)) {
+         throw new \LogicException('Holiday queries require Yasumi. Run composer require azuyalabs/yasumi:^2.9');
+      }
       // A Unix timestamp (owner answer, known-defects Q7). strtotime() returns
       // 0 for the epoch, so only false means the date could not be parsed.
       $timestamp = is_string($date) ? strtotime($date) : false;

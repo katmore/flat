@@ -14,7 +14,14 @@
 namespace flat\db\driver;
 
 /**
- * operations for mongo client
+ * The default connection and CRUD methods use the optional legacy adapter.
+ * Its BSON converter constructs MongoId, including when reading existing data.
+ * Composer loads the conditional patches in shim/ before the adapter can
+ * autoload its originals, even if a session restores an ID before we connect.
+ *
+ * getMongoDBClient() and getMongoDBCollection() use mongodb/mongodb directly.
+ * A driver using only these helpers must override connect() because the base
+ * database constructor invokes it and the default connection uses MongoClient.
  * 
  * @package    flat\db\mongo
  * @author     D. Bird <retran@gmail.com>
@@ -312,6 +319,10 @@ abstract class mongo extends \flat\db implements \flat\db\driver {
     * @final
     */
    final public static function load_client($server,array $options=NULL) {
+      if (!class_exists(\MongoClient::class)) {
+         throw new \LogicException('Legacy MongoDB requires ext-mongodb ^1.21.15. '.
+            'Run composer require alcaeus/mongo-php-adapter:^1.2.5 mongodb/mongodb:^1.21.6');
+      }
 
       $param = array(
          'ping_offset'=>0,
@@ -729,6 +740,9 @@ abstract class mongo extends \flat\db implements \flat\db\driver {
     * @link https://docs.mongodb.com/php-library/v1.2/reference/method/MongoDBClient__construct/
     */
    public function getMongoDBClient(array $options=null) : \MongoDB\Client {
+      if (!class_exists(\MongoDB\Client::class)) {
+         throw new \LogicException('MongoDB requires ext-mongodb. Run composer require mongodb/mongodb');
+      }
       if ($options===null) $options = [];
       
       if (isset($options['uri'])) {

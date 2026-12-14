@@ -259,3 +259,15 @@ no longer exist. flat's own methods, parameters and return values are unchanged,
 
 Prior consumer migrations remain in the
 [PHP 8.0 ledger](../../php-8.0/history/CONSUMER-IMPACT.md).
+
+## MOD-418 — Optional integration packages
+
+Applications that relied on Flat installing MongoDB must now require their
+own packages. Search for MongoClient, MongoId, getMongoDBClient, get_collection,
+the MongoDB CRUD driver and stored IDs. Install the relevant packages before
+reading existing sessions. See [Optional integrations](../notes/OPTIONAL-INTEGRATIONS.md).
+
+RabbitMQ and Yasumi remain opt-in. Search for rabbitmq, queue listeners and
+dateQuery. Missing libraries now raise LogicException with an install command
+instead of a missing-class error. Consumers using Doctrine annotations directly
+should require it themselves. Authorize.Net 2.0.4 no longer needs it.

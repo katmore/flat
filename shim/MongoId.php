@@ -11,7 +11,7 @@
  *
  * 1. flat's Mongo driver, src/flat/db/driver/mongo.php, is written against the legacy ext-mongo API
  *    (\MongoClient, \MongoCollection). PHP removed that extension in 7.0.
- * 2. So flat requires alcaeus/mongo-php-adapter, which re-creates those classes on top of ext-mongodb.
+ * 2. The optional legacy driver uses alcaeus/mongo-php-adapter, which re-creates those classes on top of ext-mongodb.
  * 3. The adapter's own MongoCollection and MongoGridFS construct MongoId objects, so the class loads in
  *    any real use of the driver. flat's own code never names MongoId; it arrives through the adapter.
  * 4. The adapter's MongoId implements Serializable without __serialize()/__unserialize(). PHP 8.1 emits
@@ -29,12 +29,9 @@
  *
  * HOW IT LOADS, and why that matters
  *
- * Through "autoload": {"files": [...]} in the repository's composer.json, so it is loaded eagerly at
- * bootstrap in every application that installs flat, whether or not that application uses Mongo. That
- * is deliberate: it puts this class in place ahead of the adapter's lazily autoloaded original, so this
- * patched version is the one that gets used. The class_exists() guard below stands this file down if
- * the adapter's class somehow loaded first; the PHP 8.1 deprecation then reappears in plain sight,
- * which is the intended failure mode. Nothing here suppresses it.
+ * Composer loads this file before the adapter can autoload its original MongoId.
+ * Only declare the replacement when the optional adapter is installed. Applications
+ * using just the modern MongoDB library have no need for a global MongoId.
  *
  * DO NOT COPY THIS PATTERN
  *
@@ -51,7 +48,7 @@
  *
  * It goes when alcaeus/mongo-php-adapter is retired or the issue is fixed upstream. The real exit is
  * porting src/flat/db/driver/mongo.php off the legacy API onto mongodb/mongodb, which flat already
- * requires: that removes the adapter, the vendored Alcaeus helper and this shim together.
+ * supports. That removes the adapter, the vendored Alcaeus helper and this shim together.
  */
 /*
  * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
@@ -67,12 +64,11 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-if (class_exists('MongoId', false)) {
-    return;
-}
-
 use Alcaeus\MongoDbAdapter\TypeInterface;
 use MongoDB\BSON\ObjectID;
+
+// Autoloading MongoId here would select the adapter's original before this patch.
+if (!class_exists('MongoId', false) && interface_exists(TypeInterface::class)):
 
 class MongoId implements Serializable, TypeInterface, JsonSerializable
 {
@@ -296,3 +292,5 @@ class MongoId implements Serializable, TypeInterface, JsonSerializable
         }
     }
 }
+
+endif;

@@ -27,14 +27,7 @@ and it has to be settled before release.
 The question had been whether Authorize.Net retirement belonged in v2.81.0 or a
 later major.
 
-Asked on 2026-12-14: is 1.9.9 still supported on live servers? The gateway side
-is not the risk. The legacy ARB and CIM classes post to the same production
-endpoint as the modern API, and Authorize.Net's upgrade guide announces no
-retirement for either API; the one dated cutoff is for hosted CIM forms, which
-flat does not use. The risk is the SDK: 1.9.9 is eight years without a release,
-and 2.0.0 deleted the classes all 45 legacy files extend, so bringing the SDK
-current and retiring those files is one change, not two. Evidence, with the
-endpoints and the file-list comparison, is in
+The SDK history and the ten direct integration points are documented in
 [AUTHORIZE-SDK.md](../notes/AUTHORIZE-SDK.md).
 
 ## Vendored MongoId fidelity — Q73
@@ -78,27 +71,13 @@ The rest retires public class names (`flat\vendor\erusev\*`,
 owner's decision and a major version. The phase already targets v2.81.0, so
 that window is open now. The plan, the order of work and the names each step
 retires are in [VENDOR-WORK.md](VENDOR-WORK.md); the decisions it waits on are
-Q75 to Q78 below.
+Q76 to Q78 below.
 
-## Undeclared dependencies — Q75
+## Optional integrations — Q75, answered
 
-flat's `composer.json` does not require two packages its own source uses:
-
-- `php-amqplib/php-amqplib`, used by `src/flat/db/driver/rabbitmq.php` and
-  `src/flat/event/alert.php`.
-- `azuyalabs/yasumi`, used by `src/flat/vendor/azuyalabs/yasumi/dateQuery.php`.
-
-A consumer who installs flat and reaches either gets a fatal error. Both are
-present in `tests/docker/runtime/composer.json`, which is why the suite never
-caught it. In the other direction, `doctrine/annotations` is required and is
-referenced by nothing in `src` or `tests`.
-
-Question: does each of the two go in `require` or in `suggest`, and is the
-annotations requirement dead? Recommendation: `require` for both, since the
-driver and the alert path are flat's own code and fail without them, and drop
-`doctrine/annotations` unless the maintainer knows a consumer that relies on
-flat pulling it in. Adding a requirement is additive for consumers, so this can
-land before the renames.
+RabbitMQ, Yasumi and MongoDB are optional through Composer suggestions.
+The [integration checks](../notes/OPTIONAL-INTEGRATIONS.md) cover a clean
+consumer, both MongoDB paths and removal of the unused annotations package.
 
 ## Markdown parser — Q76
 
@@ -132,22 +111,20 @@ against flat's own rule.
 
 Question: what is its new name and home under `src/flat/core`? Recommendation:
 `flat\core\date\holiday_query`, which says what it does and follows flat's
-lowercase-and-underscores rule. Its dependency is Q75.
+lowercase-and-underscores rule. Yasumi is optional under Q75.
 
-## Which endpoint a subscription goes to — Q79
+## Payment endpoint selection — Q79
 
-The legacy ARB client was in Authorize.Net's sandbox unless the application's
+The legacy ARB and CIM clients were in Authorize.Net's sandbox unless the application's
 `_prepare_AuthorizeNetRequest()` hook called `setSandbox(false)` or the constant
-`AUTHORIZENET_SANDBOX` was defined false; it never read `_get_end_point()`, which
+`AUTHORIZENET_SANDBOX` was defined false; neither read `_get_end_point()`, which
 the wrapper has to implement for the modern API. The ported client takes its
 endpoint from `_get_end_point()` and has no `setSandbox()`.
 
-Question: is that the intended single source? A wrapper whose `_get_end_point()`
-says sandbox but which went live through the hook or the constant would now go to
-the sandbox without an error. Recommendation: yes, keep one source, and say so in
-the release notes; flat cannot detect the old constant without reading a global
-the new SDK ignores. If the maintainer prefers, flat can instead throw when
-`AUTHORIZENET_SANDBOX` is defined and disagrees with `_get_end_point()`.
+An offline probe confirmed that both paths can select production even
+when the old constant says sandbox. The inverse is possible too.
+Recommendation: use one endpoint source and reject contradictory legacy
+configuration before making a request. Check old hooks during migration.
 
 ## The customer field of subscription create() — Q80
 

@@ -14,7 +14,8 @@ $consumer = [
     'version'=>'1.0.0',
     'repositories'=>[['type'=>'path', 'url'=>$root, 'options'=>['versions'=>['katmore/flat'=>'dev-php-8.1']]]],
     'require'=>['katmore/flat'=>'dev-php-8.1'],
-    'config'=>['platform'=>$runtime['config']['platform']],
+    // A default install must work without the optional database and queue extensions.
+    'config'=>['platform'=>['php'=>$runtime['config']['platform']['php'], 'ext-mongodb'=>false, 'ext-sockets'=>false]],
 ];
 // Autoload paths do not affect resolution; avoid the build-stage /app layout.
 unset($runtime['autoload'], $tools['autoload']);
@@ -55,10 +56,18 @@ try {
     foreach (['fresh consumer'=>$consumer, 'fresh runtime'=>$runtime] as $label=>$manifest) {
         if (is_file($work.'/composer.lock')) unlink($work.'/composer.lock');
         file_put_contents($work.'/composer.json', json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
-        // Composer's archive-fetch image lacks sockets; the PHP runtime verifies it.
-        [$status, $output, $error] = run_composer(['update', '--no-install', '--no-interaction', '--no-progress', '--no-plugins', '--no-scripts', '--ignore-platform-req=ext-sockets'], $work);
+        $args = ['update', '--no-install', '--no-interaction', '--no-progress', '--no-plugins', '--no-scripts'];
+        // Only the full test runtime needs sockets. The PHP image verifies it.
+        if ($label === 'fresh runtime') $args[] = '--ignore-platform-req=ext-sockets';
+        [$status, $output, $error] = run_composer($args, $work);
         if ($status !== 0 || !is_file($work.'/composer.lock')) {
             throw new RuntimeException($label.' failed to resolve from scratch ('.$status."):\n".$output.$error);
+        }
+        if ($label === 'fresh consumer') {
+            $lock = json_decode(file_get_contents($work.'/composer.lock'), true, 512, JSON_THROW_ON_ERROR);
+            $optional = ['php-amqplib/php-amqplib', 'azuyalabs/yasumi', 'mongodb/mongodb', 'alcaeus/mongo-php-adapter'];
+            $unexpected = array_intersect($optional, array_column($lock['packages'], 'name'));
+            if ($unexpected) throw new RuntimeException('Default install pulled in '.implode(', ', $unexpected));
         }
         audit_graph($label, $work);
     }

@@ -5,18 +5,11 @@ still supported on Authorize.Net's live servers. Two different things were being
 asked about, and they have different answers: the gateway API flat talks to, and
 the SDK classes flat talks to it with.
 
-## flat's surface
+## Current status
 
-flat has two Authorize.Net paths:
-
-- The modern one, `src/flat/cloud/authorize.php`, on `net\authorize\api`.
-- The legacy one, 45 files under `src/flat/cloud/authorize/`, every one of them
-  built on the SDK's deprecated `AuthorizeNet*` classes through
-  `src/flat/cloud/authorize/AuthorizeNetARB.php` and
-  src/flat/cloud/authorize/AuthorizeNetCIM.php (deleted by MOD-410).
-
-The legacy path covers ARB (subscriptions) and CIM (customer profiles) only.
-flat uses no AIM, SIM, DPM, SOAP or hosted form.
+The legacy integration has been ported to SDK 2.0.4. Of 45 files in the
+old directory, ten directly used the old SDK. See the breakdown below.
+The [handoff](../active/SESSION-HANDOFF.md) covers routing and sandbox checks.
 
 ## The API: nothing is being switched off under flat
 
@@ -53,22 +46,10 @@ lists of tags 1.9.9 and 2.0.4: 1.9.9 ships `lib/deprecated/` with twelve
 `AuthorizeNet*` classes, and 2.0.4 ships none. Its `lib/` holds `net` and `ssl`
 where 1.9.9 held `deprecated`, `net` and `ssl`.
 
-## What that means for Q72
+## What that meant for Q72
 
-- The gateway is not the risk. No announced retirement touches the two APIs
-  flat uses, and the legacy classes reach the current endpoint.
-- The risk is the SDK. 1.9.9 has had no release in eight years, so no fix for a
-  future PHP version will come from it.
-- `composer.json`'s `"authorizenet/authorizenet": "^1.9"` is load-bearing, not
-  caution. Moving to 2.0.4 deletes the classes all 45 legacy files extend, so
-  the SDK upgrade and the retirement of those files are one change, in one
-  release, not two steps.
-
-This narrows Q72 rather than answering it: the maintainer still decides whether
-the legacy path is retired, but it cannot be kept *and* the SDK brought current.
-
-`docs/modernization/DEFERRED-V2.md` says the wrappers are 48 files, a count from
-v1.73.1. There are 45 today, plus the modern `src/flat/cloud/authorize.php`.
+Updating the package alone would have broken the adapters. The port
+replaced the ten integration points while preserving the other 35 files.
 
 ## Where the deprecation notices are handled
 
@@ -114,11 +95,9 @@ modern `src/flat/cloud/authorize.php` does not replace them: it is 160 lines on
 
 ## How the 1.9.9 requirement arose
 
-flat had no `composer.json` at all until 2026-11-15, in the php-7.2 phase. The
-manifest was written then from what the existing code already loaded, and the
-wrappers date from 2012 to 2017, so `"authorizenet/authorizenet": "^1.9"` was a
-transcription of the status quo rather than a choice of 1.x over 2.x. It has
-never been changed.
+Correction to MOD-408. Git records composer.json in d04cb42 on 2016-07-15.
+Commit 2927e9f added the ^1.9 requirement on 2017-03-08, before the 2018
+deprecations. The modernization retained that constraint until the port.
 
 The php-7.3 dependency sweep caught the conflict (MOD-252): everything was
 brought to the newest release that phase allowed except this package, because
@@ -132,10 +111,10 @@ when written; five files have gone and two arrived since, leaving 45.
 So the hold was recorded and decided, not overlooked. What was never measured is
 the premise under it, that the folder is wrapper code throughout.
 
-The same late manifest explains the gap in Q75: it was written from what the
-code loaded in the test environment, and `php-amqplib/php-amqplib` and
-`azuyalabs/yasumi` never entered it, though `src` has used them since 2019 or
-earlier.
+The RabbitMQ code dates to 2015 and dateQuery to 2016. Neither package
+was declared by the public manifest. The PHP 7.2 test setup supplied both,
+so a passing suite did not establish that a consumer could use them.
+See [Optional integrations](OPTIONAL-INTEGRATIONS.md).
 
 ## Why a mock exists for code that was declared dead
 
