@@ -826,3 +826,32 @@ since 2019 or earlier.
 Consumer impact: none; no behavior changed.
 
 Undo: revert this commit.
+
+## MOD-411 — Correct DEFERRED-V2 item 2 and record the maintainer's decision (2026-12-14)
+
+Kind: documentation. No code, test or configuration changed.
+
+`docs/modernization/DEFERRED-V2.md` item 2 said flat's Authorize.Net wrappers
+"(48 files) are built on the Authorize.Net SDK's legacy classes". MOD-407
+measured ten. The item also named `AuthorizeNetAIM` first, which flat uses only
+in one `instanceof` check in
+`src/flat/cloud/authorize/customer/transaction/response.php` while making no AIM
+transaction, and read as though the gateway no longer supports what flat calls,
+where in fact the ARB and CIM APIs are on no deprecation list and the legacy
+classes reach the same production endpoint as the modern API.
+
+The item now opens with that correction, states what is true today, keeps the
+2026-11-23 decision as superseded with the reason it rested on, and records the
+maintainer's decision of 2026-12-14: port the ten coupled files onto
+`net\authorize\api`, keep the other 35, and move to SDK 2.0.4 in the same
+change. The earlier text is corrected rather than removed, and the paragraph
+links the measurement in
+[notes/AUTHORIZE-SDK.md](notes/AUTHORIZE-SDK.md).
+
+Recorded with it: dropping the `@deprecated since v1.73.1` docblocks, the test
+that enforces them, and the two approved exceptions for a notice that stops
+existing once the legacy classes are gone. Those land with the port, not here.
+
+Consumer impact: none; no behavior changed.
+
+Undo: revert this commit.

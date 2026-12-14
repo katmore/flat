@@ -41,16 +41,31 @@ out and then set aside:
 
 ## 2. Remove the Authorize.Net wrappers
 
-**Today (v1.73.1).** flat's `flat\cloud\authorize` wrappers (48 files) are built on the Authorize.Net SDK's
-legacy classes (`AuthorizeNetAIM`, `AuthorizeNetCIM`, `AuthorizeNetARB`, ...). Authorize.Net deprecated those
-in 2018 and no longer supports them; SDK 2.x removed them. Every wrapper class is marked `@deprecated` (no
-runtime notice from flat); the SDK itself raises an `E_USER_DEPRECATED` notice when its legacy classes load, so
-applications using the wrappers see that. One test helper discards it, as an approved exception (`AGENTS.md`).
+**Correction (2026-12-14).** The paragraph below said that all 48 files were built on the SDK's legacy
+classes. That was measured and is wrong: ten of them are, and the rest are flat's own value objects and
+exceptions with no SDK coupling. It also named `AuthorizeNetAIM` first, which flat uses only in one
+`instanceof` check while making no AIM transaction, and it read as though Authorize.Net no longer supports
+what flat calls. The gateway deprecates the SDK's *classes*; the ARB and CIM *APIs* flat uses are on no
+deprecation list, and the legacy classes reach the same production endpoint as the modern API. The
+measurement and the sources are in
+[php-8.1/notes/AUTHORIZE-SDK.md](php-8.1/notes/AUTHORIZE-SDK.md).
 
-**Decision (owner, 2026-11-23).** Not ported. Deprecated in v1.73.1, removed in v2.X.
+**Today (2026-12-14).** `src/flat/cloud/authorize/` is 45 files and 3,581 lines. Ten are coupled to the SDK's
+legacy classes: seven thin adapters and three that build requests inline. The other 35 carry only the
+blanket `@deprecated since v1.73.1` docblock stamped on the whole folder, and depend on nothing of the SDK.
+The SDK itself raises an `E_USER_DEPRECATED` notice when its legacy classes load, so applications using the
+wrappers see that today. Two approved exceptions discard exactly that notice (`AGENTS.md`).
 
-**Plan for v2.X.** Remove the wrappers, their tests, the test helper and the approved exception, and stop
-requiring the SDK in the test environment. (Q41 and Q48, php-7.3.)
+**Superseded decision (owner, 2026-11-23).** Not ported; deprecated in v1.73.1, removed in v2.X. It rested on
+the count corrected above.
+
+**Decision (owner, 2026-12-14).** Ported, not removed. Reimplement the ten coupled files on
+`net\authorize\api`, keep the other 35, and move to SDK 2.0.4 in the same change, since 2.x removes the
+classes those ten extend.
+
+**Plan.** The port is MOD-409 (ARB) and MOD-410 (CIM). With it: drop the `@deprecated since v1.73.1`
+docblocks and the test that enforces them, and remove the two approved exceptions, whose notice no longer
+exists once the legacy classes are gone. flat keeps requiring the SDK. (Q41 and Q48, php-7.3; Q72, php-8.1.)
 
 ## 3. What the checksum of an XML-encoded resource covers
 
