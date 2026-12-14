@@ -106,6 +106,31 @@ profile management from flat, and take 35 uncoupled classes with them. The
 modern `src/flat/cloud/authorize.php` does not replace them: it is 160 lines on
 `net\authorize\api` and lists customer profile IDs.
 
+## How the 1.9.9 requirement arose
+
+flat had no `composer.json` at all until 2026-11-15, in the php-7.2 phase. The
+manifest was written then from what the existing code already loaded, and the
+wrappers date from 2012 to 2017, so `"authorizenet/authorizenet": "^1.9"` was a
+transcription of the status quo rather than a choice of 1.x over 2.x. It has
+never been changed.
+
+The php-7.3 dependency sweep caught the conflict (MOD-252): everything was
+brought to the newest release that phase allowed except this package, because
+2.0.4 removes the classes flat's public API exposes, and the phase's
+`ENVIRONMENT.md` records it as held, with that reason. The maintainer answered
+on 2026-11-23 (MOD-253): not ported, deprecated now, removed in v2.X, and all
+48 class declarations of the time took `@deprecated since v1.73.1`, with
+`AuthorizeDeprecationTest` to fail if one loses its tag. That count was right
+when written; five files have gone and two arrived since, leaving 45.
+
+So the hold was recorded and decided, not overlooked. What was never measured is
+the premise under it, that the folder is wrapper code throughout.
+
+The same late manifest explains the gap in Q75: it was written from what the
+code loaded in the test environment, and `php-amqplib/php-amqplib` and
+`azuyalabs/yasumi` never entered it, though `src` has used them since 2019 or
+earlier.
+
 ## Three options for Q72
 
 - Delete, as recorded on 2026-11-23. flat stops offering subscriptions and

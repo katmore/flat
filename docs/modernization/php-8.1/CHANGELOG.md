@@ -801,3 +801,28 @@ decides.
 Consumer impact: none; no behavior changed.
 
 Undo: revert this commit.
+
+## MOD-408 — Record how the Authorize.Net SDK hold arose (2026-12-14)
+
+Kind: documentation. No code, test or configuration changed.
+
+The maintainer asked how four phases passed with an SDK unsupported since 2018.
+[notes/AUTHORIZE-SDK.md](notes/AUTHORIZE-SDK.md) gains the history, from the
+repository's own record: flat had no `composer.json` until 2026-11-15, so the
+`^1.9` requirement was a transcription of what the 2012 to 2017 wrapper code
+already loaded, not a choice of 1.x over 2.x; the php-7.3 sweep (MOD-252) caught
+the conflict with 2.0.4 and recorded the package as held, with its reason, in
+that phase's `ENVIRONMENT.md`; and the maintainer answered it on 2026-11-23
+(MOD-253). The hold was recorded and decided rather than overlooked; what went
+unmeasured was its premise, which MOD-407 corrects.
+
+The note also records that the count of 48 files was right when written: five
+files have gone and two arrived since v1.73.1, leaving 45.
+
+The same late manifest explains Q75: `php-amqplib/php-amqplib` and
+`azuyalabs/yasumi` never entered flat's own manifest, though `src` has used them
+since 2019 or earlier.
+
+Consumer impact: none; no behavior changed.
+
+Undo: revert this commit.
