@@ -45,7 +45,7 @@ abstract class subscription extends \flat\cloud\authorize
  {
     
     /**
-     * loads an AuthorizeNet Subscription object with payment properties.
+     * loads an ARB subscription request object with payment properties.
      *
      * @param array $params assoc array of parameters:
      *    array | \flat\cloud\authorize\subscription\payment $params['payment'] assoc array of updated payment fields,
@@ -128,7 +128,7 @@ abstract class subscription extends \flat\cloud\authorize
      *
      * @return void
      *
-     * @see \AuthorizeNetARB::updateSubscription()
+     * @see \flat\cloud\authorize\AuthorizeNetARB::updateSubscription()
      *
      * @throws \flat\cloud\authorize\response_error
      * @throws \flat\cloud\authorize\missing_required_param
@@ -139,10 +139,7 @@ abstract class subscription extends \flat\cloud\authorize
        $arb = $this->_get_ARB();
        if (!isset($params['amount'])) throw new authorize\missing_required_param('amount');
        if (!is_int($params['amount'])) throw new authorize\bad_param('amount', 'must be int');
-       $response = $arb->updateSubscription($params['subscriptionId'], new authorize\subscription\amount_Subscription($params['amount']) );
-       if ($response->isError()) {
-          throw new authorize\response_error($response->getMessageCode(), $response->getMessageText());
-       }
+       $arb->updateSubscription($params['subscriptionId'], new authorize\subscription\amount_Subscription($params['amount']) );
     }
     
     /**
@@ -180,7 +177,7 @@ abstract class subscription extends \flat\cloud\authorize
      *
      * @see \flat\cloud\authorize\subscription\payment\bankAccount
      * @see \flat\cloud\authorize\subscription\payment\creditCard
-     * @see \AuthorizeNetARB::createSubscription()
+     * @see \flat\cloud\authorize\AuthorizeNetARB::createSubscription()
      */
     public function create(array $params) {
        $arb = $this->_get_ARB();
@@ -228,28 +225,10 @@ abstract class subscription extends \flat\cloud\authorize
        }
     
        /*
-        * prepare to map schedule and interval properties
+        * map the schedule and interval onto the subscription
         */
-       $interval = \flat\core\util\deepcopy::data( $schedule->interval );
-       $schedule_map = \flat\core\util\deepcopy::data($schedule);
-       unset($schedule_map->interval);
-    
-       /*
-        * map the schedule object's properites to the Subscription object
-       */
-       foreach($schedule_map as $k=>$v) {
-          $prop = $k;
-          if (property_exists($subscription,$prop)) $subscription->$prop = $v;
-       }
-    
-       /*
-        * map the schedule object's properites to the Subscription object
-        */
-       foreach($interval as $k=>$v) {
-          $prop = "interval".ucfirst($k); //camelCase the property name
-          if (property_exists($subscription,$prop)) $subscription->$prop = $v;
-       }
-    
+       $subscription->setPaymentSchedule(self::_build_PaymentSchedule($schedule));
+
        /*
         * map some authorize\subscription\ objects to $subscription
         */
@@ -269,39 +248,29 @@ abstract class subscription extends \flat\cloud\authorize
                       "if specified, must be assoc array or '$class_name' object"
                 );
              }
-             foreach($object as $k=>$v) {
-                $prop = $shortname.ucfirst($k); //camelCase the property name
-                if (property_exists($subscription,$prop)) $subscription->$prop = $v;
-             }
+             self::_map_Object($subscription, $shortname, $object);
           }
        }
-       
+
        /*
         * map inconsitently named params to Subscription object
         */
        if (isset($params['order'])) {
           if (is_array($params['order']) && isset($params['order']['name'])) {
-             $subscription->name = $params['order']['name'];
+             $subscription->setName($params['order']['name']);
           } else
           if (is_object($params['order']) && ($params['order'] instanceof subscription\order)) {
-             $subscription->name = $params['order']->name;
+             if ($params['order']->name !== null) $subscription->setName($params['order']->name);
           }
        }
-       
+
        /*
         * map some more inconsistently parameters to Subscription object
         */
-       foreach(['name','amount'] as $prop) {
-          if (isset($params[$prop])) {
-             $v = $params[$prop];
-             $subscription->$prop = $v;
-          }
-       }
-    
+       if (isset($params['name'])) $subscription->setName($params['name']);
+       if (isset($params['amount'])) $subscription->setAmount($params['amount']);
+
        $response = $arb->createSubscription($subscription);
-       if ($response->isError()) {
-          throw new authorize\response_error($response->getMessageCode(), $response->getMessageText());
-       }
        return $response->getSubscriptionId();
     }
    const arb_search_max_tics = 100000;
@@ -334,11 +303,6 @@ abstract class subscription extends \flat\cloud\authorize
        
       //       }
       
-      $list = new \AuthorizeNetGetSubscriptionList();
-      $list->paging = new \AuthorizeNetSubscriptionListPaging();
-      $list->paging->limit = 1000;
-      $list->paging->offset = 1;
-      
       /*
       * first get the status
       *    to know if need to look at
@@ -346,50 +310,44 @@ abstract class subscription extends \flat\cloud\authorize
       *    search types.
       */
       if ($this->get_status($params)=='active') {
-       $list->searchType = 'subscriptionActive';
-       } else {
-       $list->searchType = 'subscriptionInactive';
-       }
-      
-       /*
-       * paginate through SubscriptionList 1000 at a time
-       *    until we find it :|
-       */
-          $subscriptionData = null;
-         $i=0;
-         $s=0;
-          for(;;) {
-             $response = $this->_get_ARB()->getSubscriptionList($list);
-             if ($response->isError()) {
-              throw new authorize\response_error($response->getMessageCode(), $response->getMessageText());
-      }
-      if (($totals = $response->xpath('/ARBGetSubscriptionListResponse/totalNumInResultSet')) && isset($totals[0])) {
-      $total = (int)(string)$totals[0];
-      
+         $searchType = authorize\AuthorizeNetARB::search_active;
       } else {
-      throw new authorize\unexpected_response("'totalNumInResultSet' field not found");
+         $searchType = authorize\AuthorizeNetARB::search_inactive;
       }
-      $subscriptionDetail = $response->xpath(
-      '/ARBGetSubscriptionListResponse'.
-                     '/subscriptionDetails'.
-                        '/subscriptionDetail'
-      );
+
+      /*
+      * paginate through SubscriptionList 1000 at a time
+      *    until we find it :|
+      */
+      $limit = 1000;
+      $offset = 1; // the paging offset is a 1-based page number
+      $subscriptionData = null;
+      $i=0;
+      $s=0;
+      for(;;) {
+         $response = $this->_get_ARB()->getSubscriptionList($searchType, $limit, $offset);
+         $total = $response->getTotalNumInResultSet();
+         if ($total === null) {
+            throw new authorize\unexpected_response("'totalNumInResultSet' field not found");
+         }
+         $total = (int) $total;
+         $subscriptionDetail = (array) $response->getSubscriptionDetails();
          foreach ($subscriptionDetail as $detail) {
-         if ($id = $detail->id) {
-                  if ($id == $subscriptionId) {
-         $subscriptionData = json_decode(json_encode($detail));
-         break 2;
-                  }
-      }
-               $s++;
-      }
-      if (count($subscriptionDetail)<1000) {
+            if ($id = $detail->getId()) {
+               if ($id == $subscriptionId) {
+                  $subscriptionData = json_decode(json_encode($detail));
+                  break 2;
+               }
+            }
+            $s++;
+         }
+         if (count($subscriptionDetail)<$limit) {
             break 1;
-      }
-            // Request the next page (paging offset is a 1-based page number).
-            $list->paging->offset++;
-            if ($s>$total) break 1;
-            if ($i>static::arb_search_max_tics) break 1;
+         }
+         // Request the next page.
+         $offset++;
+         if ($s>$total) break 1;
+         if ($i>static::arb_search_max_tics) break 1;
          $i++;
       }
       if ($subscriptionData) return $subscriptionData;
@@ -411,7 +369,7 @@ abstract class subscription extends \flat\cloud\authorize
             *       array | \flat\cloud\authorize\subscription\payment\creditCard $params['payment']['creditCard'] (optional)
             *          specifies that data contained within element are 'bankAccount' payment type field specifications.
             *
-            * @see \AuthorizeNetARB::updateSubscription()
+            * @see \flat\cloud\authorize\AuthorizeNetARB::updateSubscription()
             *
             * @see \flat\cloud\authorize\subscription\payment\bankAccount
             * @see \flat\cloud\authorize\subscription\payment\creditCard
@@ -423,10 +381,7 @@ abstract class subscription extends \flat\cloud\authorize
             public function update_paymethod(array $params) {
             self::_enforce_arb_params($params);
             $arb = $this->_get_ARB();
-            $response = $arb->updateSubscription($params['subscriptionId'],  self::_load_Subscription_with_Payment($params));
-            if ($response->isError()) {
-            throw new authorize\response_error($response->getMessageCode(), $response->getMessageText());
-            }
+            $arb->updateSubscription($params['subscriptionId'],  self::_load_Subscription_with_Payment($params));
             }
              
             /**
@@ -437,7 +392,7 @@ abstract class subscription extends \flat\cloud\authorize
             *
             * @return void
             *
-            * @see \AuthorizeNetARB::cancelSubscription()
+            * @see \flat\cloud\authorize\AuthorizeNetARB::cancelSubscription()
             *
             * @throws \flat\cloud\authorize\response_error
             * @throws \flat\cloud\authorize\missing_required_param
@@ -445,10 +400,7 @@ abstract class subscription extends \flat\cloud\authorize
             public function cancel(array $params) {
             self::_enforce_arb_params($params);
             $arb = $this->_get_ARB();
-            $response = $arb->cancelSubscription($params['subscriptionId']);
-            if ($response->isError()) {
-            throw new authorize\response_error($response->getMessageCode(), $response->getMessageText());
-      }
+            $arb->cancelSubscription($params['subscriptionId']);
    }
     
    /**
@@ -457,7 +409,7 @@ abstract class subscription extends \flat\cloud\authorize
    *
    * @return string
    *
-   * @see \AuthorizeNetARB::getSubscriptionStatus()
+   * @see \flat\cloud\authorize\AuthorizeNetARB::getSubscriptionStatus()
    *
    * @throws \flat\cloud\authorize\response_error
    * @throws \flat\cloud\authorize\missing_required_param
@@ -466,10 +418,7 @@ abstract class subscription extends \flat\cloud\authorize
    self::_enforce_arb_params($params);
    $arb = $this->_get_ARB();
    $response = $arb->getSubscriptionStatus($params['subscriptionId']);
-   if ($response->isError()) {
-   throw new authorize\response_error($response->getMessageCode(), $response->getMessageText());
-   }
-   return strtolower($response->getSubscriptionStatus());
+   return strtolower($response->getStatus());
    }
     
    /**
@@ -480,7 +429,7 @@ abstract class subscription extends \flat\cloud\authorize
    * @throws \flat\cloud\authorize\response_error
    * @throws \flat\cloud\authorize\missing_required_param
    *
-   * @see \AuthorizeNetARB::getSubscriptionStatus()
+   * @see \flat\cloud\authorize\AuthorizeNetARB::getSubscriptionStatus()
    */
    public function is_updatable(array $params) {
       $status = $this->get_status($params);
@@ -490,6 +439,61 @@ abstract class subscription extends \flat\cloud\authorize
       return false;
    }
    
+   /**
+    * builds the SDK's payment schedule from flat's schedule object (and its interval).
+    *
+    * @param \flat\cloud\authorize\subscription\schedule $schedule
+    * @return \net\authorize\api\contract\v1\PaymentScheduleType
+    */
+   private static function _build_PaymentSchedule(subscription\schedule $schedule) {
+      $paymentSchedule = new \net\authorize\api\contract\v1\PaymentScheduleType();
+      $interval = $schedule->interval;
+      if (is_array($interval)) $interval = new subscription\interval($interval);
+      if ($interval !== null) {
+         $sdkInterval = new \net\authorize\api\contract\v1\PaymentScheduleType\IntervalAType();
+         if ($interval->length !== null) $sdkInterval->setLength($interval->length);
+         if ($interval->unit !== null) $sdkInterval->setUnit($interval->unit);
+         $paymentSchedule->setInterval($sdkInterval);
+      }
+      if (!empty($schedule->startDate)) {
+         try {
+            $paymentSchedule->setStartDate(new \DateTime($schedule->startDate));
+         } catch (\Exception) {
+            throw new bad_param("payment['schedule']['startDate']", "must be a date");
+         }
+      }
+      if ($schedule->totalOccurrences !== null) $paymentSchedule->setTotalOccurrences($schedule->totalOccurrences);
+      return $paymentSchedule;
+   }
+
+   /**
+    * copies the properties of one of flat's value objects (order, billTo, shipTo) onto the SDK subscription.
+    *
+    * @param \net\authorize\api\contract\v1\ARBSubscriptionType $subscription
+    * @param string $shortname 'customer', 'order', 'billTo' or 'shipTo'
+    * @param object $object
+    */
+   private static function _map_Object(\net\authorize\api\contract\v1\ARBSubscriptionType $subscription, $shortname, $object) {
+      $sdk = null;
+      switch ($shortname) {
+         case 'customer':
+            $sdk = new \net\authorize\api\contract\v1\CustomerType();
+            $props = ['id','email','phoneNumber','faxNumber'];
+            break;
+         case 'order':
+            $sdk = new \net\authorize\api\contract\v1\OrderType();
+            $props = ['invoiceNumber','description'];
+            break;
+         default:
+            $sdk = new \net\authorize\api\contract\v1\NameAndAddressType();
+            $props = ['firstName','lastName','company','address','city','state','zip','country'];
+      }
+      foreach ($object as $k=>$v) {
+         if ($v !== null && in_array($k, $props, true)) $sdk->{'set'.ucfirst($k)}($v);
+      }
+      $subscription->{'set'.ucfirst($shortname)}($sdk);
+   }
+
    private static function _enforce_arb_params(array $params) {
       if (!isset($params['subscriptionId'])) {
          throw new missing_required_param('subscriptionId');
@@ -501,13 +505,14 @@ abstract class subscription extends \flat\cloud\authorize
    /**
     * provides an AuthorizeNetARB object corresponding to the
     *    \flat\cloud\authorize child object configuration.
-    * @return \AuthorizeNetARB
+    * @return \flat\cloud\authorize\AuthorizeNetARB
     */
    protected function _get_ARB() {
       if (!$this->_ARB) {
          $arb = new AuthorizeNetARB(
                $this->_get_login_id(),
-               $this->_get_transaction_key()
+               $this->_get_transaction_key(),
+               $this->_get_end_point()
          );
          $this->_ARB = $this->_prepare_AuthorizeNetRequest($arb);
       }

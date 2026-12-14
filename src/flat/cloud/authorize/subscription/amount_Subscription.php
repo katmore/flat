@@ -36,8 +36,8 @@ namespace flat\cloud\authorize\subscription;
  *    (AuthorizeNetAIM, AuthorizeNetARB, AuthorizeNetCIM). It will be removed in v2.X; see
  *    docs/modernization/DEFERRED-V2.md, item 2.
  */
-class amount_Subscription extends \AuthorizeNet_Subscription {
+class amount_Subscription extends \net\authorize\api\contract\v1\ARBSubscriptionType {
    public function __construct($new_amount) {
-      $this->amount = $new_amount;
+      $this->setAmount($new_amount);
    }
 }

@@ -142,11 +142,9 @@ class SandboxSubscription extends \flat\cloud\authorize\subscription
     protected function _get_ARB()
     {
         if (!$this->arb) {
-            $ca = getenv('FLAT_TEST_CA_BUNDLE');
-            $ca = ($ca !== false && $ca !== '') ? $ca : null;
-            $mock = getenv('FLAT_TEST_ANET_URL');
-            if ($ca || ($mock !== false && $mock !== '')) require_once __DIR__.'/SandboxArb.php';
-            $arb = ($ca || ($mock !== false && $mock !== '')) ? new SandboxArb($this->login, $this->key, $ca) : new \flat\cloud\authorize\AuthorizeNetARB($this->login, $this->key);
+            $arb = new \flat\cloud\authorize\AuthorizeNetARB($this->login, $this->key, $this->_get_end_point());
+            // The SDK's own client is used untouched, unless a proxy CA needs naming.
+            if (($ca = getenv('FLAT_TEST_CA_BUNDLE')) !== false && $ca !== '') $arb->setHttpClient(new SandboxHttpClient($ca));
             $this->arb = $this->_prepare_AuthorizeNetRequest($arb);
         }
         return $this->arb;

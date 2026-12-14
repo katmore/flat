@@ -36,11 +36,12 @@ namespace flat\cloud\authorize\subscription\payment;
  *    (AuthorizeNetAIM, AuthorizeNetARB, AuthorizeNetCIM). It will be removed in v2.X; see
  *    docs/modernization/DEFERRED-V2.md, item 2.
  */
-class creditCard_Subscription extends \AuthorizeNet_Subscription {
+class creditCard_Subscription extends \net\authorize\api\contract\v1\ARBSubscriptionType {
    public function __construct(creditCard $creditCard) {
-      foreach ($creditCard as $prop=>$val) {
-         $sub_prop = 'creditCard'.ucfirst($prop);
-         $this->$sub_prop = $val;
-      }
+      $sdkCard = new \net\authorize\api\contract\v1\CreditCardType();
+      if ($creditCard->cardNumber !== null) $sdkCard->setCardNumber($creditCard->cardNumber);
+      if ($creditCard->expirationDate !== null) $sdkCard->setExpirationDate($creditCard->expirationDate);
+      if ($creditCard->cardCode !== null) $sdkCard->setCardCode($creditCard->cardCode);
+      $this->setPayment((new \net\authorize\api\contract\v1\PaymentType())->setCreditCard($sdkCard));
    }
 }

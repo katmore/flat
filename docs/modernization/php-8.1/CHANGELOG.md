@@ -853,5 +853,48 @@ that enforces them, and the two approved exceptions for a notice that stops
 existing once the legacy classes are gone. Those land with the port, not here.
 
 Consumer impact: none; no behavior changed.
+## MOD-409 — Port the subscription (ARB) API to the current Authorize.Net SDK (2026-12-14)
+
+Kind: behavior-preserving port, with the SDK change it forces. This is the ARB half
+of the maintainer's 2026-12-14 decision on Q72 (option 2 of
+[notes/AUTHORIZE-SDK.md](notes/AUTHORIZE-SDK.md)): reimplement the files coupled
+to the SDK's legacy `AuthorizeNet*` classes on `net\authorize\api` and keep flat's
+own value objects. The CIM half is a separate change.
+
+- `authorizenet/authorizenet` goes from `^1.9` / `1.9.9` to `^2.0` / `2.0.4`
+  in `composer.json` and `tests/docker/runtime/composer.json`; the runtime lock
+  is regenerated. 2.0.4 needs only `ext-curl` and `ext-json`, so the lock loses
+  `jms/serializer`, `jms/metadata`, `doctrine/instantiator`,
+  `goetas-webservices/xsd2php-runtime`, `phpstan/phpdoc-parser` and
+  `symfony/yaml`, which only 1.9.9 required.
+- `flat\cloud\authorize\AuthorizeNetARB` is flat's own client, extending
+  `flat\cloud\authorize` and reusing its `_load_MerchantAuthentication()` and
+  `_executeWithApiResponse()`. Each call builds a new request object.
+- `flat\cloud\authorize\subscription` builds `ARB*Request` objects through that
+  client instead of `\AuthorizeNetGetSubscriptionList`, `\AuthorizeNetSubscriptionListPaging`
+  and the legacy client. `amount_Subscription`, `creditCard_Subscription` and
+  `bankAccount_Subscription` now extend the SDK's `ARBSubscriptionType`.
+- Two guarantees are kept with a different mechanism. The refId reset existed
+  because the legacy client appended each call's data to one payload that nothing
+  cleared, so a second call resent the first call's data; the new client has no
+  shared payload, and `AuthorizeSubscriptionSdkTest::testEachCallSendsOnlyItsOwnData`
+  proves it on the real request bodies. `no_response::checked()` existed
+  because the legacy client's empty response looked like a success; the new
+  client raises `no_response` when the SDK gets no reply or one it cannot read
+  (see [CONSUMER-IMPACT.md](active/CONSUMER-IMPACT.md)), and the test covers
+  eleven kinds of unusable reply on three operations.
+- The SDK 2.x speaks JSON, not XML, on the same endpoint. The mock's ARB stubs
+  (`tests/docker/anet-mock/mappings/23` to `35`) therefore match JSON paths and
+  answer JSON, with the byte-order mark real replies carry. They match the same
+  facts as before (message name, login, key, subscription id) and nothing looser.
+  The other stubs are still XML and belong to the CIM half and to the
+  `authenticateTest` stubs 01 and 02.
+- `tests/Sandbox/SandboxArb.php` goes: a proxy CA is now given to the client with
+  `setHttpClient()`. Its tests and `AuthorizeSubscriptionTest`, `AuthorizeDataTest`
+  and `AuthorizeSubscriptionSdkTest` are rewritten against the new classes, with
+  no assertion weakened.
+
+Open questions: Q79 (how the endpoint is chosen) and Q80 (the `customer` field
+of `create()`).
 
 Undo: revert this commit.

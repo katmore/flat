@@ -6,24 +6,33 @@
     "url": "/xml/v1/request.api",
     "bodyPatterns": [
       {
-        "matchesXPath": "/*[local-name()='ARBGetSubscriptionStatusRequest']"
+        "matchesJsonPath": "$.ARBGetSubscriptionStatusRequest"
       },
       {
-        "matchesXPath": "//*[local-name()='merchantAuthentication']/*[local-name()='name' and text()='flatmock-login']"
+        "matchesJsonPath": {
+          "expression": "$.ARBGetSubscriptionStatusRequest.merchantAuthentication.name",
+          "equalTo": "flatmock-login"
+        }
       },
       {
-        "matchesXPath": "//*[local-name()='merchantAuthentication']/*[local-name()='transactionKey' and text()='flatmock-key-0001']"
+        "matchesJsonPath": {
+          "expression": "$.ARBGetSubscriptionStatusRequest.merchantAuthentication.transactionKey",
+          "equalTo": "flatmock-key-0001"
+        }
       },
       {
-        "matchesXPath": "//*[local-name()='subscriptionId' and text()='1']"
+        "matchesJsonPath": {
+          "expression": "$.ARBGetSubscriptionStatusRequest.subscriptionId",
+          "equalTo": "1"
+        }
       }
     ]
   },
   "response": {
     "status": 200,
     "headers": {
-      "Content-Type": "text/xml; charset=utf-8"
+      "Content-Type": "application/json; charset=utf-8"
     },
-    "body": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<ARBGetSubscriptionStatusResponse xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns=\"AnetApi/xml/v1/schema/AnetApiSchema.xsd\"><messages><resultCode>Error</resultCode><message><code>E00035</code><text>The subscription cannot be found.</text></message></messages></ARBGetSubscriptionStatusResponse>"
+    "body": "\ufeff{\"messages\":{\"resultCode\":\"Error\",\"message\":[{\"code\":\"E00035\",\"text\":\"The subscription cannot be found.\"}]}}"
   }
 }

@@ -36,11 +36,15 @@ namespace flat\cloud\authorize\subscription\payment;
  *    (AuthorizeNetAIM, AuthorizeNetARB, AuthorizeNetCIM). It will be removed in v2.X; see
  *    docs/modernization/DEFERRED-V2.md, item 2.
  */
-class bankAccount_Subscription extends \AuthorizeNet_Subscription {
+class bankAccount_Subscription extends \net\authorize\api\contract\v1\ARBSubscriptionType {
    public function __construct(bankAccount $bankAccount) {
-      foreach ($bankAccount as $prop=>$val) {
-         $sub_prop = 'bankAccount'.ucfirst($prop);
-         $this->$sub_prop = $val;
-      }
+      $sdkAccount = new \net\authorize\api\contract\v1\BankAccountType();
+      if ($bankAccount->accountType !== null) $sdkAccount->setAccountType($bankAccount->accountType);
+      if ($bankAccount->routingNumber !== null) $sdkAccount->setRoutingNumber($bankAccount->routingNumber);
+      if ($bankAccount->accountNumber !== null) $sdkAccount->setAccountNumber($bankAccount->accountNumber);
+      if ($bankAccount->nameOnAccount !== null) $sdkAccount->setNameOnAccount($bankAccount->nameOnAccount);
+      if ($bankAccount->echeckType !== null) $sdkAccount->setEcheckType($bankAccount->echeckType);
+      if ($bankAccount->bankName !== null) $sdkAccount->setBankName($bankAccount->bankName);
+      $this->setPayment((new \net\authorize\api\contract\v1\PaymentType())->setBankAccount($sdkAccount));
    }
 }

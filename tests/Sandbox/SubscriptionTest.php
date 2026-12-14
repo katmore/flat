@@ -15,17 +15,12 @@ use flat\cloud\authorize\response_error;
 class SubscriptionTest extends TestCase
 {
     use SandboxSupport;
-    use \flat\test\Support\LegacyAuthorizeSdk;
 
     private $active = [];
     private $service;
 
     protected function setUp(): void
     {
-        foreach ([\flat\cloud\authorize\AuthorizeNetARB::class, \AuthorizeNetARB_Response::class,
-                  \AuthorizeNetGetSubscriptionList::class, \AuthorizeNetSubscriptionListPaging::class] as $class) {
-            $this->loadLegacyAuthorizeClass($class);
-        }
         $this->service = new SandboxSubscription($this->sandboxLoginId(), $this->sandboxTransactionKey());
     }
 
@@ -62,18 +57,13 @@ class SubscriptionTest extends TestCase
             catch (\flat\cloud\authorize\subscription\not_found $notListed) { sleep(1); }
         }
         $diagnosis = [];
-        foreach (['subscriptionActive', 'subscriptionInactive'] as $searchType) {
-            $list = new \AuthorizeNetGetSubscriptionList();
-            $list->paging = new \AuthorizeNetSubscriptionListPaging();
-            $list->paging->limit = 1000;
-            $list->paging->offset = 1;
-            $list->searchType = $searchType;
-            $response = $this->service->client()->getSubscriptionList($list);
-            $total = $response->xpath('/ARBGetSubscriptionListResponse/totalNumInResultSet');
+        foreach ([\flat\cloud\authorize\AuthorizeNetARB::search_active, \flat\cloud\authorize\AuthorizeNetARB::search_inactive] as $searchType) {
+            $response = $this->service->client()->getSubscriptionList($searchType, 1000, 1);
             $ids = [];
-            foreach ((array) $response->xpath('/ARBGetSubscriptionListResponse/subscriptionDetails/subscriptionDetail/id') as $found) { $ids[] = (string) $found; }
+            foreach ((array) $response->getSubscriptionDetails() as $found) { $ids[] = (string) $found->getId(); }
+            $total = $response->getTotalNumInResultSet();
             $diagnosis[] = sprintf('%s: result %s, total %s, %d on the page, first %s, last %s',
-                $searchType, $response->getResultCode(), $total ? (string) $total[0] : 'none', count($ids), $ids ? $ids[0] : '-', $ids ? end($ids) : '-');
+                $searchType, $response->getMessages()->getResultCode(), $total === null ? 'none' : $total, count($ids), $ids ? $ids[0] : '-', $ids ? end($ids) : '-');
         }
         $this->fail("subscription $id was not in the service's list after 10 tries. " . implode('; ', $diagnosis));
     }

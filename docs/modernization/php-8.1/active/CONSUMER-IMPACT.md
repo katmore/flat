@@ -154,5 +154,64 @@ consumer resolution and both committed lock audits are advisory-free.
 - Search subclasses redeclaring a name that a flat parent holds as private, and
   constructed with positional arguments.
 
+## MOD-409 — Subscription (ARB) API on the current Authorize.Net SDK
+
+flat's method names, parameters and return values for subscriptions are
+unchanged: `subscription::create/update_amount/update_paymethod/cancel/get_status/is_updatable/get_info`,
+the value objects (`interval`, `schedule`, `order`, `billTo`, `shipTo`, `payment\*`,
+`cache`) and the exceptions. What changed is what flat inherited from the SDK.
+
+- `flat\cloud\authorize\AuthorizeNetARB` no longer extends `\AuthorizeNetARB`.
+  Before, a subclass or `_prepare_AuthorizeNetRequest($client)` hook could use
+  the SDK's `setSandbox()`, `setLogFile()`, `setRefId()`, `getPostString()`,
+  `$VERIFY_PEER`, `LIVE_URL`/`SANDBOX_URL` and the `_sendRequest()`,
+  `_handleResponse()`, `_getPostUrl()` and `_setPostString()` internals. None
+  exists now; calling one is an Error, never silent. Use the constructor's
+  third argument for the endpoint and `setHttpClient()` for transport settings
+  such as a CA file.
+- The client's own methods keep their names. `createSubscription($subscription)`,
+  `updateSubscription($id, $subscription)`, `cancelSubscription($id)` and
+  `getSubscriptionStatus($id)` now take and return the SDK's `net\authorize\api`
+  objects, not `\AuthorizeNet_Subscription` and `\AuthorizeNetARB_Response`;
+  `getSubscriptionList($searchType, $limit = 1000, $offset = 1)` replaces
+  `getSubscriptionList(\AuthorizeNetGetSubscriptionList)`. An error answer is
+  thrown as `response_error` by the client, so `isError()` no longer exists to
+  call. A response object offers `getSubscriptionId()`, `getStatus()` (was
+  `getSubscriptionStatus()`), `getTotalNumInResultSet()`, `getSubscriptionDetails()`
+  and `getMessages()` in place of `getResultCode()`, `getMessageCode()`,
+  `getMessageText()`, `xpath()` and the `$xml` property.
+- `amount_Subscription`, `creditCard_Subscription` and `bankAccount_Subscription`
+  keep their constructors but extend `ARBSubscriptionType`. The legacy public
+  properties (`amount`, `name`, `creditCardCardNumber`, `creditCardExpirationDate`,
+  `creditCardCardCode`, the `bankAccount*`, `interval*`, `order*`, `customer*`,
+  `billTo*` and `shipTo*` properties, `startDate`, `totalOccurrences`,
+  `trialOccurrences`, `trialAmount`, and `getXml()`) are gone; read
+  `getAmount()`, `getPayment()->getCreditCard()->getCardNumber()` and the other
+  SDK getters.
+- The endpoint now follows the wrapper's `_get_end_point()`. Before, the
+  subscription client ignored it and was in the sandbox unless the hook called
+  `setSandbox(false)` or the constant `AUTHORIZENET_SANDBOX` was defined false.
+  A wrapper whose `_get_end_point()` returns the sandbox for its own other uses
+  but which went live through those two now goes to the sandbox. See Q79.
+- `get_info()` still returns a `\stdClass` with the same field names, but its
+  values are the SDK's typed values: `id`, `totalOccurrences`, `pastOccurrences`,
+  `customerProfileId` and `customerPaymentProfileId` are integers and `amount` a
+  float, where the XML gave strings (`"5.00"` is now `5.0`). Compare loosely or
+  cast.
+- `response_error::get_response()` now returns the response object for an error
+  from a subscription call; it returned null before.
+- With no usable reply (no answer, timeout, untrusted certificate, HTML or JSON
+  that is not an Authorize.Net response) a subscription call still raises
+  `no_response`, with the same message. It is raised by the client itself;
+  `no_response::checked()` takes a legacy response object and the subscription
+  path no longer calls it.
+- The `composer.json` requirement is `authorizenet/authorizenet ^2.0`. A consumer
+  that also requires `^1.9` can no longer resolve; the SDK's `\AuthorizeNet*`
+  classes no longer exist.
+- Search for: `AuthorizeNetARB`, `_get_ARB`, `_prepare_AuthorizeNetRequest`,
+  `setSandbox`, `AUTHORIZENET_SANDBOX`, `AuthorizeNet_Subscription`,
+  `AuthorizeNetARB_Response`, `AuthorizeNetGetSubscriptionList`, `isError()`,
+  `getSubscriptionStatus()`, `->creditCardCardNumber`, `->intervalUnit`.
+
 Prior consumer migrations remain in the
 [PHP 8.0 ledger](../../php-8.0/history/CONSUMER-IMPACT.md).

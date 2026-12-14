@@ -127,6 +127,35 @@ Question: what is its new name and home under `src/flat/core`? Recommendation:
 `flat\core\date\holiday_query`, which says what it does and follows flat's
 lowercase-and-underscores rule. Its dependency is Q75.
 
+## Which endpoint a subscription goes to — Q79
+
+The legacy ARB client was in Authorize.Net's sandbox unless the application's
+`_prepare_AuthorizeNetRequest()` hook called `setSandbox(false)` or the constant
+`AUTHORIZENET_SANDBOX` was defined false; it never read `_get_end_point()`, which
+the wrapper has to implement for the modern API. The ported client takes its
+endpoint from `_get_end_point()` and has no `setSandbox()`.
+
+Question: is that the intended single source? A wrapper whose `_get_end_point()`
+says sandbox but which went live through the hook or the constant would now go to
+the sandbox without an error. Recommendation: yes, keep one source, and say so in
+the release notes; flat cannot detect the old constant without reading a global
+the new SDK ignores. If the maintainer prefers, flat can instead throw when
+`AUTHORIZENET_SANDBOX` is defined and disagrees with `_get_end_point()`.
+
+## The customer field of subscription create() — Q80
+
+`subscription::create()` accepts `customer` in the list of value objects it maps
+(`customer`, `order`, `billTo`, `shipTo`), but no class
+`flat\cloud\authorize\subscription\customer` exists. A `customer` array has
+always raised "Class not found", and a `customer` object has always raised
+`bad_param`, so the field has never worked. The port keeps that behavior and maps
+to the SDK's `CustomerType` only in code that cannot yet be reached.
+
+Question: is `customer` meant to exist? Recommendation: remove it from the list
+(it then fails as an unknown param, or is ignored as other unknown keys are), or
+add `subscription\customer` with `id`, `email`, `phoneNumber` and `faxNumber`
+if a consumer needs it. Not decided here.
+
 ## Release and consumer verification
 
 The [handoff](SESSION-HANDOFF.md) retains application/private-consumer
@@ -137,4 +166,4 @@ CodeCoverage 10 now counts five empty legacy methods omitted by the old
 analyser. Their [measurement](../notes/TEST-COVERAGE.md) is recorded; all
 previously measured methods retain hits.
 
-Next identifiers: KD-148 and Q79.
+Next identifiers: KD-148 and Q81.

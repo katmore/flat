@@ -67,18 +67,28 @@ class AuthorizeDataTest extends TestCase
         $this->assertSame('sub-2',$missing->get_subscriptionId());
         $this->assertSame('subscription not found using id: sub-2',$missing->getMessage());
     }
-    public function testSubscriptionPaymentAdaptersCopyFieldsIntoRealSdkDtos()
+    public function testSubscriptionPaymentAdaptersCopyFieldsIntoSdkRequestObjects()
     {
         $card = new authorize\subscription\payment\creditCard(['cardNumber'=>'test-card','expirationDate'=>'2030-01','cardCode'=>'test-code']);
         $this->assertSame('creditCard',$card::get_data_type());
         $dto = new authorize\subscription\payment\creditCard_Subscription($card);
-        $this->assertInstanceOf(\AuthorizeNet_Subscription::class,$dto);
-        $this->assertSame('test-card',$dto->creditCardCardNumber);
+        $this->assertInstanceOf(\net\authorize\api\contract\v1\ARBSubscriptionType::class,$dto);
+        $sdkCard = $dto->getPayment()->getCreditCard();
+        $this->assertSame('test-card',$sdkCard->getCardNumber());
+        $this->assertSame('2030-01',$sdkCard->getExpirationDate());
+        $this->assertSame('test-code',$sdkCard->getCardCode());
+        $this->assertNull($dto->getPayment()->getBankAccount());
         $bank = new authorize\subscription\payment\bankAccount(['accountNumber'=>'test-account','routingNumber'=>'test-route']);
         $this->assertSame('bankAccount',$bank::get_data_type());
         $dto = new authorize\subscription\payment\bankAccount_Subscription($bank);
-        $this->assertSame('test-account',$dto->bankAccountAccountNumber);
-        $this->assertSame('12.34',(new authorize\subscription\amount_Subscription('12.34'))->amount);
+        $sdkAccount = $dto->getPayment()->getBankAccount();
+        $this->assertSame('test-account',$sdkAccount->getAccountNumber());
+        $this->assertSame('test-route',$sdkAccount->getRoutingNumber());
+        $this->assertNull($sdkAccount->getBankName(),'a field flat did not set is not sent');
+        $this->assertNull($dto->getPayment()->getCreditCard());
+        $amount = new authorize\subscription\amount_Subscription('12.34');
+        $this->assertSame('12.34',$amount->getAmount());
+        $this->assertNull($amount->getPayment());
     }
     private function sdkResponse()
     {
