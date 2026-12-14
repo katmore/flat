@@ -2,7 +2,7 @@
 
 Work on `php-8.1` only, and push every change there. `master` is the
 maintainer's alone (AGENTS.md prime directive 1) and is at `d6172fe`.
-Next change: MOD-420; next defect/question: KD-148/Q83.
+Next change: MOD-421; next defect/question: KD-148/Q83.
 
 PHP 8.1 implementation is verified for the v2.81.0 target. The
 [phase overview](../README.md), [consumer ledger](CONSUMER-IMPACT.md),
@@ -18,7 +18,8 @@ was regenerated. The public API snapshot still has 601 entries.
 - [Optional integrations](../notes/OPTIONAL-INTEGRATIONS.md) implemented.
   MongoDB, RabbitMQ and Yasumi are opt-in. Both locked audits and both fresh
   resolutions pass without security advisories or abandoned packages.
-- [Vendor work](VENDOR-WORK.md) still requires decisions on the public names.
+- [Vendor work](VENDOR-WORK.md) is cleared to proceed (Q74, Q76, Q77 answered
+  2026-12-14); only `dateQuery`'s new name, Q78, is still open.
 - [Dependency review](DEPENDENCY-WORK.md) records the legacy adapter constraint.
 
 ## The payment SDK port
@@ -35,7 +36,9 @@ offline PHP 8.1 probe confirmed both directions, including a production
 destination when AUTHORIZENET_SANDBOX was true. No traffic was sent.
 The legacy setSandbox() method no longer exists. A subscription hook that
 calls it fails, while the former profile hook is no longer invoked.
-Decide how to reject contradictory configuration before sending a request.
+Answered 2026-12-14: `_get_end_point()` is the one source and a contradictory
+legacy setting is refused before a request is sent. Not yet implemented, so it
+stays the blocker until it is.
 
 The custom CA transport in tests/Sandbox/SandboxSupport.php still labels
 JSON as XML. Align it with SDK 2.0.4 before the next real sandbox check.

@@ -2,8 +2,19 @@
 
 What is left to do about `src/flat/vendor` and the packaging defects the audit
 turned up. The evidence is in [VENDOR-AUDIT.md](../notes/VENDOR-AUDIT.md); this
-file is only the plan. The open questions are Q74 and Q76 to Q78 in
-[KNOWN-DEFECTS.md](KNOWN-DEFECTS.md).
+file is only the plan.
+
+The maintainer answered Q74, Q76 and Q77 on 2026-12-14, so the first three
+steps below are cleared to proceed: go ahead, a new major is fine, require
+`erusev/parsedown-extra`, and delete JShrink. Q78 still needs the new name for
+`dateQuery`, so the fourth step waits; the rest do not wait on it.
+
+Two measurements taken for Q78 bound the risk of every rename here. flat-webapp's
+`php-8.1` branch names no `flat\vendor\*` class at all, and
+`tests/tools/apidump.php` skips any path containing `/vendor/`, so none of these
+names has ever appeared in the phase's API snapshot. The names are public
+nonetheless, so the consumer ledger still records each one. Both are written up
+under Q78 in [KNOWN-DEFECTS.md](KNOWN-DEFECTS.md).
 
 ## Done
 
@@ -29,10 +40,10 @@ The public names below remain open decisions.
 
 ## The libraries, one at a time
 
-Each of these retires a public class name, so each waits for the owner's
-decision and lands in the major release the phase already targets. Do them one
-at a time, with the full suite, a change-log entry and a consumer-impact entry
-each.
+Each of these retires a public class name and lands in a major release. Do them
+one at a time, with the full suite, a change-log entry and a consumer-impact
+entry each. Which major carries them is open: the phase targets v2.81.0 and the
+maintainer's Q74 answer names v3.81.0, so no step here assumes a number.
 
 ### erusev (Parsedown and Parsedown Extra)
 
@@ -46,10 +57,11 @@ The copies are Parsedown 1.8.0 and Parsedown Extra 0.9.0, both brought up by
 hand after a frozen 1.5.0 shipped an XSS that
 `tests/Unit/Vendor/MarkdownTest.php` still records.
 
-Q76 is the decision: require `erusev/parsedown-extra`, or move to a maintained
-parser. Both retire `flat\vendor\erusev\*`; the second also rewrites
-`flat\core\md\convert`'s safe-mode handling, because safe mode is Parsedown's
-own feature.
+Q76 is answered: require `erusev/parsedown-extra`. That keeps safe mode, which
+is Parsedown's own feature and which `flat\core\md\convert` relies on. Moving
+to another parser stays on the table for later; it would rewrite that safe-mode
+handling, and mixing it in here would mix a packaging fix with a behaviour
+change.
 
 Steps either way: require the package, point `flat\core\md\convert` at the real
 class, delete `src/flat/vendor/erusev/` entirely, and rewrite
@@ -73,16 +85,17 @@ The folder also misspells the author: the package is `tedivm/jshrink`, and
 `tedious/jshrink` does not exist. Its class is `Minifier` in
 `minifier.php`, which breaks the path rule.
 
-Q77 is the decision: delete it outright, since flat no longer uses it, or
-require `tedivm/jshrink` and keep a thin flat entry point. Deleting is the
-recommendation; the class that used it, `flat\deploy\minify`, is gone.
+Q77 is answered: delete it outright. flat no longer uses it and the class that
+did, `flat\deploy\minify`, is gone. `tests/Unit/Vendor/JsMinifierTest.php` and
+`tests/tools/minifier-cases.php` go with it.
 
 ### azuyalabs `dateQuery`
 
 This is not a vendored library at all. It is flat's own class, filed under a
-third party's folder, named in camel case against flat's own rule, and
-depending on a package flat does not require. Q78 settles its new name and home
-under `src/flat/core`; Yasumi is now an optional install.
+third party's folder, named in camel case against flat's own rule. Q78 settles
+its new name and home under `src/flat/core` and is the one decision still
+outstanding; Yasumi is now an optional install. Its only caller is
+`tests/Unit/Vendor/YasumiDateQueryTest.php`; nothing in `src` names it.
 
 ## Order
 

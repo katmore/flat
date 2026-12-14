@@ -30,7 +30,7 @@ later major.
 The SDK history and the ten direct integration points are documented in
 [AUTHORIZE-SDK.md](../notes/AUTHORIZE-SDK.md).
 
-## Vendored MongoId fidelity — Q73
+## Vendored MongoId fidelity — Q73, answered
 
 `MongoId::__set_state()` in `shim/MongoId.php` has an empty body, so it
 returns NULL, while its docblock promises "a new id with the value
@@ -42,14 +42,15 @@ carries the identical empty body and the identical docblock, which the
 adapter in turn inherited from the PECL extension's documentation. The copy
 in `shim/MongoId.php` is deliberately minimal and tracks upstream.
 
-Recommendation: leave it as it is. Implementing the docblock would make the
-copy diverge from the upstream it exists to mirror, for a method flat does
-not call, and the approved exception for this file limits it to removing the
-serialization deprecation. If the maintainer would rather match the
-documented PECL behaviour, it becomes a defect with its own entry and the
-MOD-396 test is rewritten to assert the new result.
+Answered by the maintainer on 2026-12-14: preserving what upstream already does
+is fine, and the docblock must say so. MOD-420 states it twice in
+`shim/MongoId.php` — once in the header, as the standing rule for the whole
+file, and once as a flat-marked comment above `__set_state()` itself, so nobody
+reading only the method mistakes the unfulfilled `@return` for a flat defect.
+The MOD-396 test stands as written. If flat ever needs the documented PECL
+behaviour it is a defect with its own entry, not an edit to this copy.
 
-## The src/flat/vendor folder — Q74
+## The src/flat/vendor folder — Q74, answered
 
 `src/flat/vendor` holds four different kinds of thing under one name: a patched
 copy of a required dependency (alcaeus), flat's own code filed as a third
@@ -68,10 +69,21 @@ and JShrink are still there, so it is the last step.
 
 The rest retires public class names (`flat\vendor\erusev\*`,
 `flat\vendor\neitanod\*`, `flat\vendor\tedious\*`) and so needs the
-owner's decision and a major version. The phase already targets v2.81.0, so
-that window is open now. The plan, the order of work and the names each step
-retires are in [VENDOR-WORK.md](VENDOR-WORK.md); the decisions it waits on are
-Q76 to Q78 below.
+owner's decision and a major version. The plan, the order of work and the names
+each step retires are in [VENDOR-WORK.md](VENDOR-WORK.md).
+
+**Answered by the maintainer on 2026-12-14: go ahead, and a new major is fine
+("so what if it's a new 3.81 version I am fine with that").** The debt is old
+and the maintainer has wanted it gone since the php-7.2 phase. Two measurements
+taken for Q78 apply to all of it and make the risk smaller than this entry
+assumed: the one known consumer uses none of these names, and the phase's public
+API record has never tracked them at all. Both are recorded under Q78 below.
+
+One consequence to confirm, because it changes a number recorded across the
+phase: the phase currently targets **v2.81.0**, and the maintainer's answer
+names **v3.81.0**. Nothing here assumes which; the target is left as it is until
+the maintainer says, and whichever release carries these renames carries them
+as its own major.
 
 ## Optional integrations — Q75, answered
 
@@ -79,7 +91,7 @@ RabbitMQ, Yasumi and MongoDB are optional through Composer suggestions.
 The [integration checks](../notes/OPTIONAL-INTEGRATIONS.md) cover a clean
 consumer, both MongoDB paths and removal of the unused annotations package.
 
-## Markdown parser — Q76
+## Markdown parser — Q76, answered
 
 `flat\core\md\convert` reaches Parsedown Extra through four flat-authored
 wrapper files. The copies are Parsedown 1.8.0 and Parsedown Extra 0.9.0, both
@@ -92,7 +104,9 @@ and keeps safe mode, which is Parsedown's own feature and which
 `flat\core\md\convert` relies on. Upstream is quiet, so a later move stays on
 the table; doing both at once mixes a packaging fix with a behaviour change.
 
-## JShrink — Q77
+Answered by the maintainer on 2026-12-14: agreed, require the package.
+
+## JShrink — Q77, answered
 
 Nothing in flat's `src` calls it; the class that did, `flat\deploy\minify`, is
 gone. Its only exercise is `tests/Unit/Vendor/JsMinifierTest.php` and
@@ -102,6 +116,8 @@ package is `tedivm/jshrink`, and `tedious/jshrink` does not exist.
 Question: delete it, or require `tedivm/jshrink` and keep a flat entry point?
 Recommendation: delete it. flat does not use it, and a consumer who wants a JS
 minifier can require one directly.
+
+Answered by the maintainer on 2026-12-14: agreed, delete it.
 
 ## dateQuery's name and home — Q78
 
@@ -113,7 +129,26 @@ Question: what is its new name and home under `src/flat/core`? Recommendation:
 `flat\core\date\holiday_query`, which says what it does and follows flat's
 lowercase-and-underscores rule. Yasumi is optional under Q75.
 
-## Payment endpoint selection — Q79
+Asked by the maintainer on 2026-12-14: was it in the public API, and did the
+known consumer use it? Measured the same day, and the answer to both is no.
+
+- **The known consumer does not use it.** flat-webapp's `php-8.1` branch names
+  no `flat\vendor\*` class at all: no `dateQuery`, no Parsedown, no
+  `forceutf8`, no JShrink, and not even `flat\core\md`. What it does name is
+  `flat\api\*`, `flat\asset*`, `flat\core\{config,controller,debug,html\encode,resolver,routable}`,
+  `flat\data*`, `flat\input*`, `flat\route*`, `flat\event` and
+  `flat\deploy\api\interface_handler`.
+- **The public API record has never tracked it.** `tests/tools/apidump.php`
+  skips any path containing `/vendor/`, so the whole `flat\vendor` namespace is
+  absent from [the snapshot](../notes/API-PHP81.json): 0 of its 601 entries. The
+  classes are public all the same — a consumer can autoload and call them — so
+  renaming one is a real consumer-visible change that the API comparison would
+  report as no change at all. Worth knowing when the renames land, and worth
+  deciding separately whether the dump should cover `src/flat/vendor`.
+
+The name itself is still the maintainer's to settle.
+
+## Payment endpoint selection — Q79, answered
 
 The legacy ARB and CIM clients were in Authorize.Net's sandbox unless the application's
 `_prepare_AuthorizeNetRequest()` hook called `setSandbox(false)` or the constant
@@ -125,6 +160,11 @@ An offline probe confirmed that both paths can select production even
 when the old constant says sandbox. The inverse is possible too.
 Recommendation: use one endpoint source and reject contradictory legacy
 configuration before making a request. Check old hooks during migration.
+
+Answered by the maintainer on 2026-12-14: agreed. `_get_end_point()` is the one
+source, and a contradictory legacy setting is refused before a request is sent
+rather than silently losing to it. Not yet implemented; it is the release
+blocker until it is.
 
 ## The customer field of subscription create() — Q80
 

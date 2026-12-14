@@ -25,6 +25,8 @@
  *   - __serialize()/__unserialize() are added, so PHP 8.1 stops deprecating the class. The legacy
  *     Serializable methods still read old C-format payloads; new writes use O format.
  *   - jsonSerialize(): mixed replaces upstream's #[ReturnTypeWillChange] jsonSerialize().
+ * No executable line differs beyond those two. The only other addition is one flat-authored comment
+ * above __set_state(), marked as flat's, recording why its upstream body is left as it is.
  * Upstream provenance and hashes: docs/modernization/php-8.1/notes/VENDORED.md.
  *
  * HOW IT LOADS, and why that matters
@@ -39,10 +41,16 @@
  * under src/flat/vendor/<author>/, re-namespaced so the autoloader finds it by path; see
  * src/flat/vendor/neitanod/forceutf8/Encoding.php. Do not add another file like this one.
  *
- * KNOWN QUIRK
+ * KNOWN QUIRK, and the rule it illustrates
  *
  * __set_state() has an empty body and returns NULL, though its docblock promises a new MongoId. Upstream
- * 1.2.5 is identical, so this copy is faithful rather than broken. Recorded as Q73; the maintainer decides.
+ * 1.2.5 is identical, so this copy is faithful rather than broken.
+ *
+ * Q73, answered by the maintainer on 2026-12-14: preserving what upstream already does is fine. That is
+ * the standing rule for this file. Fidelity to alcaeus/mongo-php-adapter 1.2.5 comes first, and the two
+ * changes listed above are the only licensed divergences, because the approved exception covers the
+ * serialization deprecation and nothing else. Do not "fix" an upstream quirk here. If flat ever needs
+ * the documented PECL behaviour, it is a defect with its own entry, not an edit to this copy.
  *
  * WHEN THIS FILE GOES AWAY
  *
@@ -259,6 +267,9 @@ class MongoId implements Serializable, TypeInterface, JsonSerializable
      * @param array $props <p>Theoretically, an array of properties used to create the new id. However, as MongoId instances have no properties, this is not used.</p>
      * @return MongoId A new id with the value "000000000000000000000000".
      */
+    // flat's note, not upstream's: the body below is empty in alcaeus/mongo-php-adapter 1.2.5 too, so it
+    // returns NULL and the @return above is unfulfilled. Kept as upstream has it (Q73, maintainer,
+    // 2026-12-14). See "KNOWN QUIRK, and the rule it illustrates" in this file's header.
     public static function __set_state(array $props)
     {
     }

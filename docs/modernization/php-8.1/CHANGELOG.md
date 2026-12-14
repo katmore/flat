@@ -1198,3 +1198,55 @@ reserves to the maintainer.
 Q82 asks the maintainer to ratify or narrow it, with a recommendation either
 way. Nothing was reverted here: the work is sound and the phase targets
 v2.81.0, a major, so the substance is in scope for this release.
+
+## MOD-420 — Record the maintainer's answers to Q73, Q74, Q76, Q77 and Q79 (2026-12-14)
+
+The maintainer answered five questions and asked one back. No behaviour change;
+one comment added to `shim/MongoId.php`, the rest documentation.
+
+**Q73, answered: preserving what upstream already does is fine, and the docblock
+must say so.** `shim/MongoId.php` now states it twice. The header's quirk
+section becomes the standing rule for the whole file — fidelity to
+`alcaeus/mongo-php-adapter` 1.2.5 comes first, the two listed divergences are
+the only licensed ones, and an upstream quirk is not to be "fixed" here. A
+second, flat-marked comment sits directly above `__set_state()`, so a reader who
+sees only the method does not mistake its unfulfilled `@return` for a flat
+defect. Upstream's own docblock is left byte-identical; the note is a separate
+comment beneath it, and the header's "exactly two things" claim now says so.
+The MOD-396 test stands as written.
+
+**Q74, answered: go ahead, and a new major is fine.** Recorded with the
+maintainer's words. One consequence is flagged rather than acted on: the phase
+targets v2.81.0 and the answer names v3.81.0, so no step assumes a number and
+the target is left as it is until the maintainer says which.
+
+**Q76, answered: require `erusev/parsedown-extra`.** **Q77, answered: delete
+JShrink.** Both recorded against their recommendations, and
+[active/VENDOR-WORK.md](active/VENDOR-WORK.md) now reads as a cleared plan
+rather than a list of pending decisions.
+
+**Q79, answered: `_get_end_point()` is the one endpoint source**, and a
+contradictory legacy setting is refused before a request is sent rather than
+silently losing to it. Not implemented yet, so it remains the release blocker.
+
+**Q78: the maintainer asked whether `dateQuery` was in the public API and
+whether the known consumer used it. Measured, and the answer to both is no.**
+
+- flat-webapp's `php-8.1` branch names no `flat\vendor\*` class at all: no
+  `dateQuery`, no Parsedown, no `forceutf8`, no JShrink, not even
+  `flat\core\md`. It names `flat\api\*`, `flat\asset*`,
+  `flat\core\{config,controller,debug,html\encode,resolver,routable}`,
+  `flat\data*`, `flat\input*`, `flat\route*`, `flat\event` and
+  `flat\deploy\api\interface_handler`.
+- `tests/tools/apidump.php` skips any path containing `/vendor/`, so the whole
+  `flat\vendor` namespace is absent from the snapshot: 0 of its 601 entries. The
+  classes are public all the same, so a rename is consumer-visible while the API
+  comparison would report no change. Whether the dump should cover
+  `src/flat/vendor` is a separate question, noted but not opened.
+
+Both measurements bound the risk of every rename in the vendor plan, so they are
+recorded under Q74 as well as Q78. Q78's own decision, the new name, is still
+the maintainer's.
+
+Q75/Q82 is untouched: the maintainer has not answered it, and silence is not
+ratification.
