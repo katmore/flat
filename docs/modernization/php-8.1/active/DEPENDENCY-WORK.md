@@ -17,7 +17,7 @@ for advisories, and [the work list](KNOWN-DEFECTS.md) for the questions.
   3.413.2 (2026-12-10) requires PHP >= 8.2.
 - `phpunit/phpunit` 10.5.67; PHPUnit 11 requires PHP 8.2.
 - `azuyalabs/yasumi` 2.9.0; 2.10 requires PHP >= 8.2.
-- `php-amqplib/php-amqplib` 3.7.5, the newest PHP 8.1 release.
+- `php-amqplib/php-amqplib` 3.8.0 in the test runtime (MOD-416).
 
 ## Behind, and why
 

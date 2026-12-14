@@ -79,7 +79,7 @@ Stable tags and registry digests rechecked on 2026-11-29:
 | MongoDB server | 9.0.8 |
 | WireMock | 3.13.2 |
 | S3Mock | 5.2.3 |
-| php-amqplib | 3.7.5 |
+| php-amqplib | 3.8.0 |
 | JShrink | 1.8.1 |
 | forceutf8 | 2.0.4 |
 | Parsedown | 1.8.0 |
@@ -155,7 +155,7 @@ retains the current 2.0.0 dependency.
 
 ## AMQP dependency graph
 
-MOD-391 keeps the latest PHP 8.1-compatible php-amqplib, 3.7.5, and upgrades
+MOD-416 updates php-amqplib to 3.8.0. MOD-391 previously upgraded
 its compatible phpseclib dependency to 4.0.4. The obsolete random_compat
 package is removed. The test manifest starts at ^3.7.5; this does not add
 a new mandatory AMQP package to the framework's root manifest.

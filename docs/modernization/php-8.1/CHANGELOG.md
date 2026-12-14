@@ -1127,3 +1127,9 @@ Guzzle to 8.7.0 with PSR-7 3.6.1, the minimum that release requires.
 No new constraint or exception is needed. Fresh consumer and runtime
 resolution and both locked audits pass. Doctrine annotations still reports
 as abandoned. The full suite passed 1,816 tests and 10,292 assertions.
+
+## MOD-416 — Refresh the AMQP client (2026-12-14)
+
+Composer now resolves php-amqplib 3.8.0 on PHP 8.1. The test runtime
+lock moves from 3.7.5 to 3.8.0 with no other package changes. All 1,816
+tests passed with 10,268 assertions, including the broker integration.
