@@ -212,6 +212,7 @@ the value objects (`interval`, `schedule`, `order`, `billTo`, `shipTo`, `payment
   `setSandbox`, `AUTHORIZENET_SANDBOX`, `AuthorizeNet_Subscription`,
   `AuthorizeNetARB_Response`, `AuthorizeNetGetSubscriptionList`, `isError()`,
   `getSubscriptionStatus()`, `->creditCardCardNumber`, `->intervalUnit`.
+
 ## MOD-410 — Customer classes no longer inherit from the SDK
 
 flat's Authorize.Net customer support moved to SDK 2.0.4 (`net\authorize\api`); the legacy `AuthorizeNet*` classes

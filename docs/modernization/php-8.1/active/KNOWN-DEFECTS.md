@@ -162,6 +162,11 @@ Question: is `customer` meant to exist? Recommendation: remove it from the list
 (it then fails as an unknown param, or is ignored as other unknown keys are), or
 add `subscription\customer` with `id`, `email`, `phoneNumber` and `faxNumber`
 if a consumer needs it. Not decided here.
+
+Measured on 2026-12-14: `_map_Object`'s `case 'customer'` is one of the few
+branches the suite does not reach, which is what "has never worked" looks like
+from the coverage side. See [the coverage note](../notes/TEST-COVERAGE.md).
+
 ## Transaction response subcode — Q81
 
 The legacy direct response of a customer transaction had a "response subcode" field, and
@@ -181,5 +186,9 @@ limitation. The maintainer owns completion, tags/releases and master.
 CodeCoverage 10 now counts five empty legacy methods omitted by the old
 analyser. Their [measurement](../notes/TEST-COVERAGE.md) is recorded; all
 previously measured methods retain hits.
+
+The payment SDK port also left twelve statements uncovered, on error and edge
+branches of three ported files. The coverage note lists them by line. Three are
+worth tests whatever the maintainer decides; the fourth is Q80's evidence.
 
 Next identifiers: KD-148 and Q82.

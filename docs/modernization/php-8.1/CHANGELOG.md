@@ -407,6 +407,7 @@ failed before the fix (`q` stayed 'q' instead of 3).
 
 Validation (Docker, PHP 8.1.34): full suite 1,784 tests, 8,538 assertions, no
 failures, errors, warnings, deprecations, risky results or skips.
+
 ## MOD-396 — Measure src/MongoId.php in the coverage gate (2026-12-13)
 
 Kind: test configuration and tests (adversarial review 2, finding F2). No
@@ -431,6 +432,7 @@ is regenerated (968 methods, 1,790 cases).
 
 Undo: remove the `<file>` line from phpunit.xml.dist and the seven added
 MongoIdTest methods.
+
 ## MOD-397 — Record two review findings: MongoId rule and KD-146 timing (2026-12-13)
 
 Kind: documentation and rules only. No code, test or configuration changes.
@@ -660,6 +662,7 @@ the phase's live notes. Printed paths in earlier entries, in earlier phases and
 in `history/` stay as written. `src/flat/vendor/alcaeus/` no longer exists.
 
 Undo: move the folder back and reverse the six reference updates.
+
 ## MOD-404 — Remove inert upstream files from the erusev copies; move the vendor plan out of src (2026-12-13)
 
 Kind: cleanup of files, from [notes/VENDOR-AUDIT.md](notes/VENDOR-AUDIT.md). No PHP
@@ -853,6 +856,7 @@ that enforces them, and the two approved exceptions for a notice that stops
 existing once the legacy classes are gone. Those land with the port, not here.
 
 Consumer impact: none; no behavior changed.
+
 ## MOD-409 — Port the subscription (ARB) API to the current Authorize.Net SDK (2026-12-14)
 
 Kind: behavior-preserving port, with the SDK change it forces. This is the ARB half
@@ -898,6 +902,7 @@ Open questions: Q79 (how the endpoint is chosen) and Q80 (the `customer` field
 of `create()`).
 
 Undo: revert this commit.
+
 ## MOD-410 — Customer profiles and transactions on net\authorize\api (2026-12-14)
 
 The maintainer chose option 2 of the [Authorize.Net SDK note](notes/AUTHORIZE-SDK.md) (Q72): reimplement the
@@ -1057,3 +1062,59 @@ the port and 10,262 to 10,277 over four runs of 1,816 tests after it.
 `docker/bin/check-docs` reports no problems.
 
 Full suite on the merged tree: OK (1816 tests, 10265 assertions), exit 0.
+
+## MOD-414 — Double-check the handoff: regenerate the API snapshot and re-measure coverage (2026-12-14)
+
+MOD-413's handoff was checked for anything left out of the repository and only
+in a session's chat. Five things were. Documentation and generated records
+only; no source, test or dependency changes.
+
+**The API snapshot was stale.** `notes/API-PHP81.json` still held
+`flat\cloud\authorize\AuthorizeNetCIM`, a class MOD-410 deleted, and the old SDK
+parents of nine entries, while the phase README and the handoff both point to it
+as the record of the result. Re-dumped with
+`php tests/tools/apidump.php dump src --autoload=...` in the test image, writing
+to a temporary file first: 602 entries become 601, with one removed, nine
+changed and none added, and the delta matches the consumer ledger exactly.
+`notes/API-COMPARISON.md` records the delta in a dated section, names the
+entries whose inherited surface changed without their own declarations changing,
+and carries the reproduction command.
+
+**Coverage was last measured before the port.** The README quoted 1,141/1,146
+methods and 99.94% lines. Re-measured with `docker/bin/test all --coverage`:
+classes 329/335, methods 1,152/1,161, lines 9,087/9,100, suite OK (1816 tests,
+10293 assertions). The five empty legacy definitions are still the only methods
+with no hits at all, but the port brought twelve uncovered statements on error
+and edge branches of three files, now listed by line in
+`notes/TEST-COVERAGE.md`. One of them is `_map_Object`'s `case 'customer'`,
+which is evidence for Q80 rather than a gap to close before it is answered;
+KNOWN-DEFECTS.md records that against the question.
+
+**Why a mock exists for code that was declared dead** had been answered in chat
+and nowhere else. `notes/AUTHORIZE-SDK.md` now records it: every commit from
+MOD-250 to MOD-270 lands on 2026-11-23, so MOD-253 deprecated the wrappers and
+MOD-255 to MOD-270 built the sandbox suite, the WireMock stand-in, four
+real-sandbox runs and five bug fixes the same day, with nothing in the record
+noting the contradiction. It also records what that work produced — five real
+bugs in flat's own wrappers, three findings no mock would have given, and the
+suite that made the 2.0.4 port checkable.
+
+**Two notes still described the world before the port.**
+`notes/AUTHORIZE-SDK.md` said the two approved exceptions "go when the wrappers
+go"; they are already gone. `notes/DEPENDENCY-ALERTS.md` said the locked graphs
+contain no advisories, and explained `doctrine/annotations` as a dependency of
+the retained SDK. Both carry dated corrections rather than rewrites, and the
+security note now holds the two open Guzzle advisories where a reader of that
+note will find them.
+
+**`DEFERRED-V2.md` items 1, 3 and 4 have never been re-read against the code.**
+Item 2's premise was false, so the file now says so at the top: none of the
+other three is known to be wrong, only unchecked.
+
+Also fixed seven Markdown headings that had no blank line before them, in
+CHANGELOG.md, active/CONSUMER-IMPACT.md and active/KNOWN-DEFECTS.md, so they
+render as headings. No wording changed. Updated the phase README's figures and
+its stale pointer for regenerating the inventory, and the plan README's php-8.1
+status line.
+
+`docker/bin/check-docs` reports no problems.

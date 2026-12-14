@@ -2795,47 +2795,18 @@
         "kind": "class",
         "abstract": false,
         "final": false,
-        "parent": "AuthorizeNetARB",
+        "parent": "flat\\cloud\\authorize",
         "interfaces": [],
-        "constants": [],
-        "properties": [],
-        "methods": {
-            "_handleResponse": {
-                "visibility": "protected",
-                "static": false,
-                "abstract": false,
-                "final": false,
-                "returns_reference": false,
-                "params": [
-                    {
-                        "name": "response",
-                        "type": null,
-                        "optional": false,
-                        "default": null,
-                        "byref": false,
-                        "variadic": false
-                    }
-                ],
-                "return": null
+        "constants": {
+            "search_active": {
+                "visibility": "public",
+                "value": "'subscriptionActive'"
             },
-            "_sendRequest": {
-                "visibility": "protected",
-                "static": false,
-                "abstract": false,
-                "final": false,
-                "returns_reference": false,
-                "params": [],
-                "return": null
+            "search_inactive": {
+                "visibility": "public",
+                "value": "'subscriptionInactive'"
             }
-        }
-    },
-    "flat\\cloud\\authorize\\AuthorizeNetCIM": {
-        "kind": "class",
-        "abstract": false,
-        "final": false,
-        "parent": "AuthorizeNetCIM",
-        "interfaces": [],
-        "constants": [],
+        },
         "properties": [],
         "methods": {
             "__construct": {
@@ -2846,34 +2817,183 @@
                 "returns_reference": false,
                 "params": [
                     {
-                        "name": "api_login_id",
+                        "name": "login_id",
                         "type": null,
-                        "optional": true,
-                        "default": "false",
+                        "optional": false,
+                        "default": null,
                         "byref": false,
                         "variadic": false
                     },
                     {
                         "name": "transaction_key",
                         "type": null,
+                        "optional": false,
+                        "default": null,
+                        "byref": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "end_point",
+                        "type": null,
                         "optional": true,
-                        "default": "false",
+                        "default": "const net\\authorize\\api\\constants\\ANetEnvironment::SANDBOX",
                         "byref": false,
                         "variadic": false
                     }
                 ],
                 "return": null
             },
-            "_handleResponse": {
+            "_get_end_point": {
                 "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "final": false,
+                "returns_reference": false,
+                "params": [],
+                "return": null
+            },
+            "_get_login_id": {
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "final": false,
+                "returns_reference": false,
+                "params": [],
+                "return": null
+            },
+            "_get_transaction_key": {
+                "visibility": "protected",
+                "static": false,
+                "abstract": false,
+                "final": false,
+                "returns_reference": false,
+                "params": [],
+                "return": null
+            },
+            "cancelSubscription": {
+                "visibility": "public",
                 "static": false,
                 "abstract": false,
                 "final": false,
                 "returns_reference": false,
                 "params": [
                     {
-                        "name": "response",
+                        "name": "subscription_id",
                         "type": null,
+                        "optional": false,
+                        "default": null,
+                        "byref": false,
+                        "variadic": false
+                    }
+                ],
+                "return": null
+            },
+            "createSubscription": {
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "final": false,
+                "returns_reference": false,
+                "params": [
+                    {
+                        "name": "subscription",
+                        "type": "net\\authorize\\api\\contract\\v1\\ARBSubscriptionType",
+                        "optional": false,
+                        "default": null,
+                        "byref": false,
+                        "variadic": false
+                    }
+                ],
+                "return": null
+            },
+            "getSubscriptionList": {
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "final": false,
+                "returns_reference": false,
+                "params": [
+                    {
+                        "name": "search_type",
+                        "type": null,
+                        "optional": false,
+                        "default": null,
+                        "byref": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "limit",
+                        "type": null,
+                        "optional": true,
+                        "default": "1000",
+                        "byref": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "offset",
+                        "type": null,
+                        "optional": true,
+                        "default": "1",
+                        "byref": false,
+                        "variadic": false
+                    }
+                ],
+                "return": null
+            },
+            "getSubscriptionStatus": {
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "final": false,
+                "returns_reference": false,
+                "params": [
+                    {
+                        "name": "subscription_id",
+                        "type": null,
+                        "optional": false,
+                        "default": null,
+                        "byref": false,
+                        "variadic": false
+                    }
+                ],
+                "return": null
+            },
+            "setHttpClient": {
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "final": false,
+                "returns_reference": false,
+                "params": [
+                    {
+                        "name": "http_client",
+                        "type": "net\\authorize\\util\\HttpClient",
+                        "optional": false,
+                        "default": null,
+                        "byref": false,
+                        "variadic": false
+                    }
+                ],
+                "return": null
+            },
+            "updateSubscription": {
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "final": false,
+                "returns_reference": false,
+                "params": [
+                    {
+                        "name": "subscription_id",
+                        "type": null,
+                        "optional": false,
+                        "default": null,
+                        "byref": false,
+                        "variadic": false
+                    },
+                    {
+                        "name": "subscription",
+                        "type": "net\\authorize\\api\\contract\\v1\\ARBSubscriptionType",
                         "optional": false,
                         "default": null,
                         "byref": false,
@@ -2965,15 +3085,6 @@
         "constants": [],
         "properties": [],
         "methods": {
-            "_get_CIM": {
-                "visibility": "protected",
-                "static": false,
-                "abstract": false,
-                "final": false,
-                "returns_reference": false,
-                "params": [],
-                "return": null
-            },
             "authcapture": {
                 "visibility": "public",
                 "static": false,
@@ -3553,10 +3664,41 @@
         "kind": "class",
         "abstract": false,
         "final": false,
-        "parent": "AuthorizeNetCustomer",
+        "parent": null,
         "interfaces": [],
         "constants": [],
-        "properties": [],
+        "properties": {
+            "customerProfileId": {
+                "visibility": "public",
+                "static": false,
+                "default": "NULL"
+            },
+            "description": {
+                "visibility": "public",
+                "static": false,
+                "default": "NULL"
+            },
+            "email": {
+                "visibility": "public",
+                "static": false,
+                "default": "NULL"
+            },
+            "merchantCustomerId": {
+                "visibility": "public",
+                "static": false,
+                "default": "NULL"
+            },
+            "paymentProfiles": {
+                "visibility": "public",
+                "static": false,
+                "default": "array (\n)"
+            },
+            "shipToList": {
+                "visibility": "public",
+                "static": false,
+                "default": "array (\n)"
+            }
+        },
         "methods": {
             "__construct": {
                 "visibility": "public",
@@ -3645,10 +3787,71 @@
         "kind": "class",
         "abstract": true,
         "final": false,
-        "parent": "AuthorizeNetTransaction",
+        "parent": null,
         "interfaces": [],
         "constants": [],
-        "properties": [],
+        "properties": {
+            "amount": {
+                "visibility": "public",
+                "static": false,
+                "default": "NULL"
+            },
+            "cardCode": {
+                "visibility": "public",
+                "static": false,
+                "default": "NULL"
+            },
+            "customerPaymentProfileId": {
+                "visibility": "public",
+                "static": false,
+                "default": "NULL"
+            },
+            "customerProfileId": {
+                "visibility": "public",
+                "static": false,
+                "default": "NULL"
+            },
+            "customerShippingAddressId": {
+                "visibility": "public",
+                "static": false,
+                "default": "NULL"
+            },
+            "duty": {
+                "visibility": "public",
+                "static": false,
+                "default": "NULL"
+            },
+            "lineItems": {
+                "visibility": "public",
+                "static": false,
+                "default": "array (\n)"
+            },
+            "order": {
+                "visibility": "public",
+                "static": false,
+                "default": "NULL"
+            },
+            "recurringBilling": {
+                "visibility": "public",
+                "static": false,
+                "default": "NULL"
+            },
+            "shipping": {
+                "visibility": "public",
+                "static": false,
+                "default": "NULL"
+            },
+            "tax": {
+                "visibility": "public",
+                "static": false,
+                "default": "NULL"
+            },
+            "taxExempt": {
+                "visibility": "public",
+                "static": false,
+                "default": "NULL"
+            }
+        },
         "methods": {
             "__construct": {
                 "visibility": "public",
@@ -3684,6 +3887,15 @@
                         "variadic": false
                     }
                 ],
+                "return": null
+            },
+            "get_profile_transaction": {
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "final": false,
+                "returns_reference": false,
+                "params": [],
                 "return": null
             }
         }
@@ -3999,7 +4211,7 @@
                 "params": [
                     {
                         "name": "transactionResponse",
-                        "type": "AuthorizeNetAIM_Response",
+                        "type": "net\\authorize\\api\\contract\\v1\\TransactionResponseType",
                         "optional": false,
                         "default": null,
                         "byref": false,
@@ -4230,22 +4442,13 @@
         "constants": [],
         "properties": [],
         "methods": {
-            "checked": {
+            "no_usable_reply": {
                 "visibility": "public",
                 "static": true,
                 "abstract": false,
                 "final": false,
                 "returns_reference": false,
-                "params": [
-                    {
-                        "name": "response",
-                        "type": null,
-                        "optional": false,
-                        "default": null,
-                        "byref": false,
-                        "variadic": false
-                    }
-                ],
+                "params": [],
                 "return": null
             }
         }
@@ -4538,8 +4741,10 @@
         "kind": "class",
         "abstract": false,
         "final": false,
-        "parent": "AuthorizeNet_Subscription",
-        "interfaces": [],
+        "parent": "net\\authorize\\api\\contract\\v1\\ARBSubscriptionType",
+        "interfaces": [
+            "JsonSerializable"
+        ],
         "constants": [],
         "properties": [],
         "methods": {
@@ -4895,8 +5100,10 @@
         "kind": "class",
         "abstract": false,
         "final": false,
-        "parent": "AuthorizeNet_Subscription",
-        "interfaces": [],
+        "parent": "net\\authorize\\api\\contract\\v1\\ARBSubscriptionType",
+        "interfaces": [
+            "JsonSerializable"
+        ],
         "constants": [],
         "properties": [],
         "methods": {
@@ -4967,8 +5174,10 @@
         "kind": "class",
         "abstract": false,
         "final": false,
-        "parent": "AuthorizeNet_Subscription",
-        "interfaces": [],
+        "parent": "net\\authorize\\api\\contract\\v1\\ARBSubscriptionType",
+        "interfaces": [
+            "JsonSerializable"
+        ],
         "constants": [],
         "properties": [],
         "methods": {

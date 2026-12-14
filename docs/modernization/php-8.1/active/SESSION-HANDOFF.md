@@ -2,13 +2,20 @@
 
 Work on `php-8.1` only, and push every change there. `master` is the
 maintainer's alone (AGENTS.md prime directive 1) and is at `d6172fe`.
-Next change: MOD-413; next defect/question: KD-148/Q82.
+Next change: MOD-415; next defect/question: KD-148/Q82.
 
 PHP 8.1 implementation is verified for the v2.81.0 target. The
 [phase overview](../README.md), [consumer ledger](CONSUMER-IMPACT.md),
 [API record](../notes/API-COMPARISON.md) and
 [coverage comparison](../notes/TEST-COVERAGE.md) describe the result.
 PHPUnit 10.5.67 and the current service, base and native pins are validated.
+
+Last measured on 2026-12-14, after the payment SDK port: OK (1816 tests, 10293
+assertions); classes 329/335, methods 1,152/1,161, lines 9,087/9,100; the API
+snapshot holds 601 entries. Both generated records — the API snapshot and the
+test inventory — were regenerated against that tree. Regenerate the inventory
+through Docker whenever tests change, and the API snapshot whenever a public
+declaration changes; both are generated and are never edited by hand.
 
 The phase is no longer only a PHP version step. Three other threads are open
 and each has its own file:

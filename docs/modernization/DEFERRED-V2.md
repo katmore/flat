@@ -8,6 +8,13 @@ forgotten: each item says what it is, where it came from and how it was meant to
 Add an item when a change is wanted but would break the "drop-in" rule of the `v1.X` line.
 Only the maintainer decides to move an item into a release.
 
+**Read each item's premise before acting on it (noted 2026-12-14).** Item 2 was written as
+though all 48 files of `src/flat/cloud/authorize/` were SDK wrapper code. Measuring it found ten
+coupled files out of 45, so the item would have deleted 35 uncoupled classes along with them; the
+maintainer reversed the decision and the wrappers were ported instead (MOD-411, and the item's
+own correction below). Items 1, 3 and 4 have **not** been re-read against the code since they
+were written. None of them is known to be wrong — only unchecked.
+
 ## 1. A correct 405 for an unsupported API method
 
 **Today (v1.72.2).** A request method the resource does not implement (for example `POST` to a

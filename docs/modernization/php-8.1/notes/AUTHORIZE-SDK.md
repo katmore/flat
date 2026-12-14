@@ -72,11 +72,17 @@ v1.73.1. There are 45 today, plus the modern `src/flat/cloud/authorize.php`.
 
 ## Where the deprecation notices are handled
 
-Loading a legacy class raises `E_USER_DEPRECATED` from the SDK's own
-`lib/deprecated/` files. Two approved exceptions discard exactly that notice and
-nothing else: tests/Support/LegacyAuthorizeSdk.php and
-`tests/tools/apidump.php`. Both go when the wrappers go. See AGENTS.md,
-"Approved exceptions".
+Under SDK 1.9.9, loading a legacy class raised `E_USER_DEPRECATED` from the
+SDK's own `lib/deprecated/` files. Two approved exceptions discarded exactly
+that notice and nothing else: tests/Support/LegacyAuthorizeSdk.php and
+`tests/tools/apidump.php`.
+
+Resolved (2026-12-14): SDK 2.0.4 deletes `lib/deprecated/`, and MOD-409 and
+MOD-410 ported the wrappers off it, so there is no notice and nothing to
+discard. MOD-412 deleted the helper and the handler, and both entries are
+struck from AGENTS.md "Approved exceptions" pending the maintainer's
+confirmation. `tests/Unit/Tools/ApiDumpTest.php` now proves a notice from that
+same path makes a class unloadable like any other.
 
 ## What "retired" would actually remove
 
@@ -130,6 +136,39 @@ The same late manifest explains the gap in Q75: it was written from what the
 code loaded in the test environment, and `php-amqplib/php-amqplib` and
 `azuyalabs/yasumi` never entered it, though `src` has used them since 2019 or
 earlier.
+
+## Why a mock exists for code that was declared dead
+
+The maintainer asked this on 2026-12-14, and it is a fair question: why was a
+50-stub local gateway built for wrappers that had just been marked for removal?
+
+The dates answer it. Every commit from MOD-250 to MOD-270 lands on 2026-11-23.
+MOD-253 is the one that deprecated the wrappers and set their removal for v2.X.
+MOD-255 to MOD-270 are the same day: the optional sandbox suite, the
+documentation-based WireMock stand-in, the services-category wiring, four
+real-sandbox runs, and five bug fixes — KD-98, KD-99, KD-101, KD-102 and
+KD-105. So the code was declared doomed and then given sixteen further change-log
+entries of test and fix work within hours, with nothing in the record noting the
+contradiction or revisiting the decision in light of it.
+
+What that work did produce, which should not be lost in the complaint:
+
+- Five real bugs found and fixed in flat's own wrappers, not in the SDK.
+- Real-sandbox validation of all ten operations, which found three things no
+  mock would have: a ZIP 46282 decline, the subscription-list lag behind
+  `createSubscription`, and E00041 on an empty profile.
+- MOD-269 and MOD-270, which caught that Authorize.Net had withdrawn Capture
+  Only at the processor.
+
+And because Q72 was answered the other way on 2026-12-14, the suite and the mock
+were not wasted: they are what made the port to 2.0.4 checkable. The stubs were
+converted from `matchesXPath` to `matchesJsonPath` rather than rewritten.
+
+The lesson worth carrying: a decision to retire code is a premise like any other,
+and work that contradicts it is evidence the premise should be re-read. Neither
+MOD-252's held-dependency note nor MOD-253's answer was wrong on its own facts;
+what was missing was anyone measuring the premise underneath, which is the same
+failure recorded at the end of the previous section.
 
 ## Three options for Q72
 
