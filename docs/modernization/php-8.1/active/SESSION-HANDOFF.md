@@ -2,7 +2,7 @@
 
 Work on `php-8.1` only, and push every change there. `master` is the
 maintainer's alone (AGENTS.md prime directive 1) and is at `d6172fe`.
-Next change: MOD-419; next defect/question: KD-148/Q82.
+Next change: MOD-420; next defect/question: KD-148/Q83.
 
 PHP 8.1 implementation is verified for the v2.81.0 target. The
 [phase overview](../README.md), [consumer ledger](CONSUMER-IMPACT.md),
@@ -49,6 +49,12 @@ The local mock is a hand-written stand-in, not recorded sandbox traffic. For
 `createCustomerProfileTransaction` it maps `transactionResponse` without
 parsing `directResponse`. Real sandbox validation stays an explicit separate
 command with privately supplied credentials.
+
+**Q82 needs the maintainer first.** MOD-418 made MongoDB, RabbitMQ and Yasumi
+optional and recorded Q75 as answered, with no answer, date or decider on the
+record and against the recommendation that stood. The work verifies clean in
+four configurations and v2.81.0 is a major, so the substance is in scope; the
+provenance is not. See [the work list](KNOWN-DEFECTS.md).
 
 ## The vendor folder and the shims
 

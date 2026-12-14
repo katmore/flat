@@ -154,6 +154,47 @@ Question: drop the property, keep it null, or parse the `directResponse` string 
 Recommendation: keep it null and document it; the subcode was never used for a decision, and the other failure
 fields (`reason`, `reason_code`) have exact equivalents.
 
+## Who answered Q75 — Q82
+
+MOD-418 records Q75 as "answered" and removed the question text and its
+recommendation. No answer, date or decider is recorded for it, and the decision
+taken is the opposite of the recommendation that stood: Q75 recommended
+`require` for `php-amqplib/php-amqplib` and `azuyalabs/yasumi`, and MOD-418 put
+them in `suggest`. It also went beyond the question, which asked only about
+those two packages and the annotations requirement: `mongodb/mongodb`,
+`alcaeus/mongo-php-adapter` and `ext-mongodb` left `require` as well. Every
+other answered question in this phase names who answered and when (Q72, Q50,
+KD-106). Q75 does not.
+
+What this changes for a consumer: an application that today installs flat and
+uses `flat\db\driver\mongo` gets no MongoDB packages and a `LogicException`
+until it requires them itself. The consumer ledger says so. That is the kind of
+change `../../DEFERRED-V2.md` reserves for a `v2.X` release, and the phase does
+target v2.81.0, so it is in scope for this release — but that file also says
+only the maintainer moves an item into one.
+
+The same change edited the AGENTS.md "Approved exceptions" entry for
+`shim/alcaeus/mongo-php-adapter/Helper/ReadPreference.php` to describe the new
+loading mechanism. That section says the list is the maintainer's alone and
+that the entries are to be left as they are.
+
+Verified independently on 2026-12-14, so the work itself is not in question:
+a clean consumer installs nine packages and bootstraps with every diagnostic
+made fatal under `E_ALL`, declaring neither patch; with the adapter installed
+both patches are the declarations that win and a `MongoId` survives a
+serialization round trip with no deprecation; and both hold under
+`--classmap-authoritative`. The suite is OK (1817 tests, 10279 assertions) and
+all four resolution checks pass with no abandoned package left.
+
+Question: does the maintainer ratify MOD-418's packaging decision, and with it
+the AGENTS.md edit? Recommendation: ratify, and record it on Q75 with a date
+the way Q72 is recorded, restoring the question and the recommendation it
+overturned so the reversal stays visible. The alternative, if the maintainer
+wants the `v1.X` drop-in guarantee kept until they decide, is to return
+`mongodb/mongodb`, `alcaeus/mongo-php-adapter` and `ext-mongodb` to `require`
+and keep the rest: the guards, the shim loading fix and the annotations
+removal break nothing on their own.
+
 ## Release and consumer verification
 
 The [handoff](SESSION-HANDOFF.md) retains application/private-consumer
@@ -168,4 +209,4 @@ The payment SDK port also left twelve statements uncovered, on error and edge
 branches of three ported files. The coverage note lists them by line. Three are
 worth tests whatever the maintainer decides; the fourth is Q80's evidence.
 
-Next identifiers: KD-148 and Q82.
+Next identifiers: KD-148 and Q83.

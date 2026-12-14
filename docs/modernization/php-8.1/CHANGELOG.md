@@ -1158,3 +1158,43 @@ models a consumer without MongoDB or sockets. No public class was renamed.
 Correction to MOD-408. The first Composer file dates to 2016 (d04cb42)
 and the SDK constraint to 2017 (2927e9f). The 2026 modernization retained it.
 The handoff also records the Q79 offline routing probe and custom CA caveat.
+
+## MOD-419 — Independently verify MOD-418 and ask who answered Q75 (2026-12-14)
+
+MOD-415 to MOD-418 arrived on php-8.1 from another session while this one was
+preparing the same Guzzle upgrade. That work was reviewed here rather than
+repeated: its lock change was byte-identical to the one prepared here, so the
+duplicate commit was dropped and nothing of it is carried.
+
+Verified on the merged tree, independently of MOD-418's own checks, on
+PHP 8.1.34:
+
+- A fresh consumer resolving `katmore/flat` installs nine packages, with no
+  MongoDB, RabbitMQ, Yasumi or annotations package among them.
+- That consumer bootstraps with `error_reporting=E_ALL` and an error handler
+  that exits on any diagnostic. Neither shim declares anything, flat's own
+  classes load, and the RabbitMQ guard reports its install command.
+- With `alcaeus/mongo-php-adapter` and `mongodb/mongodb` installed, both shims
+  are the declarations that win: reflection reports `shim/MongoId.php` and
+  `shim/alcaeus/mongo-php-adapter/Helper/ReadPreference.php`, `MongoId` has
+  `__serialize`, and a serialization round trip is clean with no deprecation.
+- Both configurations hold under `composer dump-autoload
+  --classmap-authoritative`, which is the case the PSR-4 mapping broke.
+- Full suite OK (1817 tests, 10279 assertions); all four `check-resolution`
+  checks pass with no abandoned package; `check-docs` reports no problems.
+
+So the mechanism is sound. What is recorded as Q82 is the provenance. MOD-418
+marks Q75 "answered" and removed its question text and recommendation without
+recording an answer, a date or a decider; the decision taken is the opposite of
+the recommendation that stood (`suggest` where it said `require`), and it
+reaches past the question to `mongodb/mongodb`, `alcaeus/mongo-php-adapter` and
+`ext-mongodb`. An application that installs flat and uses the Mongo driver now
+gets a `LogicException` until it requires those itself, which is the kind of
+change DEFERRED-V2.md reserves for a `v2.X` release and which that file says
+only the maintainer moves into one. The same change edited the AGENTS.md
+"Approved exceptions" entry for the ReadPreference shim, a list that section
+reserves to the maintainer.
+
+Q82 asks the maintainer to ratify or narrow it, with a recommendation either
+way. Nothing was reverted here: the work is sound and the phase targets
+v2.81.0, a major, so the substance is in scope for this release.
