@@ -93,8 +93,8 @@ Findings F1 to F4 of [the second review](ADVERSARIAL-REVIEW-2.md) are resolved
   MongoId storage/reader migration, and the payment wrapper changes.
 - GitHub Dependabot alert reads return HTTP 403. The
   [security note](../notes/DEPENDENCY-ALERTS.md) records the advisories fixed
-  in this branch and the default-branch alert follow-up; the two open Guzzle
-  advisories are in [DEPENDENCY-WORK.md](DEPENDENCY-WORK.md).
+  in this branch and the default-branch alert follow-up; the runtime lock now includes
+  the two Guzzle fixes (MOD-415).
 
 ## Maintenance reference
 

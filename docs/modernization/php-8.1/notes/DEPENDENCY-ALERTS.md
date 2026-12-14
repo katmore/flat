@@ -4,7 +4,7 @@ The PHP 8.1 package/test floors are AWS SDK ^3.401.5 and MongoDB library
 ^1.21.6, with native ext-mongodb ^1.21.15. Both library releases resolve
 on PHP 8.1, and all four PHP 8.0-only resolution exceptions are removed.
 Their locked graphs contained no security advisories when this was written;
-two have since been published against the locked Guzzle, below.
+MOD-415 clears two later Guzzle advisories.
 
 - AWS: PKSA-4t1p-xpk2-nsss and PKSA-dxyf-6n16-t87m.
 - MongoDB: PKSA-y93m-jgy6-r9ns and PKSA-61k5-cqr9-b8b4.
@@ -16,20 +16,13 @@ creates fresh default consumer/runtime locks, audits each, then audits both
 committed test locks. It rejects advisories, ignored advisories, dependency
 policy findings and audit diagnostics.
 
-## Open advisories against the locked Guzzle (2026-12-14)
+## Guzzle advisories resolved in MOD-415
 
-Both committed locks hold `guzzlehttp/guzzle` 8.6.0. Resolved from Packagist
-on 2026-12-14, two low-severity advisories affect that version:
-
-| Advisory | Affects | Severity |
-| --- | --- | --- |
-| PKSA-3vmw-783p-b41f | >= 8.0.0, < 8.6.4 | low |
-| PKSA-qbjw-g7cw-56zd | >= 8.0.0, < 8.6.1 | low |
-
-Guzzle 8.7.0 clears both and allows PHP 8.1, so this is an upgrade rather than
-an exception. It is the first item of
-[DEPENDENCY-WORK.md](../active/DEPENDENCY-WORK.md). Until it lands,
-`docker/bin/check-resolution` rejects the locks, as it is meant to.
+Only the test runtime lock included Guzzle. Composer flagged header parsing
+(PKSA-3vmw-783p-b41f) and proxy credential handling (PKSA-qbjw-g7cw-56zd)
+on 8.6.0. The runtime now locks Guzzle 8.7.0 with its required PSR-7 3.6.1.
+The tools lock contains neither. AWS already permits these versions, so a
+fresh consumer can resolve them without an additional direct requirement.
 
 ## Retained SDK dependency
 

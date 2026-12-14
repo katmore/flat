@@ -112,8 +112,8 @@ a rebuild and a full suite run say otherwise.
 
 MOD-386 selects AWS SDK 3.401.5, the newest PHP 8.1-compatible release, and
 raises both package and test constraints to ^3.401.5. AWS 3.409.0 requires PHP
-8.2. Its eligible dependencies advance together: Guzzle 8.6.0, Promises 3.2.0,
-PSR-7 3.6.0, JMESPath 2.11.0 and deprecation-contracts 3.8.1. Symfony filesystem
+8.2. The runtime lock now uses Guzzle 8.7.0, Promises 3.2.0,
+PSR-7 3.6.1, JMESPath 2.11.0 and deprecation-contracts 3.8.1. Symfony filesystem
 6.4.50 and polyfill-php82 1.43.0 are newly required by that stack.
 
 PKSA-4t1p-xpk2-nsss and PKSA-dxyf-6n16-t87m are removed from the resolution

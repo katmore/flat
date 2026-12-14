@@ -1118,3 +1118,12 @@ its stale pointer for regenerating the inventory, and the plan README's php-8.1
 status line.
 
 `docker/bin/check-docs` reports no problems.
+
+## MOD-415 — Refresh Guzzle and its PSR-7 dependency (2026-12-14)
+
+The runtime lock held Guzzle 8.6.0. The tools lock never included it.
+Reproduced both advisories with docker/bin/check-resolution, then updated
+Guzzle to 8.7.0 with PSR-7 3.6.1, the minimum that release requires.
+No new constraint or exception is needed. Fresh consumer and runtime
+resolution and both locked audits pass. Doctrine annotations still reports
+as abandoned. The full suite passed 1,816 tests and 10,292 assertions.

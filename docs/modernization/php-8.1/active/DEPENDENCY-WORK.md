@@ -21,23 +21,6 @@ for advisories, and [the work list](KNOWN-DEFECTS.md) for the questions.
 
 ## Behind, and why
 
-### Guzzle 8.6.0 against 8.7.0
-
-Both committed locks hold `guzzlehttp/guzzle` 8.6.0. The newest release is
-8.7.0 (2026-12-10) and it allows `^7.4 || ^8.0`, so PHP 8.1 is not the reason.
-AWS 3.401.5 asks for `^7.8.2 || ^8.0`, so a fresh resolution today takes 8.7.0
-and the locks no longer match one.
-
-The locked version carries two open low-severity advisories:
-
-| Advisory | Affects | Severity |
-| --- | --- | --- |
-| PKSA-3vmw-783p-b41f | >= 8.0.0, < 8.6.4 | low |
-| PKSA-qbjw-g7cw-56zd | >= 8.0.0, < 8.6.1 | low |
-
-8.7.0 clears both. This is the one straightforward upgrade in the sweep: raise
-the constraint, regenerate both locks, run the suite, record it.
-
 ### MongoDB held at 1.x by the adapter
 
 This is the Authorize.Net pattern again, and it is the largest item left.
@@ -70,7 +53,7 @@ evidence note, written the way
 
 ### doctrine/annotations
 
-`composer.json` requires `doctrine/annotations ^2.0` and both locks hold 2.0.2.
+`composer.json` requires `doctrine/annotations ^2.0` and the runtime lock holds 2.0.2.
 Nothing in `src` or `tests` references it. The environment note used to explain
 it as an undeclared dependency of the payment SDK, which was true of SDK 1.9.9:
 that generation serialized through `jms/serializer`, which reads annotations.
@@ -110,6 +93,5 @@ Stated so the next agent does not read this file as a clean bill of health.
 
 ## Order of work
 
-1. Guzzle to 8.7.0. Self-contained, clears two advisories, no decision needed.
-2. Q75, with the annotations evidence above.
-3. The Mongo question, which needs the maintainer before anything is written.
+1. Resolve optional dependencies and the unused annotations requirement (Q75).
+2. Review the MongoDB adapter separately from installing the framework.
