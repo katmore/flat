@@ -1133,3 +1133,11 @@ as abandoned. The full suite passed 1,816 tests and 10,292 assertions.
 Composer now resolves php-amqplib 3.8.0 on PHP 8.1. The test runtime
 lock moves from 3.7.5 to 3.8.0 with no other package changes. All 1,816
 tests passed with 10,268 assertions, including the broker integration.
+
+## MOD-417 — Refresh the mbstring polyfill (2026-12-14)
+
+Update symfony/polyfill-mbstring from 1.43.3 to 1.44.1 in the runtime
+lock. No other dependency changed. All 1,816 tests and 10,260 assertions
+passed. Fresh dependency resolution found no possible updates in the
+tools lock. CodeCoverage 10 requires theseer/tokenizer ^1.2.3, which
+excludes the newer 2.x line.
