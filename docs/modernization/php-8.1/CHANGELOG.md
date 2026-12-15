@@ -1250,3 +1250,42 @@ the maintainer's.
 
 Q75/Q82 is untouched: the maintainer has not answered it, and silence is not
 ratification.
+
+## MOD-421 — Delete JShrink; find that two other copies carry fixes (2026-12-15)
+
+Q77, answered: delete JShrink. Removed `src/flat/vendor/tedious/JShrink/minifier.php`
+(`flat\vendor\tedious\JShrink\minifier`), `tests/Unit/Vendor/JsMinifierTest.php`
+and `tests/tools/minifier-cases.php`, as the answer named. Also removed, because
+they only ever checked the minifier: `docker/bin/test-javascript` and
+`tests/tools/minifier-check.js`. Nothing in `src` called the class, so no
+framework behaviour changes. The suite goes from 1,817 tests to 1,739 (the 78
+minifier tests) and passes with 10,192 assertions on a fresh image build. The
+JavaScript check is retired with its subject.
+
+**The next two steps are held, because the premise failed.** The plan said the
+erusev and forceutf8 copies could be swapped for the Composer packages. Before
+swapping, each copy was compared with the installed upstream release
+(Parsedown Extra 0.9.0 with Parsedown 1.8.0, and forceutf8 2.0.4). Both copies
+carry fixes upstream does not have. A trial swap of the erusev step (reverted,
+not committed) failed six tests, five of them in `DomTest` and `MarkdownTest`.
+
+- Parsedown 1.8.0: `elementApplyRecursiveDepthFirst()` calls the plural method
+  on a single element and raises a TypeError. Fixed in the copy.
+- Parsedown Extra 0.9.0: `processTag()` calls `libxml_use_internal_errors(true)`
+  and never restores it, which leaks the caller's libxml state and hides
+  HTML warnings from PHP (KD-90). Removed in the copy.
+- forceutf8 2.0.4: `chr(ord($c1) / 64)` passes a float with a fraction to an
+  integer parameter, a PHP 8.1 deprecation (five places). The copy uses
+  `intdiv()`.
+
+Swapping would bring back a TypeError, a libxml state leak and PHP 8.1
+deprecations, so none was made. Q83 in [KNOWN-DEFECTS.md](active/KNOWN-DEFECTS.md)
+asks how to proceed, with a recommendation. Q78 (`dateQuery`) is unchanged.
+
+Path map (deleted, not moved): src/flat/vendor/tedious/JShrink/minifier.php,
+tests/Unit/Vendor/JsMinifierTest.php, tests/tools/minifier-cases.php,
+tests/tools/minifier-check.js and docker/bin/test-javascript. Live notes that
+named them as backticked paths now print them plain so `docker/bin/check-docs`
+passes; the recorded wording is otherwise unchanged. TESTING.md no longer
+describes the JavaScript check; the Node row left the environment note, since
+nothing pins that image now.

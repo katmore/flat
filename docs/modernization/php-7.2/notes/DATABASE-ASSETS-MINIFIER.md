@@ -46,7 +46,7 @@ EXISTS bits with FILE and is intercepted by the FILE check; follow-up needed.
 
 ## JavaScript minifier
 
-`tests/Unit/Vendor/JsMinifierTest.php` runs the bundled PHP minifier against
+tests/Unit/Vendor/JsMinifierTest.php runs the bundled PHP minifier against
 whitespace, comments, licenses, conditional comments, quoted/escaped strings,
 line continuations, regexes, division, and adjacent increment/decrement tokens.
 Malformed comments/strings/regexes must throw, restore output-buffer depth, and

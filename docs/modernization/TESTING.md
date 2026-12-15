@@ -27,7 +27,6 @@ docker/bin/test all --coverage       # full line/method/class coverage
 docker/bin/test unit --filter SshTest
 docker/bin/test --build              # build only
 docker/bin/test --down               # explicit cleanup after an interrupted host
-docker/bin/test-javascript           # execute minifier regressions, after building the PHP image
 ```
 
 `docker/bin/test` starts only the services the selected tests need. Before it starts anything it asks
@@ -40,10 +39,6 @@ selected. If the question cannot be answered, the script says so and starts what
 If starting the services fails, `docker/bin/test` prints the state and logs of the failed attempt, removes the
 stack and tries again, up to three attempts. A run that needed a retry says so in its output; a third failure
 stops the run.
-
-The JavaScript check runs minification in the PHP 8.1 test image and executes both the original
-and minified programs against expected results in a separate, digest-pinned Node container.
-Docker downloads that additional image on first use; no host Node installation is needed.
 
 ## cURL tests: a real HTTP server
 

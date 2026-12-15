@@ -8,7 +8,7 @@ flat's changes kept to the lines listed here. Each change is also marked in the 
 | forceutf8 | 2.0.4 | neitanod/forceutf8 | `src/flat/vendor/neitanod/forceutf8` |
 | Parsedown | 1.8.0 | erusev/parsedown | `src/flat/vendor/erusev/src/Parsedown` |
 | ParsedownExtra | 0.9.0 | erusev/parsedown-extra | `src/flat/vendor/erusev/src/ParsedownExtra` |
-| JShrink | 1.8.1 | tedious/JShrink | `src/flat/vendor/tedious/JShrink` |
+| JShrink | 1.8.1 | tedious/JShrink | src/flat/vendor/tedious/JShrink |
 
 `src/flat/vendor/azuyalabs/yasumi/dateQuery.php` is flat's own code, not a copy of a library.
 

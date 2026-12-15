@@ -44,7 +44,7 @@ declared or made explicitly optional.
 ## 3. Bundled libraries, re-namespaced, no workaround involved
 
 - `src/flat/vendor/neitanod/forceutf8/Encoding.php`
-- `src/flat/vendor/tedious/JShrink/minifier.php`
+- src/flat/vendor/tedious/JShrink/minifier.php
 
 Both are upstream copies re-namespaced into `flat\vendor\...` so the autoloader
 finds them by path, with no `require`, no alias and no second name. This is
@@ -53,7 +53,7 @@ not shims: they work around nothing.
 
 Two notes. JShrink declares `Minifier` in `minifier.php`, so its class name and
 file name disagree. No class in flat's `src` references it any more; only its
-own tests and `docker/bin/test-javascript` exercise it. Neither package is a
+own tests and docker/bin/test-javascript exercise it. Neither package is a
 Composer requirement.
 
 ## 4. A bundled library wrapped in loader shims

@@ -2,7 +2,7 @@
 
 Work on `php-8.1` only, and push every change there. `master` is the
 maintainer's alone (AGENTS.md prime directive 1) and is at `d6172fe`.
-Next change: MOD-421; next defect/question: KD-148/Q83.
+Next change: MOD-422; next defect/question: KD-148/Q84.
 
 PHP 8.1 implementation is verified for the v2.81.0 target. The
 [phase overview](../README.md), [consumer ledger](CONSUMER-IMPACT.md),
@@ -10,16 +10,18 @@ PHP 8.1 implementation is verified for the v2.81.0 target. The
 [coverage comparison](../notes/TEST-COVERAGE.md) describe the result.
 PHPUnit 10.5.67 and the current service, base and native pins are validated.
 
-MOD-418 passed 1,817 tests with 10,297 assertions. Coverage measured
-329/335 classes, 1,153/1,162 methods and 9,099/9,112 lines. The inventory
-was regenerated. The public API snapshot still has 601 entries.
+MOD-421 passed 1,739 tests with 10,192 assertions (MOD-418: 1,817 tests
+before the minifier's 78 were removed). Coverage measured
+328/334 classes, 1,135/1,144 methods and 8,880/8,893 lines (99.85%); the same
+nine methods and 13 lines stay uncovered as before. The inventory was regenerated. The public API snapshot still has 601 entries.
 
 - [Payment SDK](../notes/AUTHORIZE-SDK.md) ported, routing decision open.
 - [Optional integrations](../notes/OPTIONAL-INTEGRATIONS.md) implemented.
   MongoDB, RabbitMQ and Yasumi are opt-in. Both locked audits and both fresh
   resolutions pass without security advisories or abandoned packages.
-- [Vendor work](VENDOR-WORK.md) is cleared to proceed (Q74, Q76, Q77 answered
-  2026-12-14); only `dateQuery`'s new name, Q78, is still open.
+- [Vendor work](VENDOR-WORK.md): JShrink is deleted (MOD-421). The erusev and
+  forceutf8 swaps are held on Q83 (the copies carry fixes the packages lack);
+  `dateQuery`'s new name, Q78, is also open.
 - [Dependency review](DEPENDENCY-WORK.md) records the legacy adapter constraint.
 
 ## The payment SDK port

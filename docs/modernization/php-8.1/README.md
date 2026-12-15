@@ -10,7 +10,7 @@ and the repository test harness runs PHP 8.1.34. Start with the
 The runtime is PHP 8.1.34; the [environment note](notes/ENVIRONMENT.md)
 records its verified official image reference and current tooling. PHP 8.1
 is a migration step toward current PHP, rather than a production deployment target.
-All 1,817 PHP tests pass; 45 JavaScript checks passed at MOD-394. CodeCoverage 10
+All 1,739 PHP tests pass (MOD-421 removed the minifier's 78 and its JavaScript check). CodeCoverage 10
 reports 1,153/1,162 methods and 99.86% line coverage; the
 [comparison](notes/TEST-COVERAGE.md) explains its newly counted empty methods,
 the measured `shim/MongoId.php` patch and the branches the payment SDK port left

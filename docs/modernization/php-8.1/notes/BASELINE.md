@@ -34,7 +34,7 @@ advisories. doctrine/annotations remains the inherited abandoned dependency.
 failures or skips. Configured loaded-code coverage remains 100%: 332 classes,
 1,105 methods and 8,874 lines. All five integration services became healthy
 without a startup retry, and the wrapper removed the test stack afterwards.
-`docker/bin/test-javascript` passed all 45 minifier programs.
+docker/bin/test-javascript passed all 45 minifier programs.
 
 Documentation checks passed with no broken references. The four archived PHP
 8.0 document bodies, including the generated inventory, were verified byte for

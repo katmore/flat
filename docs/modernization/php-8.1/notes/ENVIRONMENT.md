@@ -73,14 +73,12 @@ Stable tags and registry digests rechecked on 2026-11-29:
 | OpenSSL | 4.1.0 |
 | libssh2 | 1.11.1 |
 | PHP SSH2 | 1.6.1 |
-| Node | 26.13.1 |
 | Alpine | 3.24.4 |
 | OpenSSH server | 10.3_p1-r2 |
 | MongoDB server | 9.0.8 |
 | WireMock | 3.13.2 |
 | S3Mock | 5.2.3 |
 | php-amqplib | 3.8.0 |
-| JShrink | 1.8.1 |
 | forceutf8 | 2.0.4 |
 | Parsedown | 1.8.0 |
 | Parsedown Extra | 0.9.0 |

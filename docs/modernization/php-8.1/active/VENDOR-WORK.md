@@ -4,10 +4,11 @@ What is left to do about `src/flat/vendor` and the packaging defects the audit
 turned up. The evidence is in [VENDOR-AUDIT.md](../notes/VENDOR-AUDIT.md); this
 file is only the plan.
 
-The maintainer answered Q74, Q76 and Q77 on 2026-12-14, so the first three
-steps below are cleared to proceed: go ahead, a new major is fine, require
-`erusev/parsedown-extra`, and delete JShrink. Q78 still needs the new name for
-`dateQuery`, so the fourth step waits; the rest do not wait on it.
+The maintainer answered Q74, Q76 and Q77 on 2026-12-14: go ahead, a new major
+is fine, require `erusev/parsedown-extra`, and delete JShrink. JShrink is done.
+The erusev and forceutf8 steps are held on Q83: their copies carry fixes the
+packages lack, so a plain swap would bring back a TypeError, a libxml state leak
+and PHP 8.1 deprecations. Q78 still needs the new name for `dateQuery`.
 
 Two measurements taken for Q78 bound the risk of every rename here. flat-webapp's
 `php-8.1` branch names no `flat\vendor\*` class at all, and
@@ -22,7 +23,10 @@ under Q78 in [KNOWN-DEFECTS.md](KNOWN-DEFECTS.md).
 - MOD-404 removed upstream's packaging files from the erusev copies and moved
   the owner's old plan note out of `src/` into the phase's `history/`.
 
-Neither touched a flat class name, so neither breaks a consumer.
+- MOD-421 deleted JShrink (Q77), with its test, its case generator and the
+  JavaScript check that existed only for it. Nothing in `src` used it.
+
+MOD-403 and MOD-404 touched no flat class name, so neither breaks a consumer.
 
 ## Blocked, and what unblocks it
 
@@ -45,7 +49,7 @@ one at a time, with the full suite, a change-log entry and a consumer-impact
 entry each. Which major carries them is open: the phase targets v2.81.0 and the
 maintainer's Q74 answer names v3.81.0, so no step here assumes a number.
 
-### erusev (Parsedown and Parsedown Extra)
+### erusev (Parsedown and Parsedown Extra) — held on Q83
 
 One live consumer: `src/flat/core/md/convert.php` builds
 `flat\vendor\erusev\parsedown\extra`. That extends
@@ -68,7 +72,7 @@ class, delete `src/flat/vendor/erusev/` entirely, and rewrite
 `tests/Unit/Vendor/MarkdownTest.php` and
 `tests/Unit/Vendor/ParsedownApiTest.php` against the installed library.
 
-### neitanod/forceutf8
+### neitanod/forceutf8 — held on Q83
 
 One live consumer: `src/flat/core/util/utf8.php`. The copy is clean — one
 re-namespaced file, no `require` — so this is the simplest swap: require
@@ -77,17 +81,17 @@ re-namespaced file, no `require` — so this is the simplest swap: require
 `tests/Unit/Vendor/EncodingTest.php`. Retires
 `flat\vendor\neitanod\forceutf8\Encoding`.
 
-### tedious/JShrink
+### tedious/JShrink — done (MOD-421)
 
 Nothing in `src` calls it. Its only exercise is
-`tests/Unit/Vendor/JsMinifierTest.php` and `tests/tools/minifier-cases.php`.
+tests/Unit/Vendor/JsMinifierTest.php and tests/tools/minifier-cases.php.
 The folder also misspells the author: the package is `tedivm/jshrink`, and
 `tedious/jshrink` does not exist. Its class is `Minifier` in
 `minifier.php`, which breaks the path rule.
 
 Q77 is answered: delete it outright. flat no longer uses it and the class that
-did, `flat\deploy\minify`, is gone. `tests/Unit/Vendor/JsMinifierTest.php` and
-`tests/tools/minifier-cases.php` go with it.
+did, `flat\deploy\minify`, is gone. tests/Unit/Vendor/JsMinifierTest.php and
+tests/tools/minifier-cases.php go with it.
 
 ### azuyalabs `dateQuery`
 
@@ -99,7 +103,7 @@ outstanding; Yasumi is now an optional install. Its only caller is
 
 ## Order
 
-1. erusev, neitanod, JShrink, `dateQuery` — one at a time, in that order.
+1. erusev and neitanod (Q83), then `dateQuery` (Q78), one at a time. JShrink is done.
 2. Narrow `tests/Unit/CodingRulesTest.php`'s vendor exemption, once
    `src/flat/vendor` holds nothing that breaks the rules, or holds nothing at
    all.

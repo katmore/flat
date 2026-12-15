@@ -257,6 +257,14 @@ no longer exist. flat's own methods, parameters and return values are unchanged,
 - Nothing else in this section changes behaviour: the apidump tool's discarded SDK notice and the
   `LegacyAuthorizeSdk` test helper were test-only and are deleted.
 
+## MOD-421 — JShrink removed
+
+`flat\vendor\tedious\JShrink\minifier` no longer exists. Nothing in flat called
+it (`flat\deploy\minify` was removed earlier), so a consumer sees a change only
+if it called the class directly. Search `JShrink` and `tedious`. To minify
+JavaScript, require `tedivm/jshrink` (the folder's `tedious` spelling was
+never the package's name) or another minifier.
+
 Prior consumer migrations remain in the
 [PHP 8.0 ledger](../../php-8.0/history/CONSUMER-IMPACT.md).
 

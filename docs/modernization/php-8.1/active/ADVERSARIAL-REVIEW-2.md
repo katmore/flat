@@ -26,7 +26,7 @@ so the paths still resolve.
 - `docker/bin/test all --coverage`: 1,783 tests, 8,577 assertions, OK, exit 0.
   All five services started; the stack was removed afterwards. Coverage matches
   the record: lines 99.94%, methods 1,122/1,127, classes 332/335.
-- `docker/bin/test-javascript`: 45 minifier programs pass.
+- docker/bin/test-javascript: 45 minifier programs pass.
 - `docker/bin/check-resolution` (online): fresh consumer, fresh runtime and
   both locks report no advisories and no exceptions. The only abandoned
   package is doctrine/annotations.

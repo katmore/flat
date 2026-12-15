@@ -109,8 +109,8 @@ Answered by the maintainer on 2026-12-14: agreed, require the package.
 ## JShrink — Q77, answered
 
 Nothing in flat's `src` calls it; the class that did, `flat\deploy\minify`, is
-gone. Its only exercise is `tests/Unit/Vendor/JsMinifierTest.php` and
-`tests/tools/minifier-cases.php`. The folder also misspells the author: the
+gone. Its only exercise is tests/Unit/Vendor/JsMinifierTest.php and
+tests/tools/minifier-cases.php. The folder also misspells the author: the
 package is `tedivm/jshrink`, and `tedious/jshrink` does not exist.
 
 Question: delete it, or require `tedivm/jshrink` and keep a flat entry point?
@@ -234,6 +234,48 @@ wants the `v1.X` drop-in guarantee kept until they decide, is to return
 `mongodb/mongodb`, `alcaeus/mongo-php-adapter` and `ext-mongodb` to `require`
 and keep the rest: the guards, the shim loading fix and the annotations
 removal break nothing on their own.
+
+## Vendored copies carry fixes upstream lacks — Q83
+
+Q76 and the plan assumed the erusev and forceutf8 copies could be replaced by
+the Composer packages. MOD-421 compared each copy with the installed upstream
+release and found that both carry flat's own fixes:
+
+- **Parsedown 1.8.0** raises a TypeError in `elementApplyRecursiveDepthFirst()`
+  for an element with a single child (it calls the plural method). The copy
+  calls the singular one.
+- **Parsedown Extra 0.9.0** calls `libxml_use_internal_errors(true)` in
+  `processTag()` and never restores it. That leaks the caller's libxml mode
+  and hides HTML warnings from PHP (KD-90). The copy omits the call.
+- **forceutf8 2.0.4** passes `ord($c1) / 64`, a float with a fraction, to
+  `chr()` in five places, a deprecation on PHP 8.1. The copy uses `intdiv()`.
+
+Both packages are the newest releases (Parsedown Extra 0.9.0 is the newest
+stable; forceutf8 2.0.4 is its only release). A trial swap of the erusev copy
+failed six tests (a TypeError, a leaked libxml state that broke two `DomTest`
+cases, and three `MarkdownTest` cases) and was reverted. Prime directive 2 rules
+out hiding the deprecations. A subclass can carry the Parsedown fixes, since
+both methods are `protected`. It cannot carry forceutf8's: the broken code is in
+`toUTF8()`, which `fixUTF8()`, `encode()` and `utf8_decode()` call as
+`self::toUTF8()`, so an override is never reached.
+
+Question: how should the erusev and forceutf8 steps proceed?
+Recommendation, per library:
+
+1. **erusev:** require `erusev/parsedown-extra` as Q76 decided, and add one
+   flat class that extends `\ParsedownExtra` and overrides the two methods (about
+   50 lines, with upstream's MIT notice). `flat\core\md\convert` uses that
+   class; `src/flat/vendor/erusev` is deleted. Behaviour is unchanged.
+2. **forceutf8:** do not require the package. Move the patched file out of
+   `vendor/` as flat's own class under a path-conforming name (for example
+   `flat\core\util\utf8\encoding`), keep upstream's licence and a note of the
+   2.0.4 base and the `intdiv()` fix, and have `flat\core\util\utf8` extend it.
+   Upstream has had no release since 2.0.4, so a fix there cannot be waited for.
+
+The alternative for either is to keep the patched copy where it is under the
+class rules, which needs the rename and an approved-exceptions entry that only
+the maintainer can add. Nothing was changed for this question. Q78
+(`dateQuery`) is independent of it.
 
 ## Release and consumer verification
 
